@@ -4,6 +4,7 @@
 //
 //   node scripts/db/write-types.mjs <saved-output.json>
 import { readFileSync, writeFileSync } from 'node:fs';
+import prettier from 'prettier';
 
 const [, , inputPath] = process.argv;
 if (!inputPath) {
@@ -21,5 +22,6 @@ function extractTypes(raw) {
 
 const header = '// Generated from the Supabase schema by scripts/db/write-types.mjs. Do not edit by hand.\n\n';
 const target = new URL('../../src/lib/supabase/database.types.ts', import.meta.url);
-writeFileSync(target, header + extractTypes(readFileSync(inputPath, 'utf8')));
+const options = (await prettier.resolveConfig(target.pathname)) ?? {};
+writeFileSync(target, await prettier.format(header + extractTypes(readFileSync(inputPath, 'utf8')), { ...options, parser: 'typescript' }));
 console.log('Wrote', target.pathname);

@@ -1,10 +1,12 @@
 import type { BrowserSupabase } from '@/lib/supabase/browserSupabase';
 import { AgentRepository } from './repositories/AgentRepository';
+import { AlertRepository } from './repositories/AlertRepository';
 import { ClientRepository } from './repositories/ClientRepository';
 import { DatasetRepository } from './repositories/DatasetRepository';
 import { NotificationRepository } from './repositories/NotificationRepository';
 import { SessionRepository } from './repositories/SessionRepository';
 import { SettingsRepository } from './repositories/SettingsRepository';
+import { TaskRepository } from './repositories/TaskRepository';
 import { TeamRepository } from './repositories/TeamRepository';
 import { WorkloadRepository } from './repositories/WorkloadRepository';
 
@@ -21,6 +23,8 @@ export class RepositoryRegistry {
   readonly settings: SettingsRepository;
   readonly agents: AgentRepository;
   readonly team: TeamRepository;
+  readonly tasks: TaskRepository;
+  readonly alerts: AlertRepository;
 
   constructor(supabase: BrowserSupabase) {
     this.session = new SessionRepository(supabase);
@@ -31,5 +35,7 @@ export class RepositoryRegistry {
     this.settings = new SettingsRepository(supabase);
     this.agents = new AgentRepository(supabase);
     this.team = new TeamRepository(supabase);
+    this.tasks = new TaskRepository(supabase);
+    this.alerts = new AlertRepository(supabase);
   }
 }

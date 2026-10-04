@@ -277,6 +277,7 @@ export type Database = {
           occurred_at: string;
           resolved_at: string | null;
           severity: Database['public']['Enums']['alert_severity'];
+          snoozed_until: string | null;
           target_screen: Database['public']['Enums']['app_screen'];
           title: string;
           updated_at: string;
@@ -290,6 +291,7 @@ export type Database = {
           occurred_at?: string;
           resolved_at?: string | null;
           severity?: Database['public']['Enums']['alert_severity'];
+          snoozed_until?: string | null;
           target_screen?: Database['public']['Enums']['app_screen'];
           title: string;
           updated_at?: string;
@@ -303,6 +305,7 @@ export type Database = {
           occurred_at?: string;
           resolved_at?: string | null;
           severity?: Database['public']['Enums']['alert_severity'];
+          snoozed_until?: string | null;
           target_screen?: Database['public']['Enums']['app_screen'];
           title?: string;
           updated_at?: string;

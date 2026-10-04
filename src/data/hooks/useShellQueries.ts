@@ -36,7 +36,7 @@ export function useMarkNotificationsRead(workspaceId: string, userId: string) {
 export function useWorkloadQuery(clientId: string | null) {
   const repositories = useRepositories();
   return useQuery({
-    queryKey: [...queryKeys.client(clientId ?? 'none'), 'workload'],
+    queryKey: queryKeys.clientWorkload(clientId ?? 'none'),
     queryFn: () => repositories.workload.countOpenItems(clientId as string),
     enabled: Boolean(clientId),
   });

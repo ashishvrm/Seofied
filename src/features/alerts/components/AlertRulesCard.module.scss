@@ -1,0 +1,50 @@
+@use 'abstracts' as *;
+
+.form {
+  @include stack(space('sm'));
+}
+
+.formActions {
+  display: flex;
+  justify-content: flex-end;
+  gap: space('sm');
+}
+
+.rules {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.rule {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto 24px;
+  gap: space('md');
+  align-items: center;
+  padding: space('lg') 0;
+  border-top: 1px solid $border;
+}
+
+.ruleText {
+  @include stack(0);
+}
+
+.condition {
+  color: $ink;
+  font-size: font-size('base');
+}
+
+.channel {
+  @include text-caption;
+}
+
+.remove {
+  @include reset-button;
+  @include focus-ring;
+  color: $text-muted;
+  font-size: font-size('xl');
+
+  &:hover {
+    color: $danger;
+  }
+}

@@ -1,0 +1,25 @@
+@use 'abstracts' as *;
+
+.groups {
+  @include stack(space('lg'));
+  flex: 1.6 1 min(100%, 540px);
+  min-width: 0;
+}
+
+.groupHeader {
+  display: flex;
+  justify-content: space-between;
+  padding: space('lg') space('xl') space('sm');
+  color: $ink;
+  font-size: font-size('base');
+}
+
+.groupCount {
+  @include text-caption;
+}
+
+.sidebar {
+  @include stack(space('2xl'));
+  flex: 1 1 min(100%, 340px);
+  min-width: 0;
+}

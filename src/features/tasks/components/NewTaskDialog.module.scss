@@ -1,0 +1,23 @@
+@use 'abstracts' as *;
+
+.form {
+  @include stack(space('2xl'));
+  padding: space('5xl') 30px;
+}
+
+.title {
+  @include metric(30px, 1.1);
+  margin: 0;
+}
+
+.columns {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: space('lg');
+}
+
+.actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: space('sm');
+}

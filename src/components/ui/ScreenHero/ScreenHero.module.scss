@@ -1,0 +1,29 @@
+@use 'abstracts' as *;
+
+.hero {
+  justify-content: flex-start;
+}
+
+.eyebrowRow {
+  @include cluster(space('sm'));
+}
+
+.eyebrow {
+  @include text-eyebrow;
+}
+
+.context {
+  color: $text-muted;
+  font-size: font-size('md');
+}
+
+.title {
+  @include display(44px, 1.05);
+  margin: 0;
+}
+
+.description {
+  max-width: 620px;
+  margin: 0;
+  @include text-lead;
+}

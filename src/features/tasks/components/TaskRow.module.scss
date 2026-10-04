@@ -1,0 +1,83 @@
+@use 'abstracts' as *;
+
+.row {
+  display: grid;
+  grid-template-columns: 26px minmax(0, 1fr) auto;
+  gap: space('lg');
+  align-items: center;
+  padding: space('lg') space('xl');
+  border-top: 1px solid $border;
+  @include transition(opacity);
+}
+
+.done {
+  opacity: 0.5;
+
+  .title {
+    text-decoration: line-through;
+  }
+}
+
+.check {
+  @include reset-button;
+  @include focus-ring;
+  @include circle(22px);
+  @include center-content;
+  border: 1.5px solid $border-strong;
+  background: $surface;
+  color: #fff;
+  font-size: font-size('sm');
+  line-height: 1;
+
+  &:disabled {
+    cursor: default;
+  }
+}
+
+.checked {
+  border-color: $success;
+  background: $success;
+}
+
+.body {
+  @include stack(5px);
+  min-width: 0;
+}
+
+.title {
+  color: $ink;
+  font-size: font-size('base');
+}
+
+.meta {
+  @include cluster(space('sm'));
+  font-size: font-size('xs');
+}
+
+.area {
+  @include focus-ring;
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 2px 9px 2px 7px;
+  border-radius: radius('pill');
+  background: color-mix(in srgb, var(--area-color) 14%, transparent);
+  color: $ink;
+  text-decoration: none;
+
+  &:hover {
+    color: $ink;
+    filter: brightness(0.97);
+  }
+}
+
+.priority {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  color: $text-muted;
+}
+
+.due {
+  color: $text-muted;
+}

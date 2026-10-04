@@ -98,6 +98,8 @@ export class SampleClientSeed implements SeedModule {
       due_date: context.clock.date(dueLabel),
       priority: PRIORITY[priority as keyof typeof PRIORITY],
       completed_at: isDone ? context.clock.timestamp(dueLabel) : null,
+      // The sprint started about two weeks ago; spread creation over its first days.
+      created_at: new SqlExpression(`now() - interval '${14 - (position % 5)} days'`),
       position,
     }));
   }

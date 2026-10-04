@@ -20,8 +20,8 @@ insert into public.team_members (id, workspace_id, full_name, email, role, clien
   ('00000000-0000-4000-8000-000000000300', '00000000-0000-4000-8000-000000000001', 'Maya Reyes', 'maya@northwind.agency', 'admin', 'all', 'active', now(), 0),
   ('00000000-0000-4000-8000-000000000301', '00000000-0000-4000-8000-000000000001', 'Jordan Lee', 'jordan@northwind.agency', 'strategist', 'selected', 'active', now() - interval '2 hours', 1),
   ('00000000-0000-4000-8000-000000000302', '00000000-0000-4000-8000-000000000001', 'Aisha Khan', 'aisha@northwind.agency', 'strategist', 'selected', 'active', now() - interval '1 day', 2),
-  ('00000000-0000-4000-8000-000000000303', '00000000-0000-4000-8000-000000000001', 'Sam Park', 'sam@northwind.agency', 'analyst', 'all', 'active', (current_date - 7 + time '09:00')::timestamptz, 3),
-  ('00000000-0000-4000-8000-000000000304', '00000000-0000-4000-8000-000000000001', 'Priya Shah', 'priya@halcyonhealth.com', 'client_viewer', 'selected', 'active', (current_date - 5 + time '09:00')::timestamptz, 4),
+  ('00000000-0000-4000-8000-000000000303', '00000000-0000-4000-8000-000000000001', 'Sam Park', 'sam@northwind.agency', 'analyst', 'all', 'active', ((current_date - 7 + time '09:00') at time zone 'America/New_York'), 3),
+  ('00000000-0000-4000-8000-000000000304', '00000000-0000-4000-8000-000000000001', 'Priya Shah', 'priya@halcyonhealth.com', 'client_viewer', 'selected', 'active', ((current_date - 5 + time '09:00') at time zone 'America/New_York'), 4),
   ('00000000-0000-4000-8000-000000000305', '00000000-0000-4000-8000-000000000001', 'Chris Wong', 'chris@northwind.agency', 'analyst', 'selected', 'invited', null, 5);
 
 insert into public.team_members (workspace_id, full_name, email, role, client_scope, status, position)
@@ -91,17 +91,17 @@ insert into public.ai_job_routing (workspace_id, job, provider) values
   ('00000000-0000-4000-8000-000000000001', 'agents', 'seofied');
 
 insert into public.api_keys (workspace_id, name, key_prefix, key_hash, last_used_at, created_at) values
-  ('00000000-0000-4000-8000-000000000001', 'Production', 'sf_live_…8f2a', '2c96fc52eaadaa5568b731bbc8d89faa0e558d59508c995744719b0729d83eba', now() - interval '3 minutes', (current_date - 215 + time '09:00')::timestamptz),
-  ('00000000-0000-4000-8000-000000000001', 'Looker sync', 'sf_live_…19bc', '3a0f6cb9b6058f4da496c8043ef95a90722c96201cb4d394be4d438da602bdfd', now() - interval '5 hours', (current_date - 111 + time '09:00')::timestamptz),
-  ('00000000-0000-4000-8000-000000000001', 'Staging', 'sf_test_…a771', '4bec8d11754e38c9c2b523940bb883c839c6f782090e5e704d338f92ba3061d0', null, (current_date - 34 + time '09:00')::timestamptz);
+  ('00000000-0000-4000-8000-000000000001', 'Production', 'sf_live_…8f2a', '2c96fc52eaadaa5568b731bbc8d89faa0e558d59508c995744719b0729d83eba', now() - interval '3 minutes', ((current_date - 215 + time '09:00') at time zone 'America/New_York')),
+  ('00000000-0000-4000-8000-000000000001', 'Looker sync', 'sf_live_…19bc', '3a0f6cb9b6058f4da496c8043ef95a90722c96201cb4d394be4d438da602bdfd', now() - interval '5 hours', ((current_date - 111 + time '09:00') at time zone 'America/New_York')),
+  ('00000000-0000-4000-8000-000000000001', 'Staging', 'sf_test_…a771', '4bec8d11754e38c9c2b523940bb883c839c6f782090e5e704d338f92ba3061d0', null, ((current_date - 34 + time '09:00') at time zone 'America/New_York'));
 
 insert into public.audit_events (workspace_id, client_id, actor_label, action, occurred_at) values
-  ('00000000-0000-4000-8000-000000000001', null, 'Maya Reyes', 'Changed Jordan Lee’s role to Strategist', (current_date - 3 + time '09:14')::timestamptz),
-  ('00000000-0000-4000-8000-000000000001', '00000000-0000-4000-8000-000000000103', 'Brief writer · agent', 'Created 3 briefs in Halcyon Health', (current_date - 4 + time '06:00')::timestamptz),
-  ('00000000-0000-4000-8000-000000000001', null, 'Priya Shah', 'Viewed report “August monthly”', (current_date - 5 + time '17:22')::timestamptz),
-  ('00000000-0000-4000-8000-000000000001', null, 'Health check · agent', 'Opened 6 Jira tickets', (current_date - 6 + time '02:40')::timestamptz),
-  ('00000000-0000-4000-8000-000000000001', null, 'Maya Reyes', 'Rotated API key “Production”', (current_date - 7 + time '11:05')::timestamptz),
-  ('00000000-0000-4000-8000-000000000001', null, 'Okta · SCIM', 'Added sam@northwind.agency as Analyst', (current_date - 8 + time '08:30')::timestamptz);
+  ('00000000-0000-4000-8000-000000000001', null, 'Maya Reyes', 'Changed Jordan Lee’s role to Strategist', ((current_date - 3 + time '09:14') at time zone 'America/New_York')),
+  ('00000000-0000-4000-8000-000000000001', '00000000-0000-4000-8000-000000000103', 'Brief writer · agent', 'Created 3 briefs in Halcyon Health', ((current_date - 4 + time '06:00') at time zone 'America/New_York')),
+  ('00000000-0000-4000-8000-000000000001', null, 'Priya Shah', 'Viewed report “August monthly”', ((current_date - 5 + time '17:22') at time zone 'America/New_York')),
+  ('00000000-0000-4000-8000-000000000001', null, 'Health check · agent', 'Opened 6 Jira tickets', ((current_date - 6 + time '02:40') at time zone 'America/New_York')),
+  ('00000000-0000-4000-8000-000000000001', null, 'Maya Reyes', 'Rotated API key “Production”', ((current_date - 7 + time '11:05') at time zone 'America/New_York')),
+  ('00000000-0000-4000-8000-000000000001', null, 'Okta · SCIM', 'Added sam@northwind.agency as Analyst', ((current_date - 8 + time '08:30') at time zone 'America/New_York'));
 
 insert into public.notifications (workspace_id, client_id, title, source_label, target_screen, accent, created_at) values
   ('00000000-0000-4000-8000-000000000001', '00000000-0000-4000-8000-000000000103', 'Care-site keywords dropped 9–12 places', 'Rank watch', 'rankings', 'danger', now() - interval '2 hours'),
@@ -131,37 +131,37 @@ insert into public.client_topics (client_id, name, keyword_count, position) valu
   ('00000000-0000-4000-8000-000000000103', 'Weight management', 270, 4);
 
 insert into public.tracked_keywords (client_id, keyword, tags, location, device, frequency, position, created_at) values
-  ('00000000-0000-4000-8000-000000000103', 'virtual primary care', array['Core']::text[], 'New York, NY', 'both', 'daily', 0, (current_date - 123 + time '09:00')::timestamptz),
-  ('00000000-0000-4000-8000-000000000103', 'uti treatment online', array['Conditions']::text[], 'New York, NY', 'both', 'daily', 1, (current_date - 123 + time '09:00')::timestamptz),
-  ('00000000-0000-4000-8000-000000000103', 'online prescription refill', array['Prescriptions']::text[], 'New York, NY', 'both', 'daily', 2, (current_date - 123 + time '09:00')::timestamptz),
-  ('00000000-0000-4000-8000-000000000103', 'online therapy for anxiety', array['Mental health']::text[], 'New York, NY', 'both', 'daily', 3, (current_date - 123 + time '09:00')::timestamptz),
-  ('00000000-0000-4000-8000-000000000103', 'telehealth psychiatrist near me', array['Mental health']::text[], 'New York, NY', 'both', 'daily', 4, (current_date - 123 + time '09:00')::timestamptz),
-  ('00000000-0000-4000-8000-000000000103', 'birth control online', array['Prescriptions']::text[], 'New York, NY', 'both', 'daily', 5, (current_date - 123 + time '09:00')::timestamptz),
-  ('00000000-0000-4000-8000-000000000103', 'best telehealth app', array['Core']::text[], 'New York, NY', 'both', 'daily', 6, (current_date - 123 + time '09:00')::timestamptz),
-  ('00000000-0000-4000-8000-000000000103', 'is online therapy covered by insurance', array['Mental health']::text[], 'New York, NY', 'both', 'daily', 7, (current_date - 123 + time '09:00')::timestamptz),
-  ('00000000-0000-4000-8000-000000000103', 'sick note online', array['Core']::text[], 'New York, NY', 'both', 'daily', 8, (current_date - 123 + time '09:00')::timestamptz),
-  ('00000000-0000-4000-8000-000000000103', 'halcyon health login', array['Brand']::text[], 'New York, NY', 'both', 'daily', 9, (current_date - 123 + time '09:00')::timestamptz),
-  ('00000000-0000-4000-8000-000000000103', 'online psychiatrist new york', array['Mental health']::text[], 'New York, NY', 'mobile', 'daily', 10, (current_date - 50 + time '09:00')::timestamptz),
-  ('00000000-0000-4000-8000-000000000103', 'aetna telehealth coverage', array['Insurance & cost']::text[], 'United States', 'desktop', 'daily', 11, (current_date - 30 + time '09:00')::timestamptz);
+  ('00000000-0000-4000-8000-000000000103', 'virtual primary care', array['Core']::text[], 'New York, NY', 'both', 'daily', 0, ((current_date - 123 + time '09:00') at time zone 'America/New_York')),
+  ('00000000-0000-4000-8000-000000000103', 'uti treatment online', array['Conditions']::text[], 'New York, NY', 'both', 'daily', 1, ((current_date - 123 + time '09:00') at time zone 'America/New_York')),
+  ('00000000-0000-4000-8000-000000000103', 'online prescription refill', array['Prescriptions']::text[], 'New York, NY', 'both', 'daily', 2, ((current_date - 123 + time '09:00') at time zone 'America/New_York')),
+  ('00000000-0000-4000-8000-000000000103', 'online therapy for anxiety', array['Mental health']::text[], 'New York, NY', 'both', 'daily', 3, ((current_date - 123 + time '09:00') at time zone 'America/New_York')),
+  ('00000000-0000-4000-8000-000000000103', 'telehealth psychiatrist near me', array['Mental health']::text[], 'New York, NY', 'both', 'daily', 4, ((current_date - 123 + time '09:00') at time zone 'America/New_York')),
+  ('00000000-0000-4000-8000-000000000103', 'birth control online', array['Prescriptions']::text[], 'New York, NY', 'both', 'daily', 5, ((current_date - 123 + time '09:00') at time zone 'America/New_York')),
+  ('00000000-0000-4000-8000-000000000103', 'best telehealth app', array['Core']::text[], 'New York, NY', 'both', 'daily', 6, ((current_date - 123 + time '09:00') at time zone 'America/New_York')),
+  ('00000000-0000-4000-8000-000000000103', 'is online therapy covered by insurance', array['Mental health']::text[], 'New York, NY', 'both', 'daily', 7, ((current_date - 123 + time '09:00') at time zone 'America/New_York')),
+  ('00000000-0000-4000-8000-000000000103', 'sick note online', array['Core']::text[], 'New York, NY', 'both', 'daily', 8, ((current_date - 123 + time '09:00') at time zone 'America/New_York')),
+  ('00000000-0000-4000-8000-000000000103', 'halcyon health login', array['Brand']::text[], 'New York, NY', 'both', 'daily', 9, ((current_date - 123 + time '09:00') at time zone 'America/New_York')),
+  ('00000000-0000-4000-8000-000000000103', 'online psychiatrist new york', array['Mental health']::text[], 'New York, NY', 'mobile', 'daily', 10, ((current_date - 50 + time '09:00') at time zone 'America/New_York')),
+  ('00000000-0000-4000-8000-000000000103', 'aetna telehealth coverage', array['Insurance & cost']::text[], 'United States', 'desktop', 'daily', 11, ((current_date - 30 + time '09:00') at time zone 'America/New_York'));
 
-insert into public.tasks (client_id, title, area, assignee_name, due_date, priority, completed_at, position) values
-  ('00000000-0000-4000-8000-000000000103', 'Fix canonical tags on care templates', 'audit', 'Dev team', current_date, 'urgent', null, 0),
-  ('00000000-0000-4000-8000-000000000103', 'Approve 12 outreach emails', 'links', 'Maya', current_date, 'high', null, 1),
-  ('00000000-0000-4000-8000-000000000103', 'Review “Online therapy for anxiety” draft', 'content', 'Priya', current_date + 1, 'high', null, 2),
-  ('00000000-0000-4000-8000-000000000103', 'Write brief: insurance coverage hub', 'content', 'Jordan', current_date + 3, 'high', null, 3),
-  ('00000000-0000-4000-8000-000000000103', 'Compress hero images on /conditions', 'audit', 'Dev team', current_date + 4, 'medium', null, 4),
-  ('00000000-0000-4000-8000-000000000103', 'Pause ads on 18 keywords where we’re #1', 'ads', 'Aisha', current_date + 5, 'medium', null, 5),
-  ('00000000-0000-4000-8000-000000000103', 'Add UK↔US language tags', 'audit', 'Dev team', current_date + 7, 'medium', null, 6),
-  ('00000000-0000-4000-8000-000000000103', 'Publish a pricing page', 'content', 'Jordan', current_date + 19, 'medium', null, 7),
-  ('00000000-0000-4000-8000-000000000103', 'Build NYC borough psychiatry pages', 'keywords', 'Sam', current_date + 21, 'low', null, 8),
-  ('00000000-0000-4000-8000-000000000103', 'Send September report', 'reports', 'Maya', current_date - 2, 'high', (current_date - 2 + time '09:00')::timestamptz, 9);
+insert into public.tasks (client_id, title, area, assignee_name, due_date, priority, completed_at, created_at, position) values
+  ('00000000-0000-4000-8000-000000000103', 'Fix canonical tags on care templates', 'audit', 'Dev team', current_date, 'urgent', null, now() - interval '14 days', 0),
+  ('00000000-0000-4000-8000-000000000103', 'Approve 12 outreach emails', 'links', 'Maya', current_date, 'high', null, now() - interval '13 days', 1),
+  ('00000000-0000-4000-8000-000000000103', 'Review “Online therapy for anxiety” draft', 'content', 'Priya', current_date + 1, 'high', null, now() - interval '12 days', 2),
+  ('00000000-0000-4000-8000-000000000103', 'Write brief: insurance coverage hub', 'content', 'Jordan', current_date + 3, 'high', null, now() - interval '11 days', 3),
+  ('00000000-0000-4000-8000-000000000103', 'Compress hero images on /conditions', 'audit', 'Dev team', current_date + 4, 'medium', null, now() - interval '10 days', 4),
+  ('00000000-0000-4000-8000-000000000103', 'Pause ads on 18 keywords where we’re #1', 'ads', 'Aisha', current_date + 5, 'medium', null, now() - interval '14 days', 5),
+  ('00000000-0000-4000-8000-000000000103', 'Add UK↔US language tags', 'audit', 'Dev team', current_date + 7, 'medium', null, now() - interval '13 days', 6),
+  ('00000000-0000-4000-8000-000000000103', 'Publish a pricing page', 'content', 'Jordan', current_date + 19, 'medium', null, now() - interval '12 days', 7),
+  ('00000000-0000-4000-8000-000000000103', 'Build NYC borough psychiatry pages', 'keywords', 'Sam', current_date + 21, 'low', null, now() - interval '11 days', 8),
+  ('00000000-0000-4000-8000-000000000103', 'Send September report', 'reports', 'Maya', current_date - 2, 'high', ((current_date - 2 + time '09:00') at time zone 'America/New_York'), now() - interval '10 days', 9);
 
 insert into public.alerts (client_id, title, message, severity, target_screen, action_label, occurred_at) values
-  ('00000000-0000-4000-8000-000000000103', '14 care-site keywords dropped 9–12 places', 'Started Sep 22, right after a release. Likely cause: canonical tags.', 'urgent', 'audit', 'See the fix', (current_date - 11 + time '06:10')::timestamptz),
-  ('00000000-0000-4000-8000-000000000103', 'Carewell now cited in 41 insurance answers', 'Up from 3 in August after launching an insurance hub.', 'high', 'ai', 'Open AI answers', (current_date - 15 + time '09:00')::timestamptz),
-  ('00000000-0000-4000-8000-000000000103', 'Mobile loading slowed on /conditions', 'Median went from 3.1s to 4.6s after new hero images.', 'medium', 'audit', 'Open Site health', (current_date - 19 + time '09:00')::timestamptz),
-  ('00000000-0000-4000-8000-000000000103', 'Competitors bidding on “halcyon health”', 'Carewell and Mendly started brand ads on Sep 10.', 'medium', 'ads', 'Open Ads', (current_date - 23 + time '09:00')::timestamptz),
-  ('00000000-0000-4000-8000-000000000103', '62 new page-one keywords', 'Mostly therapy pages after the refresh.', 'good_news', 'rankings', 'Open Rankings', (current_date - 26 + time '09:00')::timestamptz);
+  ('00000000-0000-4000-8000-000000000103', '14 care-site keywords dropped 9–12 places', 'Started Sep 22, right after a release. Likely cause: canonical tags.', 'urgent', 'audit', 'See the fix', ((current_date - 11 + time '06:10') at time zone 'America/New_York')),
+  ('00000000-0000-4000-8000-000000000103', 'Carewell now cited in 41 insurance answers', 'Up from 3 in August after launching an insurance hub.', 'high', 'ai', 'Open AI answers', ((current_date - 15 + time '09:00') at time zone 'America/New_York')),
+  ('00000000-0000-4000-8000-000000000103', 'Mobile loading slowed on /conditions', 'Median went from 3.1s to 4.6s after new hero images.', 'medium', 'audit', 'Open Site health', ((current_date - 19 + time '09:00') at time zone 'America/New_York')),
+  ('00000000-0000-4000-8000-000000000103', 'Competitors bidding on “halcyon health”', 'Carewell and Mendly started brand ads on Sep 10.', 'medium', 'ads', 'Open Ads', ((current_date - 23 + time '09:00') at time zone 'America/New_York')),
+  ('00000000-0000-4000-8000-000000000103', '62 new page-one keywords', 'Mostly therapy pages after the refresh.', 'good_news', 'rankings', 'Open Rankings', ((current_date - 26 + time '09:00') at time zone 'America/New_York'));
 
 insert into public.alert_rules (client_id, condition, channel, enabled, position) values
   ('00000000-0000-4000-8000-000000000103', 'Any tracked keyword drops 5+ places', 'Slack · #halcyon-seo', true, 0),
@@ -176,7 +176,7 @@ insert into public.content_items (client_id, title, target_keyword, stage, owner
   ('00000000-0000-4000-8000-000000000103', 'Online therapy for anxiety (refresh)', 'online therapy for anxiety', 'in_review', 'Priya', 88, 'Client review', 74000, 'Mental health', current_date - 1, null, null, 3),
   ('00000000-0000-4000-8000-000000000103', 'Halcyon pricing, explained', 'halcyon health cost', 'idea', '', null, 'From AI answers gap', 3600, 'Pricing', current_date + 19, null, null, 4),
   ('00000000-0000-4000-8000-000000000103', 'Same-day doctor visits online', 'same day doctor appointment online', 'idea', '', null, 'From Opportunities', 9900, 'Primary care', current_date + 24, null, null, 5),
-  ('00000000-0000-4000-8000-000000000103', 'UTI treatment online', 'uti treatment online', 'published', 'MR', 93, 'Published Sep 12', 27100, 'Women’s health', null, null, (current_date - 21 + time '09:00')::timestamptz, 6);
+  ('00000000-0000-4000-8000-000000000103', 'UTI treatment online', 'uti treatment online', 'published', 'MR', 93, 'Published Sep 12', 27100, 'Women’s health', null, null, ((current_date - 21 + time '09:00') at time zone 'America/New_York'), 6);
 
 insert into public.site_issues (client_id, issue_key, title, technical_name, severity, affected_pages, monthly_visits_at_risk, health_points, effort_label, location, explanation, fix_steps, sample_urls, fix_snippet, position) values
   ('00000000-0000-4000-8000-000000000103', 'can', 'Google is being pointed at pages it can’t index', 'Canonical → non-indexable URL', 'urgent', 1240, 18400, 4, '5 min for a developer', 'care.halcyonhealth.com', 'Since the Sep 21 release, 1,240 pages on the care site tell Google “the real version is the print page” — but print pages are blocked from Google. So Google is quietly dropping them.', array['Open templates/care/base.html', 'Remove “?view=print” from the canonical tag', 'Deploy, then click “Mark fixed” — we’ll re-check tonight']::text[], array['care.halcyonhealth.com/psychiatry/new-york', 'care.halcyonhealth.com/insurance/aetna', 'care.halcyonhealth.com/psychiatry/adult-adhd']::text[], '- <link rel="canonical" href="{{ url }}?view=print">
@@ -214,9 +214,9 @@ insert into public.review_reply_rules (client_id, name, star_ratings, keywords, 
   ('00000000-0000-4000-8000-000000000103', 'Healthgrades reviews', array[1, 2, 3, 4, 5]::int[], '{}', 'Healthgrades', 'draft_for_approval', 'brief', 'Next business morning', false, 0, 4);
 
 insert into public.business_posts (client_id, title, post_type, location_name, status, scheduled_for, published_at, views, clicks) values
-  ('00000000-0000-4000-8000-000000000103', 'Same-day therapy appointments now open in Brooklyn', 'update', 'Brooklyn Heights', 'published', null, (current_date - 7 + time '09:00')::timestamptz, 2400, 86),
-  ('00000000-0000-4000-8000-000000000103', '$0 first visit for new Aetna members', 'offer', 'All locations', 'scheduled', (current_date + 3 + time '09:00')::timestamptz, null, null, null),
-  ('00000000-0000-4000-8000-000000000103', 'Free webinar: back-to-school anxiety', 'event', 'Midtown Manhattan', 'scheduled', (current_date + 11 + time '18:00')::timestamptz, null, null, null),
+  ('00000000-0000-4000-8000-000000000103', 'Same-day therapy appointments now open in Brooklyn', 'update', 'Brooklyn Heights', 'published', null, ((current_date - 7 + time '09:00') at time zone 'America/New_York'), 2400, 86),
+  ('00000000-0000-4000-8000-000000000103', '$0 first visit for new Aetna members', 'offer', 'All locations', 'scheduled', ((current_date + 3 + time '09:00') at time zone 'America/New_York'), null, null, null),
+  ('00000000-0000-4000-8000-000000000103', 'Free webinar: back-to-school anxiety', 'event', 'Midtown Manhattan', 'scheduled', ((current_date + 11 + time '18:00') at time zone 'America/New_York'), null, null, null),
   ('00000000-0000-4000-8000-000000000103', 'Flu shots — walk in, no appointment', 'update', 'Austin', 'draft', null, null, null, null);
 
 insert into public.citation_campaigns (client_id, name, location_name, campaign_type, live_count, submitted_count, total_count, status, owner_initials, due_date, position) values
@@ -226,30 +226,30 @@ insert into public.citation_campaigns (client_id, name, location_name, campaign_
   ('00000000-0000-4000-8000-000000000103', 'UK launch citations', 'London', 'build', 0, 0, 18, 'draft', 'AK', current_date + 43, 3);
 
 insert into public.outreach_prospects (client_id, domain, contact, authority, stage, campaign_name, last_activity, last_activity_at, position) values
-  ('00000000-0000-4000-8000-000000000103', 'nerdwallet.com', 'Jamie Fox · Health editor', 92, 'contacted', 'Insurance hub links', 'Sent Sep 30', (current_date - 3 + time '09:00')::timestamptz, 0),
-  ('00000000-0000-4000-8000-000000000103', 'health.usnews.com', 'Rae Kim · Senior writer', 91, 'replied', 'Insurance hub links', 'Replied today', (current_date + time '09:00')::timestamptz, 1),
-  ('00000000-0000-4000-8000-000000000103', 'verywellmind.com', 'Sam Ortiz · Reviews lead', 88, 'negotiating', 'Insurance hub links', 'Asked for a demo account', (current_date - 1 + time '09:00')::timestamptz, 2),
-  ('00000000-0000-4000-8000-000000000103', 'goodrx.com', 'Editorial team', 87, 'prospect', 'Insurance hub links', 'Found Sep 29', (current_date - 4 + time '09:00')::timestamptz, 3),
-  ('00000000-0000-4000-8000-000000000103', 'forbes.com', 'Health desk', 94, 'prospect', 'Telehealth cost report', 'Found Sep 29', (current_date - 4 + time '09:00')::timestamptz, 4),
-  ('00000000-0000-4000-8000-000000000103', 'thepennyhoarder.com', 'Lee Park', 71, 'won', 'Telehealth cost report', 'Link live Sep 12', (current_date - 21 + time '09:00')::timestamptz, 5),
-  ('00000000-0000-4000-8000-000000000103', 'mindbodygreen.com', 'Partnerships', 82, 'replied', 'Telehealth cost report', 'Interested — wants stats', (current_date - 2 + time '09:00')::timestamptz, 6),
-  ('00000000-0000-4000-8000-000000000103', 'psychcentral.com', 'Dana Wu · Editor', 85, 'contacted', 'Broken link building', 'Follow-up due Oct 4', (current_date - 6 + time '09:00')::timestamptz, 7);
+  ('00000000-0000-4000-8000-000000000103', 'nerdwallet.com', 'Jamie Fox · Health editor', 92, 'contacted', 'Insurance hub links', 'Sent Sep 30', ((current_date - 3 + time '09:00') at time zone 'America/New_York'), 0),
+  ('00000000-0000-4000-8000-000000000103', 'health.usnews.com', 'Rae Kim · Senior writer', 91, 'replied', 'Insurance hub links', 'Replied today', ((current_date + time '09:00') at time zone 'America/New_York'), 1),
+  ('00000000-0000-4000-8000-000000000103', 'verywellmind.com', 'Sam Ortiz · Reviews lead', 88, 'negotiating', 'Insurance hub links', 'Asked for a demo account', ((current_date - 1 + time '09:00') at time zone 'America/New_York'), 2),
+  ('00000000-0000-4000-8000-000000000103', 'goodrx.com', 'Editorial team', 87, 'prospect', 'Insurance hub links', 'Found Sep 29', ((current_date - 4 + time '09:00') at time zone 'America/New_York'), 3),
+  ('00000000-0000-4000-8000-000000000103', 'forbes.com', 'Health desk', 94, 'prospect', 'Telehealth cost report', 'Found Sep 29', ((current_date - 4 + time '09:00') at time zone 'America/New_York'), 4),
+  ('00000000-0000-4000-8000-000000000103', 'thepennyhoarder.com', 'Lee Park', 71, 'won', 'Telehealth cost report', 'Link live Sep 12', ((current_date - 21 + time '09:00') at time zone 'America/New_York'), 5),
+  ('00000000-0000-4000-8000-000000000103', 'mindbodygreen.com', 'Partnerships', 82, 'replied', 'Telehealth cost report', 'Interested — wants stats', ((current_date - 2 + time '09:00') at time zone 'America/New_York'), 6),
+  ('00000000-0000-4000-8000-000000000103', 'psychcentral.com', 'Dana Wu · Editor', 85, 'contacted', 'Broken link building', 'Follow-up due Oct 4', ((current_date - 6 + time '09:00') at time zone 'America/New_York'), 7);
 
 insert into public.reports (client_id, title, template, period, status, scheduled_for, sent_at, open_count) values
-  ('00000000-0000-4000-8000-000000000103', 'September monthly', 'Executive', 'month', 'scheduled', (current_date - 2 + time '09:00')::timestamptz, null, 0),
+  ('00000000-0000-4000-8000-000000000103', 'September monthly', 'Executive', 'month', 'scheduled', ((current_date - 2 + time '09:00') at time zone 'America/New_York'), null, 0),
   ('00000000-0000-4000-8000-000000000103', 'Q3 quarterly review', 'Detailed', 'quarter', 'draft', null, null, 0),
-  ('00000000-0000-4000-8000-000000000103', 'August monthly', 'Executive', 'month', 'sent', null, (current_date - 32 + time '09:00')::timestamptz, 4),
-  ('00000000-0000-4000-8000-000000000103', 'AI answers deep-dive', 'AI answers', 'custom', 'sent', null, (current_date - 46 + time '09:00')::timestamptz, 2);
+  ('00000000-0000-4000-8000-000000000103', 'August monthly', 'Executive', 'month', 'sent', null, ((current_date - 32 + time '09:00') at time zone 'America/New_York'), 4),
+  ('00000000-0000-4000-8000-000000000103', 'AI answers deep-dive', 'AI answers', 'custom', 'sent', null, ((current_date - 46 + time '09:00') at time zone 'America/New_York'), 2);
 
 insert into public.report_schedules (client_id, cadence, format, recipients, position) values
   ('00000000-0000-4000-8000-000000000103', 'weekly', 'pdf', array['priya@halcyonhealth.com', 'jordan@northwind.agency']::text[], 0);
 
 insert into public.agents (id, client_id, agent_key, name, description, schedule_label, mode, enabled, last_run_at, last_run_summary, position) values
-  ('00000000-0000-4000-8000-000000000200', '00000000-0000-4000-8000-000000000103', 'health_check', 'Health check', 'Re-checks every site on Saturdays, drafts fixes and opens tickets.', 'Saturdays 02:00', 'act', true, (current_date - 6 + time '09:00')::timestamptz, 'opened 6 tickets', 0),
+  ('00000000-0000-4000-8000-000000000200', '00000000-0000-4000-8000-000000000103', 'health_check', 'Health check', 'Re-checks every site on Saturdays, drafts fixes and opens tickets.', 'Saturdays 02:00', 'act', true, ((current_date - 6 + time '09:00') at time zone 'America/New_York'), 'opened 6 tickets', 0),
   ('00000000-0000-4000-8000-000000000201', '00000000-0000-4000-8000-000000000103', 'rank_watch', 'Rank watch', 'Watches keywords hourly and explains big moves.', 'Hourly', 'act', true, now() - interval '12 minutes', 'nothing unusual', 1),
-  ('00000000-0000-4000-8000-000000000202', '00000000-0000-4000-8000-000000000103', 'brief_writer', 'Brief writer', 'Turns top opportunities and AI gaps into briefs.', 'Mondays', 'ask_first', true, (current_date - 4 + time '09:00')::timestamptz, 'wrote 3 briefs', 2),
-  ('00000000-0000-4000-8000-000000000203', '00000000-0000-4000-8000-000000000103', 'link_outreach', 'Link outreach', 'Finds link targets and drafts outreach emails.', 'Weekly', 'ask_first', true, (current_date - 7 + time '09:00')::timestamptz, 'drafted 12 emails', 3),
-  ('00000000-0000-4000-8000-000000000204', '00000000-0000-4000-8000-000000000103', 'report_narrator', 'Report narrator', 'Writes the monthly client report narrative.', '1st of the month', 'suggest', true, (current_date - 32 + time '09:00')::timestamptz, 'report sent', 4);
+  ('00000000-0000-4000-8000-000000000202', '00000000-0000-4000-8000-000000000103', 'brief_writer', 'Brief writer', 'Turns top opportunities and AI gaps into briefs.', 'Mondays', 'ask_first', true, ((current_date - 4 + time '09:00') at time zone 'America/New_York'), 'wrote 3 briefs', 2),
+  ('00000000-0000-4000-8000-000000000203', '00000000-0000-4000-8000-000000000103', 'link_outreach', 'Link outreach', 'Finds link targets and drafts outreach emails.', 'Weekly', 'ask_first', true, ((current_date - 7 + time '09:00') at time zone 'America/New_York'), 'drafted 12 emails', 3),
+  ('00000000-0000-4000-8000-000000000204', '00000000-0000-4000-8000-000000000103', 'report_narrator', 'Report narrator', 'Writes the monthly client report narrative.', '1st of the month', 'suggest', true, ((current_date - 32 + time '09:00') at time zone 'America/New_York'), 'report sent', 4);
 
 insert into public.agent_approvals (client_id, agent_id, title, detail, status) values
   ('00000000-0000-4000-8000-000000000103', '00000000-0000-4000-8000-000000000203', 'Send 12 outreach emails to health publishers', 'NerdWallet, U.S. News Health, Verywell Mind and 9 more', 'pending'),
@@ -257,11 +257,11 @@ insert into public.agent_approvals (client_id, agent_id, title, detail, status) 
   ('00000000-0000-4000-8000-000000000103', '00000000-0000-4000-8000-000000000200', 'Open a Jira ticket for slow mobile loading', '3,118 pages · ~6.1K visits/mo', 'pending');
 
 insert into public.agent_activity (client_id, agent_id, summary, occurred_at) values
-  ('00000000-0000-4000-8000-000000000103', '00000000-0000-4000-8000-000000000201', 'Checked 1,420 keywords · nothing unusual', (current_date + time '09:42')::timestamptz),
-  ('00000000-0000-4000-8000-000000000103', '00000000-0000-4000-8000-000000000202', 'Wrote 3 briefs from this week’s opportunities', (current_date - 4 + time '06:00')::timestamptz),
-  ('00000000-0000-4000-8000-000000000103', '00000000-0000-4000-8000-000000000200', 'Opened SEO-482 to SEO-487 in Jira', (current_date - 6 + time '02:40')::timestamptz),
-  ('00000000-0000-4000-8000-000000000103', '00000000-0000-4000-8000-000000000203', 'Found 18 targets and drafted 12 emails', (current_date - 7 + time '15:10')::timestamptz),
-  ('00000000-0000-4000-8000-000000000103', '00000000-0000-4000-8000-000000000201', 'Flagged the care-site drop and linked it to the Sep 21 release', (current_date - 11 + time '06:10')::timestamptz);
+  ('00000000-0000-4000-8000-000000000103', '00000000-0000-4000-8000-000000000201', 'Checked 1,420 keywords · nothing unusual', ((current_date + time '09:42') at time zone 'America/New_York')),
+  ('00000000-0000-4000-8000-000000000103', '00000000-0000-4000-8000-000000000202', 'Wrote 3 briefs from this week’s opportunities', ((current_date - 4 + time '06:00') at time zone 'America/New_York')),
+  ('00000000-0000-4000-8000-000000000103', '00000000-0000-4000-8000-000000000200', 'Opened SEO-482 to SEO-487 in Jira', ((current_date - 6 + time '02:40') at time zone 'America/New_York')),
+  ('00000000-0000-4000-8000-000000000103', '00000000-0000-4000-8000-000000000203', 'Found 18 targets and drafted 12 emails', ((current_date - 7 + time '15:10') at time zone 'America/New_York')),
+  ('00000000-0000-4000-8000-000000000103', '00000000-0000-4000-8000-000000000201', 'Flagged the care-site drop and linked it to the Sep 21 release', ((current_date - 11 + time '06:10') at time zone 'America/New_York'));
 
 
 -- analytics datasets

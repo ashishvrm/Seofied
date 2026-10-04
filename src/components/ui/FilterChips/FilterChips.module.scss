@@ -1,0 +1,35 @@
+@use 'abstracts' as *;
+
+.chips {
+  @include cluster(space('xs'));
+}
+
+.chip {
+  @include reset-button;
+  @include focus-ring;
+  @include transition(background-color, color, border-color);
+  display: inline-flex;
+  align-items: center;
+  gap: space('xs');
+  padding: space('xs') space('xl');
+  border: 1px solid $border-strong;
+  border-radius: radius('pill');
+  background: $surface;
+  color: $ink;
+  font-size: font-size('md');
+
+  &:hover:not(.selected) {
+    background: $surface-muted;
+  }
+}
+
+.selected {
+  border-color: $ink;
+  background: $ink;
+  color: $on-ink;
+}
+
+.count {
+  opacity: 0.7;
+  font-size: font-size('sm');
+}

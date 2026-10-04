@@ -10,6 +10,8 @@ const DAY_IN_MS = 24 * 60 * 60 * 1000;
  */
 export class SampleClock {
   private static readonly prototypeToday = Date.UTC(2026, 9, 3);
+  /** The sample agency works in New York; labelled times are New York wall-clock times. */
+  private static readonly timeZone = 'America/New_York';
 
   /** "Today", "Oct 4", "Sep 1, 2026" → current_date ± offset. */
   date(label: string): SqlExpression {
@@ -21,7 +23,7 @@ export class SampleClock {
     const [dayPart, timePart] = label.split('·').map((part) => part.trim());
     const offset = this.dayOffset(dayPart);
     const time = timePart ? this.parseTime(timePart) : '09:00';
-    return new SqlExpression(`(${this.dateSql(offset)} + time '${time}')::timestamptz`);
+    return new SqlExpression(`((${this.dateSql(offset)} + time '${time}') at time zone '${SampleClock.timeZone}')`);
   }
 
   /** "2h ago", "12 min ago", "Yesterday", "3 days ago", "1 week ago", "Active now". */
