@@ -1,0 +1,36 @@
+<!doctype html>
+<html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" integrity="sha384-sHL9NAb7lN7rfvG5lfHpm643Xkcjzp4jFvuavGOndn6pjVqS6ny56CAt3nsEVT4H" crossorigin="anonymous">
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" integrity="sha384-cxOPjt7s7Iz04uaHJceBmS+qpjv2JkIHNVcuOrM+YHwZOmJGBXI00mdUXEq65HTH" crossorigin="anonymous"></script>
+<style>
+html,body,#map{margin:0;height:100%;background:#EDF1F4;font-family:"Helvetica Neue",Helvetica,Arial,sans-serif}
+body.dark,body.dark #map{background:#0E1424}
+.light .leaflet-tile-pane{filter:saturate(.3) brightness(1.04)}
+.dark .leaflet-tile-pane{filter:invert(1) hue-rotate(180deg) brightness(.8) contrast(.9) saturate(.5)}
+.pin{display:flex;align-items:center;justify-content:center;border-radius:50%;color:#fff;font-size:12px;font-weight:600;border:2px solid #fff;box-shadow:0 2px 8px rgba(20,28,52,.35);box-sizing:border-box}
+.leaflet-tooltip{border-radius:10px;border:0;box-shadow:0 8px 20px rgba(20,28,52,.2);font-family:inherit;font-size:12px;color:#273869}
+.leaflet-control-attribution{font-size:10px}
+</style></head>
+<body><div id="map"></div>
+<script>
+const q=new URLSearchParams(location.search);
+const n=+q.get('n')||7,sp=+q.get('sp')||1,kw=+q.get('kw')||0,dark=q.get('theme')==='dark';
+document.body.className=dark?'dark':'light';
+function rng(seed){let s=seed%233280;return()=>{s=(s*9301+49297)%233280;return s/233280;};}
+const C=[40.754,-73.984];
+const map=L.map('map',{scrollWheelZoom:false});
+L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png',{attribution:'© OpenStreetMap contributors',maxZoom:18}).addTo(map);
+const dLat=sp/69,dLng=sp/(69*Math.cos(C[0]*Math.PI/180)),c=(n-1)/2,r=rng(kw*41+7+n),pts=[];
+const col={g:'#2F8F6A',a:'#D79A3B',r:'#C65F78',x:'#8B98B6'};
+const sz=n>=13?22:n>=9?26:30;
+for(let y=0;y<n;y++)for(let x=0;x<n;x++){
+  const d=Math.hypot(x-c+(kw===1?1:0),y-c)*sp;
+  const k=Math.max(1,Math.round(1+d*(2.2+kw*1.3)+(r()-0.4)*3));
+  const lab=k>20?'20+':k,color=k<=3?col.g:k<=10?col.a:k<=20?col.r:col.x;
+  const ll=[C[0]+(c-y)*dLat,C[1]+(x-c)*dLng];pts.push(ll);
+  L.marker(ll,{icon:L.divIcon({className:'',html:'<div class="pin" style="width:'+sz+'px;height:'+sz+'px;background:'+color+'">'+lab+'</div>',iconSize:[sz,sz],iconAnchor:[sz/2,sz/2]})})
+   .addTo(map).bindTooltip((k>20?'Not in top 20':'Rank #'+k)+' · '+(Math.abs(x-c)*sp).toFixed(1)+' mi E/W, '+(Math.abs(y-c)*sp).toFixed(1)+' mi N/S',{direction:'top',offset:[0,-sz/2]});
+}
+L.circleMarker(C,{radius:7,color:'#273869',weight:3,fillColor:'#fff',fillOpacity:1}).addTo(map).bindTooltip('Halcyon Health · Midtown');
+map.fitBounds(L.latLngBounds(pts).pad(0.1));
+</script></body></html>
