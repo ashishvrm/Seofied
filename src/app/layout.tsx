@@ -1,4 +1,5 @@
 import type { Metadata } from 'next';
+import { connection } from 'next/server';
 import { Instrument_Serif } from 'next/font/google';
 import './globals.css';
 import './pseudo.css';
@@ -11,7 +12,9 @@ export const metadata: Metadata = {
   description: 'AI-powered SEO for agencies and enterprise teams.',
 };
 
-export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
+export default async function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
+  // Every page carries a per-request CSP nonce, so pages render per request.
+  await connection();
   return (
     <html lang="en" className={serif.variable}>
       <body>

@@ -1,45 +1,62 @@
 import { createServerClient } from '@supabase/ssr';
 import { NextResponse, type NextRequest } from 'next/server';
+import { PublicConfig } from '@/lib/config/PublicConfig';
+import { REQUEST_ID_HEADER } from '@/lib/http/ApiEnvelope';
+import { RouteAccessPolicy } from '@/server/auth/RouteAccessPolicy';
+import { ContentSecurityPolicy, NONCE_HEADER } from '@/server/security/ContentSecurityPolicy';
+import { SECURITY_HEADERS } from '@/server/security/SecurityHeaders';
 
-// Screens a signed-out visitor may open.
-const PUBLIC_PATHS = ['/login', '/invite', '/auth/callback'];
+const CSP_HEADER = 'Content-Security-Policy';
 
-export async function proxy(request: NextRequest) {
-  // Demo mode runs on bundled sample data without accounts.
-  if (process.env.NEXT_PUBLIC_DEMO_MODE === '1') return NextResponse.next({ request });
-  let response = NextResponse.next({ request });
-  const supabase = createServerClient(process.env.NEXT_PUBLIC_SUPABASE_URL!, process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY!, {
-    cookies: {
-      getAll() {
-        return request.cookies.getAll();
+/**
+ * Runs before every page request: assigns a request id and CSP nonce, refreshes the Supabase
+ * session cookie, sends signed-out visitors to sign-in, and applies security headers.
+ */
+export async function proxy(request: NextRequest): Promise<NextResponse> {
+  const requestId = request.headers.get(REQUEST_ID_HEADER) || crypto.randomUUID();
+  const nonce = ContentSecurityPolicy.createNonce();
+  const csp = ContentSecurityPolicy.build(nonce);
+
+  const forwardedHeaders = new Headers(request.headers);
+  forwardedHeaders.set(REQUEST_ID_HEADER, requestId);
+  forwardedHeaders.set(NONCE_HEADER, nonce);
+  forwardedHeaders.set(CSP_HEADER, csp);
+
+  let response = NextResponse.next({ request: { headers: forwardedHeaders } });
+  if (!PublicConfig.isDemoMode) {
+    const supabase = createServerClient(PublicConfig.supabaseUrl, PublicConfig.supabasePublicKey, {
+      cookies: {
+        getAll: () => request.cookies.getAll(),
+        setAll(cookiesToSet) {
+          cookiesToSet.forEach(({ name, value }) => request.cookies.set(name, value));
+          response = NextResponse.next({ request: { headers: forwardedHeaders } });
+          cookiesToSet.forEach(({ name, value, options }) => response.cookies.set(name, value, options));
+        },
       },
-      setAll(cookiesToSet) {
-        cookiesToSet.forEach(({ name, value }) => request.cookies.set(name, value));
-        response = NextResponse.next({ request });
-        cookiesToSet.forEach(({ name, value, options }) => response.cookies.set(name, value, options));
-      },
-    },
-  });
-
-  // Refreshes the session cookie if needed. Must run before any redirect decision.
-  const {
-    data: { user },
-  } = await supabase.auth.getUser();
-
-  const path = request.nextUrl.pathname;
-  const isPublic = PUBLIC_PATHS.some((p) => path === p || path.startsWith(p + '/'));
-  // The 2-step code screen needs a password session but not a verified second factor yet.
-  if (!user && !isPublic) {
-    const url = request.nextUrl.clone();
-    url.pathname = '/login';
-    url.search = '';
-    return NextResponse.redirect(url);
+    });
+    // Refreshes the session cookie when needed; must run before any redirect decision.
+    const { data } = await supabase.auth.getUser();
+    const decision = RouteAccessPolicy.decide(request.nextUrl.pathname, Boolean(data.user));
+    if (decision.kind === 'redirect') response = redirectTo(request, decision.to, response);
   }
-  if (user && path === '/') {
-    const url = request.nextUrl.clone();
-    url.pathname = '/portfolio';
-    return NextResponse.redirect(url);
-  }
+
+  return withSecurityHeaders(response, csp, requestId);
+}
+
+function redirectTo(request: NextRequest, pathname: string, sessionResponse: NextResponse): NextResponse {
+  const url = request.nextUrl.clone();
+  url.pathname = pathname;
+  url.search = '';
+  const redirect = NextResponse.redirect(url);
+  // Keep any refreshed session cookies on the redirect.
+  sessionResponse.cookies.getAll().forEach((cookie) => redirect.cookies.set(cookie));
+  return redirect;
+}
+
+function withSecurityHeaders(response: NextResponse, csp: string, requestId: string): NextResponse {
+  response.headers.set(CSP_HEADER, csp);
+  response.headers.set(REQUEST_ID_HEADER, requestId);
+  for (const [name, value] of Object.entries(SECURITY_HEADERS)) response.headers.set(name, value);
   return response;
 }
 

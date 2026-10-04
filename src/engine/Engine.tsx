@@ -6,7 +6,8 @@
 import React from 'react';
 import type { SupabaseClient } from '@supabase/supabase-js';
 import Root from '@/components/Root';
-import { createClient } from '@/lib/supabase/client';
+import { getBrowserSupabase } from '@/lib/supabase/browserSupabase';
+import { clientLogger } from '@/lib/logging/ClientLogger';
 import * as Consts from './constants';
 import { createLogic, type Logic } from './logic';
 import { PERSISTED_KEYS, createClientProject, loadClientData, loadSession, saveContentBody, saveKey, type SaveContext } from './store';
@@ -33,7 +34,8 @@ const INITIAL: State = {
 
 export default class Engine extends React.Component<Props, State> {
   state: State = { ...INITIAL, screen: this.props.screen };
-  sb: SupabaseClient = createClient();
+  // Transitional: the legacy engine queries tables outside the typed subset.
+  sb: SupabaseClient = getBrowserSupabase() as unknown as SupabaseClient;
   session: Session | null = null;
   clientId = '';
   data: SeofiedData | null = null;
@@ -146,7 +148,7 @@ export default class Engine extends React.Component<Props, State> {
   }
 
   private reportError(e: unknown) {
-    console.error(e);
+    clientLogger.error('Saving a change failed', e);
     this.toast('Couldn’t save that change — check your connection and try again.');
   }
 
@@ -176,7 +178,7 @@ export default class Engine extends React.Component<Props, State> {
       const first = session.clients.find((c) => c.id === preferredClient) || session.clients.find((c) => c.name === 'Halcyon Health') || session.clients[0];
       if (first) await this.loadClient(first.id);
     } catch (e) {
-      console.error(e);
+      clientLogger.error('Loading the workspace failed', e);
       this.toast('Couldn’t load your workspace. Refresh to try again.');
     } finally {
       this.loading = false;
@@ -352,8 +354,10 @@ export default class Engine extends React.Component<Props, State> {
         headers: { 'content-type': 'application/json' },
         body: JSON.stringify({ question: text, clientId: this.clientId, client: this.state.client, page: TITLES[this.state.screen], history: this.state.msgs.slice(-6) }),
       });
-      if (res.ok) ans = ((await res.json()) as { answer?: string }).answer || null;
-    } catch {
+      if (res.ok) ans = ((await res.json()) as { data?: { answer?: string } }).data?.answer || null;
+      else clientLogger.warn('Copilot request failed', { status: res.status });
+    } catch (e) {
+      clientLogger.error('Copilot request failed', e);
       ans = null;
     }
     // Without a live model, preset questions still get the analyst-written answers.
@@ -394,7 +398,7 @@ export default class Engine extends React.Component<Props, State> {
       this.go('build');
       await this.loadClient(id);
     } catch (e) {
-      console.error(e);
+      clientLogger.error('Creating a client project failed', e);
       this.toast('Couldn’t create the client. Only workspace members can add clients.');
     }
   }

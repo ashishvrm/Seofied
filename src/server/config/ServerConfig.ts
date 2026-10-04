@@ -1,0 +1,55 @@
+import 'server-only';
+import path from 'node:path';
+import { z } from 'zod';
+import { LOG_LEVELS, type LogLevel } from '@/lib/logging/LogLevel';
+
+const DEFAULT_GEMINI_MODEL = 'gemini-flash-latest';
+const DEFAULT_LOG_RETENTION_DAYS = 14;
+
+const serverEnvironmentSchema = z.object({
+  NODE_ENV: z.enum(['development', 'production', 'test']).default('development'),
+  GEMINI_API_KEY: z.string().trim().optional(),
+  GEMINI_MODEL: z.string().trim().optional(),
+  LOG_LEVEL: z.enum(LOG_LEVELS).optional().or(z.literal('').transform(() => undefined)),
+  LOG_DIR: z.string().trim().optional(),
+  LOG_RETENTION_DAYS: z.coerce.number().int().positive().optional(),
+});
+
+type ServerEnvironment = z.infer<typeof serverEnvironmentSchema>;
+
+/**
+ * Server-only configuration, validated once on first use. Secrets never leave the server:
+ * this module imports `server-only`, so a client import fails the build.
+ */
+export class ServerConfig {
+  private static cachedEnvironment: ServerEnvironment | null = null;
+
+  private static get environment(): ServerEnvironment {
+    ServerConfig.cachedEnvironment ??= serverEnvironmentSchema.parse(process.env);
+    return ServerConfig.cachedEnvironment;
+  }
+
+  static get isProduction(): boolean {
+    return ServerConfig.environment.NODE_ENV === 'production';
+  }
+
+  static get geminiApiKey(): string | null {
+    return ServerConfig.environment.GEMINI_API_KEY || null;
+  }
+
+  static get geminiModel(): string {
+    return ServerConfig.environment.GEMINI_MODEL || DEFAULT_GEMINI_MODEL;
+  }
+
+  static get logLevel(): LogLevel {
+    return ServerConfig.environment.LOG_LEVEL ?? (ServerConfig.isProduction ? 'info' : 'debug');
+  }
+
+  static get logDirectory(): string {
+    return path.resolve(process.cwd(), ServerConfig.environment.LOG_DIR || 'logs');
+  }
+
+  static get logRetentionDays(): number {
+    return ServerConfig.environment.LOG_RETENTION_DAYS ?? DEFAULT_LOG_RETENTION_DAYS;
+  }
+}
