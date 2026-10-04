@@ -1,18 +1,40 @@
 @use 'abstracts' as *;
 
 .sparkline {
+  --sparkline-color: #{$ink-soft};
+  flex: none;
+  overflow: visible;
+}
+
+.size-dashed,
+.size-solid {
   width: 90px;
   height: 28px;
 }
 
+.size-filled {
+  width: 96px;
+  height: 38px;
+}
+
 .line {
   fill: none;
-  stroke: $ink-soft;
+  stroke: var(--sparkline-color);
   stroke-width: 1.5;
+  stroke-linejoin: round;
 }
 
 .dashed {
   stroke-dasharray: 2 3;
+}
+
+.filled {
+  stroke-width: 2;
+}
+
+.area {
+  fill: var(--sparkline-color);
+  opacity: 0.15;
 }
 
 .empty {

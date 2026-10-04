@@ -5,6 +5,7 @@ import { useEffect, useRef, type ReactNode } from 'react';
 import { screenDefinition } from '@/domain/navigation/screens';
 import { CopilotPanel } from '@/features/copilot/CopilotPanel';
 import { CopilotProvider } from '@/features/copilot/CopilotProvider';
+import { ShareClientButton } from '@/features/sharing/ShareClientButton';
 import { useWorkspace } from '../workspace/WorkspaceProvider';
 import styles from './AppShell.module.scss';
 import { CommandPalette } from './palette/CommandPalette';
@@ -35,7 +36,10 @@ export function AppShell({ children }: { children: ReactNode }) {
       <div className={styles.shell}>
         <Sidebar activeClient={activeClient} navigationClientId={navigationClientId} currentScreen={currentScreen} />
         <div className={styles.column}>
-          <TopBar searchPlaceholder={activeClient ? `Search or ask about ${activeClient.name}…` : 'Search clients or ask anything…'} />
+          <TopBar
+            searchPlaceholder={activeClient ? `Search or ask about ${activeClient.name}…` : 'Search clients or ask anything…'}
+            extraActions={activeClient ? <ShareClientButton client={activeClient} /> : null}
+          />
           <main ref={mainRef} className={styles.main}>
             {children}
           </main>

@@ -1,0 +1,19 @@
+@use 'abstracts' as *;
+
+.empty {
+  @include stack(space('md'));
+  align-items: flex-start;
+  padding: space('3xl');
+  border: 1px dashed $border-strong;
+  border-radius: radius('2xl');
+}
+
+.message {
+  margin: 0;
+  @include text-caption;
+  font-size: font-size('md');
+}
+
+.error .message {
+  color: $danger;
+}

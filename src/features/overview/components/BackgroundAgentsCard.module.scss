@@ -1,0 +1,40 @@
+@use 'abstracts' as *;
+
+.note {
+  @include text-caption;
+}
+
+.list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.agent {
+  @include split;
+  padding: space('md') 0;
+  border-bottom: 1px solid $border;
+}
+
+.name {
+  display: block;
+  color: $ink;
+  font-size: font-size('base');
+}
+
+.detail {
+  @include text-caption;
+}
+
+.status {
+  padding: 3px space('md');
+  border-radius: radius('pill');
+  background: $tint;
+  color: $ink;
+  font-size: font-size('sm');
+}
+
+.attention {
+  background: $danger-soft;
+  color: $danger;
+}

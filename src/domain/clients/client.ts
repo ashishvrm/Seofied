@@ -1,3 +1,5 @@
+import { pluralize } from '@/lib/format/formatters';
+
 /** 0 = fine, 1 = keep an eye on it, 2 = needs attention, 3 = urgent. */
 export type AttentionLevel = 0 | 1 | 2 | 3;
 
@@ -42,11 +44,15 @@ export function needsAttention(client: ClientSummary): boolean {
   return client.attentionLevel >= 2;
 }
 
+/** "US, UK" for a client's markets. */
+export function describeMarkets(markets: readonly string[]): string {
+  return markets.map((market) => MARKET_CODES[market] ?? market).join(', ');
+}
+
 /** "3 sites · US, UK" for the client switcher. */
 export function describeClientFootprint(client: Pick<ClientSummary, 'sitesCount' | 'markets'>): string {
-  const marketCodes = client.markets.map((market) => MARKET_CODES[market] ?? market);
-  const sites = `${client.sitesCount} site${client.sitesCount === 1 ? '' : 's'}`;
-  return marketCodes.length ? `${sites} · ${marketCodes.join(', ')}` : sites;
+  const sites = pluralize(client.sitesCount, 'site');
+  return client.markets.length ? `${sites} · ${describeMarkets(client.markets)}` : sites;
 }
 
 const MARKET_CODES: Record<string, string> = { 'United States': 'US', 'United Kingdom': 'UK', Canada: 'CA', Australia: 'AU' };

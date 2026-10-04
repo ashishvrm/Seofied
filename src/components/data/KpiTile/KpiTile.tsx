@@ -1,0 +1,35 @@
+import { Sparkline } from '@/components/charts/Sparkline/Sparkline';
+import { DeltaBadge } from '@/components/ui/DeltaBadge/DeltaBadge';
+import { formatMetric, type MetricFormat } from '@/lib/format/formatters';
+import type { PaletteColor } from '@/lib/ui/paletteColor';
+import styles from './KpiTile.module.scss';
+
+type KpiTileProps = {
+  label: string;
+  value: number;
+  format: MetricFormat;
+  change: number;
+  changeSuffix?: string;
+  note: string;
+  /** Longer explanation shown on hover. */
+  explanation?: string;
+  trend: readonly number[];
+  color: PaletteColor;
+};
+
+/** A headline number with its change, a filled trend line and a short note. */
+export function KpiTile({ label, value, format, change, changeSuffix = '', note, explanation, trend, color }: KpiTileProps) {
+  return (
+    <div className={styles.tile} title={explanation}>
+      <div className={styles.header}>
+        <span className={styles.label}>{label}</span>
+        <DeltaBadge value={change} suffix={changeSuffix} className={styles.delta} />
+      </div>
+      <div className={styles.body}>
+        <span className={styles.value}>{formatMetric(value, format)}</span>
+        <Sparkline values={trend} variant="filled" color={color} label={`${label} trend`} />
+      </div>
+      <span className={styles.note}>{note}</span>
+    </div>
+  );
+}

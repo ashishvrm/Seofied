@@ -1,4 +1,6 @@
 import { classNames } from '@/lib/ui/classNames';
+import { cssVariables } from '@/lib/ui/cssVariables';
+import { paletteColorValue, type PaletteColor } from '@/lib/ui/paletteColor';
 import styles from './Sparkline.module.scss';
 
 const VIEW_WIDTH = 100;
@@ -19,12 +21,30 @@ export function sparklinePoints(values: readonly number[]): string {
     .join(' ');
 }
 
-/** A tiny trend line (no axes). `dashed` is the portfolio style; `solid` is used in tables. */
-export function Sparkline({ values, variant = 'dashed', label, className }: { values: readonly number[]; variant?: 'dashed' | 'solid'; label: string; className?: string }) {
+type SparklineProps = {
+  values: readonly number[];
+  label: string;
+  /** `dashed`: portfolio rows. `solid`: tables. `filled`: KPI tiles (line plus shaded area). */
+  variant?: 'dashed' | 'solid' | 'filled';
+  color?: PaletteColor;
+  className?: string;
+};
+
+/** A tiny trend line with no axes. */
+export function Sparkline({ values, label, variant = 'dashed', color, className }: SparklineProps) {
   if (values.length < 2) return <span className={classNames(styles.empty, className)}>—</span>;
+  const points = sparklinePoints(values);
   return (
-    <svg className={classNames(styles.sparkline, className)} viewBox={`0 0 ${VIEW_WIDTH} ${VIEW_HEIGHT}`} preserveAspectRatio="none" role="img" aria-label={label}>
-      <polyline className={classNames(styles.line, styles[variant])} points={sparklinePoints(values)} vectorEffect="non-scaling-stroke" />
+    <svg
+      className={classNames(styles.sparkline, styles[`size-${variant}`], className)}
+      viewBox={`0 0 ${VIEW_WIDTH} ${VIEW_HEIGHT}`}
+      preserveAspectRatio="none"
+      role="img"
+      aria-label={label}
+      style={color ? cssVariables({ '--sparkline-color': paletteColorValue(color) }) : undefined}
+    >
+      {variant === 'filled' ? <polygon className={styles.area} points={`${points} ${VIEW_WIDTH},${VIEW_HEIGHT} 0,${VIEW_HEIGHT}`} /> : null}
+      <polyline className={classNames(styles.line, styles[variant])} points={points} vectorEffect="non-scaling-stroke" />
     </svg>
   );
 }

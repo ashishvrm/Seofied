@@ -1,0 +1,47 @@
+@use 'abstracts' as *;
+
+.link {
+  @include focus-ring;
+  color: $ink-soft;
+  font-size: font-size('md');
+  text-decoration: none;
+
+  &:hover {
+    color: $ink;
+  }
+}
+
+.rows {
+  @include stack(space('xl'));
+}
+
+.row {
+  display: grid;
+  grid-template-columns: 120px minmax(0, 1fr) 56px 64px;
+  gap: space('lg');
+  align-items: center;
+  font-size: font-size('base');
+}
+
+.name {
+  color: $ink;
+}
+
+.client {
+  font-weight: 600;
+}
+
+.value {
+  color: $ink;
+  text-align: right;
+}
+
+.change {
+  color: $ink;
+  font-size: font-size('sm');
+  text-align: right;
+}
+
+.negative {
+  color: $danger;
+}

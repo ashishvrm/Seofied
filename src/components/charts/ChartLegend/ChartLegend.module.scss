@@ -1,0 +1,44 @@
+@use 'abstracts' as *;
+
+.legend {
+  @include cluster(space('xs'));
+}
+
+.entry {
+  @include reset-button;
+  @include focus-ring;
+  display: flex;
+  align-items: center;
+  gap: space('sm');
+  padding: space('2xs') space('lg') space('2xs') space('md');
+  border: 1px solid $border-strong;
+  border-radius: radius('pill');
+  background: $surface;
+  color: $ink;
+  font-size: font-size('sm');
+  @include transition(opacity, background-color);
+
+  &:hover {
+    background: $surface-muted;
+  }
+}
+
+.hidden {
+  opacity: 0.4;
+}
+
+.line,
+.dashedLine {
+  width: 14px;
+  height: 0;
+  border-top: 2.5px solid var(--series-color);
+}
+
+.dashedLine {
+  border-top: 2px dashed var(--series-color);
+}
+
+.dot {
+  @include circle(10px);
+  background: var(--series-color);
+}

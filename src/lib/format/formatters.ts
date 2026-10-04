@@ -42,6 +42,12 @@ export function formatRelativeTime(isoTimestamp: string, now = Date.now()): stri
   return formatShortDate(isoTimestamp);
 }
 
+/** For use mid-sentence: "last run 2h ago", "updated yesterday", "sent Sep 26" (dates keep their capital). */
+export function formatRelativeTimeInline(isoTimestamp: string, now = Date.now()): string {
+  const phrase = formatRelativeTime(isoTimestamp, now);
+  return /^(Just now|Yesterday)$/.test(phrase) ? phrase.toLowerCase() : phrase;
+}
+
 /** "Sep 26" (adds the year when it isn't this year). */
 export function formatShortDate(isoDate: string): string {
   const date = parseDate(isoDate);
@@ -75,4 +81,27 @@ export function greetingFor(firstName: string, now = new Date()): string {
   const hour = now.getHours();
   const greeting = hour < 12 ? 'Good morning' : hour < 18 ? 'Good afternoon' : 'Good evening';
   return firstName ? `${greeting}, ${firstName}.` : `${greeting}.`;
+}
+
+/** pluralize(1, 'site') → "1 site", pluralize(3, 'site') → "3 sites". */
+export function pluralize(count: number, singular: string, plural = `${singular}s`): string {
+  return `${formatNumber(count)} ${count === 1 ? singular : plural}`;
+}
+
+export type MetricFormat = 'percent' | 'compact' | 'count' | 'decimal' | 'currency';
+
+/** Formats a metric by kind: 34.2 → "34.2%", 412000 → "412K", 1284 → "1,284", 4.6 → "4.6", 412000 → "$412K". */
+export function formatMetric(value: number, format: MetricFormat): string {
+  switch (format) {
+    case 'percent':
+      return `${Number(value.toFixed(1))}%`;
+    case 'compact':
+      return formatCompact(value);
+    case 'currency':
+      return `$${formatCompact(value)}`;
+    case 'decimal':
+      return String(Number(value.toFixed(1)));
+    default:
+      return formatNumber(value);
+  }
 }

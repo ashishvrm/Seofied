@@ -1,0 +1,197 @@
+@use 'abstracts' as *;
+
+.chart {
+  @include stack(space('lg'));
+  width: 100%;
+}
+
+.frame {
+  display: grid;
+  grid-template-columns: 44px minmax(0, 1fr);
+  gap: space('sm');
+}
+
+.yAxis {
+  position: relative;
+  height: var(--plot-height);
+}
+
+.yLabel {
+  position: absolute;
+  top: var(--offset);
+  right: 0;
+  transform: translateY(-50%);
+  @include text-meta;
+  white-space: nowrap;
+}
+
+.plot {
+  position: relative;
+  height: var(--plot-height);
+}
+
+.forecast {
+  position: absolute;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  left: var(--start);
+  border-radius: radius('md');
+  background: $surface-muted;
+
+  span {
+    position: absolute;
+    top: space('xs');
+    right: space('sm');
+    color: $text-muted;
+    font-size: font-size('2xs');
+  }
+}
+
+.gridLine {
+  position: absolute;
+  top: var(--offset);
+  right: 0;
+  left: 0;
+  height: 1px;
+  background: $border;
+}
+
+.event {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: var(--x);
+  border-left: 1px dashed $border-strong;
+}
+
+.eventLabel {
+  position: absolute;
+  bottom: space('2xs');
+  left: space('2xs');
+  padding: 2px 7px;
+  border: 1px solid $border;
+  border-radius: radius('pill');
+  background: $surface;
+  color: $ink-soft;
+  font-size: font-size('2xs');
+  line-height: 1.2;
+  white-space: nowrap;
+}
+
+.lines {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+  pointer-events: none;
+}
+
+.area {
+  opacity: 0.14;
+}
+
+.line {
+  fill: none;
+  stroke-width: 2.5;
+  stroke-linejoin: round;
+  stroke-linecap: round;
+}
+
+.thin {
+  stroke-width: 1.5;
+}
+
+.dashed {
+  stroke-dasharray: 6 5;
+}
+
+.crosshair {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: var(--x);
+  width: 1px;
+  background: $ink-soft;
+  opacity: 0.5;
+}
+
+.marker {
+  position: absolute;
+  top: var(--y);
+  left: var(--x);
+  width: 11px;
+  height: 11px;
+  margin: -5.5px 0 0 -5.5px;
+  border: 2.5px solid var(--series-color);
+  border-radius: radius('round');
+  background: $surface;
+}
+
+.tooltip {
+  @include stack(space('2xs'));
+  position: absolute;
+  top: space('xs');
+  left: var(--x);
+  z-index: 3;
+  min-width: 150px;
+  padding: space('md') space('lg');
+  transform: translateX(12px);
+  border-radius: radius('lg');
+  background: $ink;
+  color: $on-ink;
+  box-shadow: $shadow-raised;
+  pointer-events: none;
+}
+
+.tooltipLeft {
+  transform: translateX(calc(-100% - 12px));
+}
+
+.tooltipTitle {
+  font-size: font-size('xs');
+  opacity: 0.75;
+}
+
+.tooltipRow {
+  display: flex;
+  justify-content: space-between;
+  gap: space('2xl');
+  font-size: font-size('sm');
+}
+
+.tooltipName {
+  display: flex;
+  align-items: center;
+  gap: space('xs');
+}
+
+.tooltipDot {
+  @include circle(8px);
+  border: 1px solid $on-ink;
+  background: var(--series-color);
+}
+
+.hoverTargets {
+  position: absolute;
+  inset: 0;
+  display: flex;
+}
+
+.hoverTarget {
+  flex: 1;
+  height: 100%;
+  cursor: crosshair;
+}
+
+.xAxis {
+  display: flex;
+}
+
+.xLabel {
+  flex: 1;
+  @include text-meta;
+  text-align: center;
+  white-space: nowrap;
+}

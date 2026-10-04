@@ -1,0 +1,13 @@
+@use 'abstracts' as *;
+
+.insight {
+  display: flex;
+  gap: space('md');
+  align-items: flex-start;
+  padding: space('md') space('lg');
+  border-radius: radius('lg');
+  background: $tint;
+  color: $ink;
+  font-size: font-size('md');
+  line-height: 1.45;
+}

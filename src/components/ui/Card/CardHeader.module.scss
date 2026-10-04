@@ -1,0 +1,20 @@
+@use 'abstracts' as *;
+
+.header {
+  @include stack(space('md'));
+}
+
+.titleRow {
+  @include split(space('lg'));
+}
+
+.headline {
+  @include metric(24px, 1.2);
+  margin: 0;
+}
+
+.description {
+  margin: 0;
+  color: $text-muted;
+  font-size: font-size('md');
+}

@@ -3,7 +3,7 @@ import type { Database } from '@/lib/supabase/database.types';
 export type WorkspaceRole = Database['public']['Enums']['workspace_role'];
 export type ClientScope = Database['public']['Enums']['client_scope'];
 
-export const WORKSPACE_ROLES: readonly WorkspaceRole[] = ['client_viewer', 'analyst', 'strategist', 'admin'];
+export const WORKSPACE_ROLES = ['client_viewer', 'analyst', 'strategist', 'admin'] as const satisfies readonly WorkspaceRole[];
 
 const ROLE_LABELS: Record<WorkspaceRole, string> = {
   client_viewer: 'Client viewer',

@@ -1,0 +1,113 @@
+@use 'abstracts' as *;
+
+.chart {
+  @include stack(space('xl'));
+  width: 100%;
+}
+
+.body {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 18px;
+}
+
+.ring {
+  position: relative;
+  flex: none;
+  width: var(--size);
+  height: var(--size);
+  margin: 0 auto;
+}
+
+.svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+
+.track {
+  fill: none;
+  stroke: $surface-muted;
+  stroke-width: 11;
+}
+
+.arc {
+  fill: none;
+  stroke-width: 11;
+  cursor: pointer;
+  pointer-events: stroke;
+  @include transition(stroke-width, opacity);
+}
+
+.arcFocused {
+  stroke-width: 16;
+}
+
+.arcDimmed {
+  opacity: 0.3;
+}
+
+.center {
+  @include center-content;
+  position: absolute;
+  inset: 22%;
+  flex-direction: column;
+  text-align: center;
+  pointer-events: none;
+}
+
+.centerValue {
+  @include metric(26px, 1);
+  letter-spacing: -0.02em;
+}
+
+.centerLabel {
+  margin-top: space('2xs');
+  @include text-meta;
+  line-height: 1.25;
+}
+
+.legend {
+  @include stack(space('3xs'));
+  flex: 1 1 190px;
+  min-width: 190px;
+}
+
+.legendRow {
+  display: grid;
+  grid-template-columns: 10px minmax(0, 1fr) auto auto;
+  gap: space('md');
+  align-items: center;
+  padding: space('xs') space('sm');
+  border-radius: radius('sm');
+  font-size: font-size('md');
+}
+
+.legendRowFocused {
+  background: $surface-muted;
+}
+
+.swatch {
+  width: 10px;
+  height: 10px;
+  border-radius: 3px;
+  background: var(--series-color);
+}
+
+.legendLabel {
+  @include truncate;
+  color: $ink;
+}
+
+.legendValue {
+  @include text-caption;
+}
+
+.legendShare {
+  min-width: 34px;
+  color: $ink;
+  text-align: right;
+}

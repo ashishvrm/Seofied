@@ -1,0 +1,133 @@
+@use 'abstracts' as *;
+
+.dialog {
+  @include stack(18px);
+  padding: space('5xl') 30px;
+}
+
+.header {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: space('lg');
+}
+
+.title {
+  @include metric(30px, 1.1);
+  margin: 0;
+  letter-spacing: -0.02em;
+}
+
+.subtitle {
+  margin: space('xs') 0 0;
+  color: $text-muted;
+  font-size: font-size('md');
+}
+
+.close {
+  @include reset-button;
+  @include focus-ring;
+  @include circle(32px);
+  @include center-content;
+  background: $tint;
+  color: $ink;
+  font-size: font-size('3xl');
+}
+
+.inviteRow {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto auto;
+  gap: space('sm');
+}
+
+.matrix {
+  @include surface-inset(space('md') space('xl'));
+  font-size: font-size('sm');
+}
+
+.matrixRow {
+  display: grid;
+  grid-template-columns: minmax(150px, 1.6fr) repeat(4, minmax(70px, 1fr));
+  gap: space('sm');
+  padding: space('xs') 0;
+
+  &:first-child {
+    @include text-caption;
+  }
+
+  & + & {
+    border-top: 1px solid $border;
+  }
+}
+
+.matrixRole {
+  text-align: center;
+}
+
+.matrixArea {
+  color: $ink;
+}
+
+.matrixValue {
+  color: $text;
+  text-align: center;
+}
+
+.people {
+  @include stack(space('3xs'));
+}
+
+.sectionLabel {
+  margin-bottom: space('xs');
+  @include text-caption;
+}
+
+.person {
+  display: grid;
+  grid-template-columns: 30px minmax(0, 1fr) auto 28px;
+  gap: space('lg');
+  align-items: center;
+  padding: space('md') 0;
+  border-top: 1px solid $border;
+}
+
+.personText {
+  @include stack(0);
+  min-width: 0;
+}
+
+.personName {
+  color: $ink;
+  font-size: font-size('base');
+}
+
+.personMeta {
+  display: flex;
+  align-items: center;
+  gap: space('xs');
+  @include text-caption;
+  @include truncate;
+}
+
+.personRole {
+  color: $ink;
+  font-size: font-size('md');
+}
+
+.revoke {
+  @include reset-button;
+  @include focus-ring;
+  @include circle(28px);
+  @include center-content;
+  color: $text-muted;
+  font-size: font-size('xl');
+
+  &:hover {
+    background: $danger-soft;
+    color: $danger;
+  }
+}
+
+.revokePlaceholder {
+  width: 28px;
+}

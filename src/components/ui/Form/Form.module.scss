@@ -53,3 +53,27 @@
   color: $danger;
   font-size: font-size('md');
 }
+
+.select {
+  @include focus-ring;
+  appearance: none;
+  border: 1px solid $border-strong;
+  border-radius: radius('pill');
+  background: $surface
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='6' viewBox='0 0 10 6'%3E%3Cpath d='M1 1l4 4 4-4' fill='none' stroke='%236a7794' stroke-width='1.4'/%3E%3C/svg%3E")
+    no-repeat right space('lg') center;
+  color: $ink;
+  cursor: pointer;
+}
+
+.select-sm {
+  height: control-height('sm');
+  padding: 0 space('3xl') 0 space('lg');
+  font-size: font-size('sm');
+}
+
+.select-md {
+  height: control-height('md');
+  padding: 0 space('4xl') 0 space('xl');
+  font-size: font-size('base');
+}

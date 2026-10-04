@@ -26,8 +26,10 @@ type ApiRouteOptions<TBodySchema extends z.ZodType> = {
 
 type AuthenticatedUser<TAuth extends AuthRequirement> = TAuth extends 'user' ? User : User | null;
 
-export type ApiHandlerContext<TBody, TAuth extends AuthRequirement> = {
+export type ApiHandlerContext<TBody, TAuth extends AuthRequirement, TParams = Record<string, never>> = {
   request: NextRequest;
+  /** Dynamic route segments, e.g. { clientId } for /api/clients/[clientId]/…. */
+  params: TParams;
   body: TBody;
   user: AuthenticatedUser<TAuth>;
   supabase: ServerSupabase;
@@ -50,19 +52,22 @@ export class ApiRoute<TBodySchema extends z.ZodType = z.ZodUndefined, TAuth exte
     this.log = logger.child(`api.${options.name}`);
   }
 
-  handle(handler: (context: ApiHandlerContext<z.infer<TBodySchema>, TAuth>) => Promise<unknown>) {
-    return (request: NextRequest): Promise<Response> => {
+  handle<TParams extends Record<string, string> = Record<string, never>>(
+    handler: (context: ApiHandlerContext<z.infer<TBodySchema>, TAuth, TParams>) => Promise<unknown>,
+  ) {
+    return (request: NextRequest, routeContext?: { params: Promise<TParams> }): Promise<Response> => {
       const requestId = request.headers.get(REQUEST_ID_HEADER) || crypto.randomUUID();
-      return RequestContext.run({ requestId, route: request.nextUrl.pathname, method: request.method }, () =>
-        this.execute(request, requestId, handler),
+      return RequestContext.run({ requestId, route: request.nextUrl.pathname, method: request.method }, async () =>
+        this.execute(request, requestId, (await routeContext?.params) ?? ({} as TParams), handler),
       );
     };
   }
 
-  private async execute(
+  private async execute<TParams>(
     request: NextRequest,
     requestId: string,
-    handler: (context: ApiHandlerContext<z.infer<TBodySchema>, TAuth>) => Promise<unknown>,
+    params: TParams,
+    handler: (context: ApiHandlerContext<z.infer<TBodySchema>, TAuth, TParams>) => Promise<unknown>,
   ): Promise<Response> {
     const startedAt = performance.now();
     const inspector = new RequestInspector(request);
@@ -72,7 +77,7 @@ export class ApiRoute<TBodySchema extends z.ZodType = z.ZodUndefined, TAuth exte
       const user = await this.resolveUser(supabase);
       this.enforceRateLimit(user?.id ?? inspector.clientAddress);
       const body = await this.parseBody(request, inspector);
-      const result = await handler({ request, body, user: user as AuthenticatedUser<TAuth>, supabase, log: this.log, requestId });
+      const result = await handler({ request, params, body, user: user as AuthenticatedUser<TAuth>, supabase, log: this.log, requestId });
       const response = result instanceof Response ? result : ApiResponse.ok(result, requestId);
       this.logCompletion(request, response.status, startedAt);
       return response;

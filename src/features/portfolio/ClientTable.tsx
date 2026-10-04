@@ -7,6 +7,7 @@ import { useDatasetForClientsQuery } from '@/data/hooks/useDatasetQueries';
 import { summarizeAttention, type ClientSummary } from '@/domain/clients/client';
 import { visibilityRecentTrendDataset } from '@/domain/datasets/visibilityDatasets';
 import { routes } from '@/domain/navigation/routes';
+import { pluralize } from '@/lib/format/formatters';
 import { classNames } from '@/lib/ui/classNames';
 import type { PaletteColor } from '@/lib/ui/paletteColor';
 import styles from './ClientTable.module.scss';
@@ -48,7 +49,7 @@ export function ClientTable({ clients, isLoading }: { clients: ClientSummary[]; 
               <span role="cell">
                 <span className={styles.name}>{client.name}</span>
                 <span className={styles.industry}>
-                  {client.industry} · {client.sitesCount} sites
+                  {client.industry} · {pluralize(client.sitesCount, 'site')}
                 </span>
               </span>
               <span role="cell" className={styles.status}>

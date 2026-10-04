@@ -1,5 +1,6 @@
 import type { Metadata } from 'next';
 import { BrandPanel } from '@/features/auth/components/BrandPanel';
+import { EmailLinkForwarder } from '@/features/auth/components/EmailLinkForwarder';
 import { SignInPanel } from '@/features/auth/components/SignInPanel';
 import styles from './LoginPage.module.scss';
 
@@ -14,6 +15,7 @@ export default async function LoginPage({ searchParams }: { searchParams: Promis
   const { error } = await searchParams;
   return (
     <main className={styles.layout}>
+      <EmailLinkForwarder />
       <BrandPanel />
       <SignInPanel initialError={(error && ERROR_MESSAGES[error]) || ''} />
     </main>

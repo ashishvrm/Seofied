@@ -1,8 +1,9 @@
 import type { DatasetSample } from './AnalyticsDatasetSeed';
+import { overviewSamples } from './overviewSamples';
 import { visibilitySamples } from './visibilitySamples';
 
 /**
  * Every analytics snapshot in the sample workspace, converted from the prototype and validated
  * against the app's dataset schemas. Each feature contributes its own module.
  */
-export const SAMPLE_DATASETS: DatasetSample[] = [...visibilitySamples()];
+export const SAMPLE_DATASETS: DatasetSample[] = [...visibilitySamples(), ...overviewSamples()];

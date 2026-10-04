@@ -7,7 +7,7 @@ type ProgressBarProps = {
   /** 0–100. */
   value: number;
   color?: PaletteColor;
-  thickness?: 'thin' | 'regular';
+  thickness?: 'thin' | 'regular' | 'thick' | 'heavy';
   track?: 'tint' | 'muted';
   label?: string;
   className?: string;

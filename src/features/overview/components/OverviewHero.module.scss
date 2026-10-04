@@ -1,0 +1,47 @@
+@use 'abstracts' as *;
+
+.hero {
+  @include stack(space('xl'));
+  padding: space('6xl') 36px;
+  border-radius: radius('hero');
+  background: radial-gradient(90% 120% at 100% 0%, $tint 0%, transparent 55%), $surface;
+  box-shadow: $shadow-card;
+}
+
+.topLine {
+  @include split;
+}
+
+.meta {
+  @include cluster(space('sm'));
+}
+
+.client {
+  color: $ink-soft;
+  font-size: font-size('md');
+}
+
+.updated {
+  color: $text-muted;
+  font-size: font-size('md');
+}
+
+.actions {
+  display: flex;
+  gap: space('sm');
+}
+
+.headline {
+  @include display(48px, 1.04);
+  max-width: 820px;
+  margin: space('sm') 0 0;
+}
+
+.narrative {
+  max-width: 760px;
+  margin: 0;
+  color: $text-muted;
+  font-size: font-size('xl');
+  line-height: 1.55;
+  text-wrap: pretty;
+}

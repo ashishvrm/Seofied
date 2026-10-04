@@ -1,8 +1,12 @@
 import { clientLogger } from '@/lib/logging/ClientLogger';
 
+// Browser noise that is not an application error (layout observers settling, extensions).
+const BENIGN_ERROR_PATTERNS = [/ResizeObserver loop/i];
+
 // Browser-side error capture: anything uncaught is shipped to the server log files.
 try {
   window.addEventListener('error', (event) => {
+    if (BENIGN_ERROR_PATTERNS.some((pattern) => pattern.test(event.message))) return;
     clientLogger.error(event.message || 'Uncaught error', event.error, { source: event.filename, line: event.lineno, column: event.colno });
   });
   window.addEventListener('unhandledrejection', (event) => {

@@ -1,0 +1,22 @@
+@use 'abstracts' as *;
+
+.goal {
+  @include stack(space('xs'));
+  padding: space('sm') 0;
+  border-top: 1px solid $border;
+}
+
+.goalTop {
+  @include split(space('sm'));
+}
+
+.goalTitle {
+  color: $ink;
+  font-size: font-size('base');
+}
+
+.goalNumbers {
+  display: flex;
+  justify-content: space-between;
+  @include text-meta;
+}
