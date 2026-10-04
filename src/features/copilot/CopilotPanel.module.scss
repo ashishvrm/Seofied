@@ -1,0 +1,193 @@
+@use 'abstracts' as *;
+
+.dock {
+  position: relative;
+  flex: none;
+  width: $copilot-width;
+  height: 100vh;
+  padding: space('xl') space('xl') space('xl') 0;
+
+  @include below('lg') {
+    position: fixed;
+    top: 0;
+    right: 0;
+    bottom: 0;
+    z-index: z('drawer');
+    width: min(400px, 100%);
+    padding: space('xl');
+  }
+}
+
+.panel {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  overflow: hidden;
+  border-radius: radius('card');
+  background: $surface;
+  box-shadow: $shadow-card;
+}
+
+.header {
+  display: flex;
+  align-items: center;
+  gap: space('md');
+  padding: 18px space('3xl');
+  border-bottom: 1px solid $border;
+}
+
+.headerText {
+  @include stack(0);
+  flex: 1;
+}
+
+.title {
+  color: $ink;
+  font-size: font-size('lg');
+}
+
+.context {
+  @include text-caption;
+}
+
+.clear {
+  @include reset-button;
+  @include focus-ring;
+  @include text-caption;
+
+  &:hover {
+    color: $ink;
+  }
+}
+
+.close {
+  @include reset-button;
+  @include focus-ring;
+  @include circle(30px);
+  @include center-content;
+  background: $tint;
+  color: $ink;
+  font-size: font-size('xl');
+}
+
+.thread {
+  @include stack(space('xl'));
+  @include scroll-area;
+  flex: 1;
+  padding: space('3xl');
+}
+
+.introTitle {
+  @include metric(28px, 1.1);
+  margin: 0;
+  letter-spacing: -0.02em;
+}
+
+.introText {
+  margin: 0;
+  color: $text-muted;
+  font-size: font-size('md');
+}
+
+.message {
+  margin: 0;
+  padding: space('md') space('xl');
+  font-size: font-size('md');
+  white-space: pre-wrap;
+}
+
+.user {
+  align-self: flex-end;
+  max-width: 85%;
+  border-radius: 18px 18px 4px 18px;
+  background: $ink;
+  color: $on-ink;
+}
+
+.assistant {
+  max-width: 95%;
+  padding-top: space('lg');
+  padding-bottom: space('lg');
+  border-radius: 18px 18px 18px 4px;
+  background: $surface-muted;
+  color: $text;
+  line-height: 1.6;
+}
+
+.error {
+  background: $danger-soft;
+  color: $danger;
+}
+
+.thinking {
+  align-self: flex-start;
+  border-radius: radius('2xl');
+  background: $surface-muted;
+  color: $text-muted;
+}
+
+.suggestions {
+  @include cluster(space('xs'));
+  padding: space('lg') space('2xl') 0;
+}
+
+.suggestion {
+  @include reset-button;
+  @include focus-ring;
+  padding: space('xs') space('lg');
+  border: 1px solid $border-strong;
+  border-radius: radius('pill');
+  background: $surface;
+  color: $ink;
+  font-size: font-size('sm');
+  @include transition(background-color);
+
+  &:hover:not(:disabled) {
+    background: $tint;
+  }
+
+  &:disabled {
+    opacity: 0.6;
+    cursor: wait;
+  }
+}
+
+.composer {
+  display: flex;
+  align-items: flex-end;
+  gap: space('sm');
+  margin: space('lg') space('2xl') space('2xl');
+  padding: space('xs') space('xs') space('xs') space('xl');
+  border: 1px solid $border-strong;
+  border-radius: radius('3xl');
+}
+
+.input {
+  flex: 1;
+  padding: space('xs') 0;
+  border: 0;
+  background: transparent;
+  color: $text;
+  font-size: font-size('base');
+  resize: none;
+
+  &:focus,
+  &:focus-visible {
+    outline: none;
+  }
+}
+
+.send {
+  @include reset-button;
+  @include focus-ring;
+  @include circle(38px);
+  @include center-content;
+  background: $ink;
+  color: $on-ink;
+  font-size: font-size('xl');
+
+  &:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+  }
+}

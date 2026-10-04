@@ -1,0 +1,61 @@
+@use 'abstracts' as *;
+
+.layer {
+  position: fixed;
+  inset: 0;
+  z-index: z('modal');
+}
+
+.backdrop {
+  position: absolute;
+  inset: 0;
+  background: $overlay;
+  backdrop-filter: blur(2px);
+}
+
+.surface {
+  position: absolute;
+  max-height: calc(100vh - #{space('6xl')});
+  overflow: auto;
+  background: $surface;
+  box-shadow: $shadow-modal;
+}
+
+.dialog {
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  border-radius: radius('hero');
+}
+
+.palette {
+  top: 12vh;
+  left: 50%;
+  transform: translateX(-50%);
+  border-radius: radius('card');
+  overflow: hidden;
+}
+
+.sheet {
+  top: space('xl');
+  right: space('xl');
+  bottom: space('xl');
+  max-height: none;
+  border-radius: radius('card');
+}
+
+.width-sm {
+  width: min(480px, calc(100% - #{space('6xl')}));
+}
+
+.width-md {
+  width: min(620px, calc(100% - #{space('6xl')}));
+}
+
+.width-lg {
+  width: min(760px, calc(100% - #{space('6xl')}));
+}
+
+.width-xl {
+  width: min(980px, calc(100% - #{space('6xl')}));
+}

@@ -1,0 +1,78 @@
+const MINUTE_MS = 60_000;
+const HOUR_MS = 60 * MINUTE_MS;
+const DAY_MS = 24 * HOUR_MS;
+
+const wholeNumber = new Intl.NumberFormat('en-US');
+const shortDate = new Intl.DateTimeFormat('en-US', { month: 'short', day: 'numeric' });
+const shortDateWithYear = new Intl.DateTimeFormat('en-US', { month: 'short', day: 'numeric', year: 'numeric' });
+const timeOfDay = new Intl.DateTimeFormat('en-US', { hour: '2-digit', minute: '2-digit', hour12: false });
+const longToday = new Intl.DateTimeFormat('en-US', { weekday: 'long', month: 'short', day: 'numeric' });
+
+/** 48211 → "48,211". */
+export function formatNumber(value: number): string {
+  return wholeNumber.format(value);
+}
+
+/** 412000 → "412K", 1180000 → "1.18M", 3820 → "3,820". */
+export function formatCompact(value: number): string {
+  if (value >= 1_000_000) return `${Number((value / 1_000_000).toFixed(2))}M`;
+  if (value >= 10_000) return `${Number((value / 1000).toFixed(1))}K`;
+  return formatNumber(value);
+}
+
+/** 12100 → "12.1K" (search volumes in tables). */
+export function formatVolume(value: number): string {
+  return value >= 1000 ? `${Number((value / 1000).toFixed(1))}K` : String(value);
+}
+
+/** A signed change with an arrow: 3.1 → "▲ 3.1", -0.4 → "▼ 0.4". */
+export function formatChange(value: number, suffix = ''): string {
+  if (value === 0) return `0${suffix}`;
+  return `${value > 0 ? '▲' : '▼'} ${Math.abs(value)}${suffix}`;
+}
+
+/** "2h ago", "12 min ago", "Yesterday", "3 days ago", then "Sep 26". */
+export function formatRelativeTime(isoTimestamp: string, now = Date.now()): string {
+  const elapsed = now - new Date(isoTimestamp).getTime();
+  if (elapsed < MINUTE_MS) return 'Just now';
+  if (elapsed < HOUR_MS) return `${Math.floor(elapsed / MINUTE_MS)} min ago`;
+  if (elapsed < DAY_MS) return `${Math.floor(elapsed / HOUR_MS)}h ago`;
+  if (elapsed < 2 * DAY_MS) return 'Yesterday';
+  if (elapsed < 7 * DAY_MS) return `${Math.floor(elapsed / DAY_MS)} days ago`;
+  return formatShortDate(isoTimestamp);
+}
+
+/** "Sep 26" (adds the year when it isn't this year). */
+export function formatShortDate(isoDate: string): string {
+  const date = parseDate(isoDate);
+  return date.getFullYear() === new Date().getFullYear() ? shortDate.format(date) : shortDateWithYear.format(date);
+}
+
+/** "Sep 22 · 06:10". */
+export function formatDateTime(isoTimestamp: string): string {
+  const date = new Date(isoTimestamp);
+  return `${formatShortDate(isoTimestamp)} · ${timeOfDay.format(date)}`;
+}
+
+/** "Saturday, Oct 3". */
+export function formatToday(date = new Date()): string {
+  return longToday.format(date);
+}
+
+/** Calendar dates ("2026-10-04") are read as local dates, not UTC midnight. */
+export function parseDate(value: string): Date {
+  return /^\d{4}-\d{2}-\d{2}$/.test(value) ? new Date(`${value}T00:00:00`) : new Date(value);
+}
+
+/** Whole days from today to a calendar date (negative when it has passed). */
+export function daysFromToday(isoDate: string, today = new Date()): number {
+  const startOfToday = new Date(today.getFullYear(), today.getMonth(), today.getDate()).getTime();
+  return Math.round((parseDate(isoDate).getTime() - startOfToday) / DAY_MS);
+}
+
+/** "Good morning, Maya." */
+export function greetingFor(firstName: string, now = new Date()): string {
+  const hour = now.getHours();
+  const greeting = hour < 12 ? 'Good morning' : hour < 18 ? 'Good afternoon' : 'Good evening';
+  return firstName ? `${greeting}, ${firstName}.` : `${greeting}.`;
+}

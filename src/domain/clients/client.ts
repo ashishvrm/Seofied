@@ -1,0 +1,52 @@
+/** 0 = fine, 1 = keep an eye on it, 2 = needs attention, 3 = urgent. */
+export type AttentionLevel = 0 | 1 | 2 | 3;
+
+/** A client project as listed on the portfolio and in the client switcher. */
+export type ClientSummary = {
+  id: string;
+  name: string;
+  industry: string;
+  primaryDomain: string | null;
+  markets: string[];
+  statusNote: string;
+  attentionLevel: AttentionLevel;
+  sitesCount: number;
+  visibilityScore: number;
+  visibilityChange: number;
+  pageOneKeywords: number;
+  healthScore: number;
+  aiShare: number;
+};
+
+export type ClientSite = { id: string; domain: string; label: string };
+
+export type NewClientProject = {
+  name: string;
+  primaryDomain: string;
+  markets: string[];
+  sites: { domain: string; label: string }[];
+  competitors: { domain: string; keywordOverlapPercent: number | null }[];
+  topics: { name: string; keywordCount: number }[];
+};
+
+export type AttentionSummary = { label: string; level: 'needs_you' | 'one_thing' | 'all_good' };
+
+/** How the portfolio describes a client's attention level. */
+export function summarizeAttention(level: AttentionLevel): AttentionSummary {
+  if (level >= 2) return { label: 'Needs you', level: 'needs_you' };
+  if (level === 1) return { label: 'One thing', level: 'one_thing' };
+  return { label: 'All good', level: 'all_good' };
+}
+
+export function needsAttention(client: ClientSummary): boolean {
+  return client.attentionLevel >= 2;
+}
+
+/** "3 sites · US, UK" for the client switcher. */
+export function describeClientFootprint(client: Pick<ClientSummary, 'sitesCount' | 'markets'>): string {
+  const marketCodes = client.markets.map((market) => MARKET_CODES[market] ?? market);
+  const sites = `${client.sitesCount} site${client.sitesCount === 1 ? '' : 's'}`;
+  return marketCodes.length ? `${sites} · ${marketCodes.join(', ')}` : sites;
+}
+
+const MARKET_CODES: Record<string, string> = { 'United States': 'US', 'United Kingdom': 'UK', Canada: 'CA', Australia: 'AU' };

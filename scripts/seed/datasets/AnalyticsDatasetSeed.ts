@@ -3,8 +3,11 @@ import type { SeedContext, SeedModule } from '../SeedContext';
 import { SqlJson, SqlExpression } from '../sql/SqlStatementBuilder';
 import { SAMPLE_DATASETS } from './sampleDatasets';
 
-/** One analytics snapshot and the prototype sample value converted into its shape. */
-export type DatasetSample = { definition: DatasetDefinition; value: unknown };
+/**
+ * One analytics snapshot and the prototype sample value converted into its shape. Client datasets
+ * belong to the fully populated sample client unless `clientIndex` names another one.
+ */
+export type DatasetSample = { definition: DatasetDefinition; value: unknown; clientIndex?: number };
 
 /**
  * Upserts every sample dataset after validating it against the app's schema. Re-runnable on its
@@ -14,9 +17,9 @@ export class AnalyticsDatasetSeed implements SeedModule {
   readonly name = 'analytics datasets';
 
   statements(context: SeedContext): string[] {
-    return SAMPLE_DATASETS.map(({ definition, value }) => {
+    return SAMPLE_DATASETS.map(({ definition, value, clientIndex = context.sampleClientIndex }) => {
       const validated = this.validate(definition, value);
-      const owner = definition.scope === 'client' ? { client_id: context.sampleClientId } : { workspace_id: context.ids.workspaceId };
+      const owner = definition.scope === 'client' ? { client_id: context.ids.clientId(clientIndex) } : { workspace_id: context.ids.workspaceId };
       const ownerColumn = definition.scope === 'client' ? 'client_id' : 'workspace_id';
       return context.sql.insert(
         definition.scope === 'client' ? 'client_datasets' : 'workspace_datasets',

@@ -1,0 +1,12 @@
+@use 'abstracts' as *;
+
+.loading {
+  @include center-content;
+  padding: space('7xl') space('3xl');
+  color: $text-muted;
+  font-size: font-size('base');
+}
+
+.fullScreen {
+  min-height: 100vh;
+}

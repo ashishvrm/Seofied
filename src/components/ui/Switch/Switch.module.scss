@@ -1,0 +1,46 @@
+@use 'abstracts' as *;
+
+.switch {
+  @include reset-button;
+  @include focus-ring;
+  display: inline-flex;
+  align-items: center;
+  gap: space('md');
+  color: $text;
+  font-size: font-size('base');
+
+  &:disabled {
+    cursor: not-allowed;
+    opacity: 0.55;
+  }
+}
+
+.track {
+  position: relative;
+  width: 36px;
+  height: 22px;
+  flex: none;
+  border-radius: radius('pill');
+  background: $border-strong;
+  @include transition(background-color);
+}
+
+.on {
+  background: $ink;
+}
+
+.knob {
+  position: absolute;
+  top: 3px;
+  left: 3px;
+  width: 16px;
+  height: 16px;
+  border-radius: radius('round');
+  background: $surface;
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.2);
+  @include transition(left);
+
+  .on & {
+    left: 17px;
+  }
+}

@@ -1,0 +1,13 @@
+@use 'abstracts' as *;
+
+.form {
+  @include stack(18px);
+}
+
+.chip {
+  padding: 5px space('lg');
+  border-radius: radius('pill');
+  background: $tint;
+  color: $ink;
+  font-size: font-size('md');
+}

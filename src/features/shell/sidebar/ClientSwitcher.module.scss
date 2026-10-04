@@ -1,0 +1,115 @@
+@use 'abstracts' as *;
+
+.wrapper {
+  position: relative;
+}
+
+.trigger {
+  @include reset-button;
+  @include focus-ring;
+  @include transition(background-color);
+  @include stack(space('3xs'));
+  width: 100%;
+  padding: space('lg') space('xl');
+  border-radius: radius('2xl');
+  background: $surface;
+  box-shadow: $shadow-card;
+  color: $text;
+
+  &:hover {
+    background: $surface-muted;
+  }
+}
+
+.label {
+  @include text-meta;
+}
+
+.name {
+  display: flex;
+  justify-content: space-between;
+  width: 100%;
+  color: $ink;
+  font-size: font-size('lg');
+}
+
+.chevron {
+  color: $text-muted;
+}
+
+.footprint {
+  @include text-caption;
+}
+
+.list {
+  @include stack(space('3xs'));
+  @include scroll-area;
+  max-height: 320px;
+  margin-top: space('xs');
+}
+
+.option {
+  @include reset-button;
+  @include focus-ring;
+  display: grid;
+  grid-template-columns: 10px minmax(0, 1fr) auto;
+  gap: space('md');
+  align-items: center;
+  padding: 9px space('md');
+  border-radius: radius('md');
+
+  &:hover {
+    background: $surface-muted;
+  }
+}
+
+.optionName {
+  display: block;
+  color: $ink;
+  font-size: font-size('base');
+}
+
+.optionIndustry {
+  @include text-meta;
+}
+
+.current {
+  color: $ink;
+  font-size: font-size('sm');
+}
+
+.empty {
+  margin: 0;
+  padding: space('md');
+  @include text-caption;
+}
+
+.actions {
+  display: flex;
+  gap: space('xs');
+  margin-top: space('2xs');
+  padding-top: space('sm');
+  border-top: 1px solid $border;
+}
+
+%action {
+  @include reset-button;
+  @include focus-ring;
+  flex: 1;
+  height: 36px;
+  border-radius: radius('pill');
+  font-size: font-size('md');
+  text-align: center;
+}
+
+.allClients {
+  @extend %action;
+  background: $surface-muted;
+  color: $ink;
+}
+
+.newClient {
+  @extend %action;
+  background: $ink;
+  color: $on-ink;
+}

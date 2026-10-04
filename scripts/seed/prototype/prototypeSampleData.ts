@@ -1,7 +1,6 @@
 // Raw sample data for the "Northwind Agency" workspace and its "Halcyon Health" client, exactly as
 // it appears in the Seofied v3 design prototype (positional tuples). Only the seed generator reads
 // it: scripts/seed/datasets/* convert each table into the app's typed, named-field models.
-/* eslint-disable */
 
 const CANNED={
  'Which topic should I write next?':'“Does insurance cover online therapy?” — 12K searches a month, easy difficulty, and Carewell is winning 41 AI answers on it because you have no page. It’s the single biggest gap in your content map.',

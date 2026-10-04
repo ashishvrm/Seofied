@@ -1,0 +1,49 @@
+@use 'abstracts' as *;
+
+.menu {
+  @include stack(1px);
+}
+
+.group {
+  @include stack(1px);
+}
+
+.groupLabel {
+  padding: space('md') space('xl') space('2xs');
+  @include text-meta;
+}
+
+.item {
+  @include focus-ring;
+  @include transition(background-color, box-shadow);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 7px space('xl');
+  border-radius: radius('pill');
+  color: $text;
+  font-size: font-size('base');
+  text-decoration: none;
+
+  &:hover {
+    background: $surface;
+    color: $text;
+  }
+}
+
+.active {
+  background: $surface;
+  box-shadow: $shadow-card;
+  color: $ink;
+  font-weight: weight('medium');
+
+  &:hover {
+    color: $ink;
+  }
+}
+
+.itemLabel {
+  display: flex;
+  align-items: center;
+  gap: space('md');
+}

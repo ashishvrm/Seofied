@@ -1,0 +1,55 @@
+@use 'abstracts' as *;
+
+.badge {
+  display: inline-flex;
+  align-items: center;
+  gap: space('2xs');
+  padding: 2px space('md');
+  border-radius: radius('pill');
+  background: color-mix(in srgb, var(--badge-color) 14%, transparent);
+  color: $ink;
+  font-size: font-size('xs');
+  white-space: nowrap;
+}
+
+.dot {
+  display: inline-block;
+  flex: none;
+  background: var(--dot-color);
+}
+
+.round {
+  border-radius: radius('round');
+}
+
+.square {
+  border-radius: 3px;
+}
+
+.dot-sm {
+  width: 7px;
+  height: 7px;
+}
+
+.dot-md {
+  width: 8px;
+  height: 8px;
+}
+
+.count {
+  min-width: 20px;
+  padding: 0 space('xs');
+  border-radius: radius('pill');
+  font-size: font-size('xs');
+  text-align: center;
+}
+
+.count-danger {
+  background: $danger-soft;
+  color: $danger;
+}
+
+.count-subtle {
+  background: $tint;
+  color: $ink;
+}

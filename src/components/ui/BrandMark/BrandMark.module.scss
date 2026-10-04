@@ -1,0 +1,30 @@
+@use 'abstracts' as *;
+
+.mark {
+  @include center-content;
+  flex: none;
+  border-radius: radius('round');
+  background: $ink;
+  color: $on-ink;
+  font-family: $font-serif;
+  font-style: italic;
+  line-height: 1;
+}
+
+.xs {
+  width: 20px;
+  height: 20px;
+  font-size: font-size('base');
+}
+
+.sm {
+  width: 24px;
+  height: 24px;
+  font-size: font-size('xl');
+}
+
+.md {
+  width: 28px;
+  height: 28px;
+  font-size: 20px;
+}

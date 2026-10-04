@@ -1,0 +1,96 @@
+@use 'abstracts' as *;
+
+.wrapper {
+  position: relative;
+}
+
+.bell {
+  @include reset-button;
+  @include focus-ring;
+  @include circle(control-height('md'));
+  @include center-content;
+  position: relative;
+  border: 1px solid $border;
+  background: $surface;
+  color: $ink;
+}
+
+.unread {
+  @include center-content;
+  position: absolute;
+  top: -3px;
+  right: -3px;
+  min-width: 18px;
+  height: 18px;
+  padding: 0 space('2xs');
+  border-radius: radius('pill');
+  background: $danger;
+  color: $on-ink;
+  font-size: font-size('2xs');
+  font-weight: 600;
+}
+
+.header {
+  @include split;
+  padding: space('xs') space('md') space('md');
+}
+
+.title {
+  color: $ink;
+  font-size: font-size('lg');
+}
+
+.markAll {
+  @include reset-button;
+  @include focus-ring;
+  color: $ink-soft;
+  font-size: font-size('sm');
+
+  &:disabled {
+    color: $text-muted;
+    cursor: default;
+  }
+}
+
+.empty {
+  margin: 0;
+  padding: space('lg') space('md');
+  @include text-caption;
+}
+
+.item {
+  @include reset-button;
+  @include focus-ring;
+  display: grid;
+  grid-template-columns: 10px minmax(0, 1fr);
+  gap: space('lg');
+  align-items: start;
+  padding: space('md') space('lg');
+  border-radius: radius('lg');
+
+  > :first-child {
+    margin-top: 6px;
+  }
+
+  &:hover {
+    background: $tint;
+  }
+}
+
+.itemUnread {
+  background: $surface-muted;
+
+  .itemTitle {
+    font-weight: weight('medium');
+  }
+}
+
+.itemTitle {
+  display: block;
+  color: $ink;
+  font-size: font-size('md');
+}
+
+.itemMeta {
+  @include text-meta;
+}

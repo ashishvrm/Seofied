@@ -1,0 +1,28 @@
+@use 'abstracts' as *;
+
+.hero {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: space('4xl');
+}
+
+.heroText {
+  @include stack(space('xl'));
+}
+
+.dateline {
+  align-self: flex-start;
+  padding: 5px space('lg');
+  border: 1px solid $border-strong;
+  border-radius: radius('pill');
+  color: $ink;
+  font-size: font-size('sm');
+}
+
+.headline {
+  @include display(48px, 1.04);
+  max-width: 720px;
+  margin: 0;
+}

@@ -1,0 +1,122 @@
+@use 'abstracts' as *;
+
+.sidebar {
+  @include stack(space('xl'));
+  @include scroll-area;
+  flex: none;
+  width: $sidebar-width;
+  height: 100vh;
+  padding: 18px space('xl');
+
+  @include below('md') {
+    display: none;
+  }
+}
+
+.brand {
+  display: flex;
+  align-items: center;
+  gap: space('md');
+  padding: 0 space('sm');
+  text-decoration: none;
+}
+
+.wordmark {
+  font: weight('regular') 21px $font-sans;
+  letter-spacing: -0.03em;
+  color: $ink;
+}
+
+.spacer {
+  flex: 1;
+}
+
+.settings {
+  @include focus-ring;
+  @include transition(background-color);
+  padding: 7px space('xl');
+  border-radius: radius('pill');
+  color: $text;
+  font-size: font-size('base');
+  text-decoration: none;
+
+  &:hover {
+    background: $surface;
+    color: $text;
+  }
+}
+
+.settingsActive {
+  background: $surface;
+  box-shadow: $shadow-card;
+}
+
+.ask {
+  @include reset-button;
+  @include focus-ring;
+  @include transition(background-color);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: space('xl');
+  border-radius: radius('2xl');
+  background: $ink;
+  color: $on-ink;
+
+  &:hover {
+    background: $ink-soft;
+  }
+}
+
+.askTitle {
+  display: block;
+  font-size: font-size('base');
+}
+
+.askHint {
+  font-size: font-size('sm');
+  opacity: 0.75;
+}
+
+.shortcut {
+  padding: 1px 5px;
+  border: 1px solid currentColor;
+  border-radius: 6px;
+  font: inherit;
+  font-size: font-size('xs');
+  opacity: 0.8;
+}
+
+.user {
+  display: flex;
+  align-items: center;
+  gap: space('md');
+  padding: space('2xs') space('xs');
+}
+
+.userText {
+  @include stack(0);
+  flex: 1;
+  min-width: 0;
+}
+
+.userName {
+  @include truncate;
+  color: $ink;
+  font-size: font-size('md');
+}
+
+.userRole {
+  @include truncate;
+  @include text-meta;
+}
+
+.signOut {
+  @include reset-button;
+  @include focus-ring;
+  @include text-caption;
+
+  &:hover {
+    color: $ink;
+  }
+}

@@ -1,0 +1,55 @@
+@use 'abstracts' as *;
+
+.input {
+  @include transition(border-color);
+  width: 100%;
+  border: 1px solid $border-strong;
+  background: $surface;
+  color: $text;
+
+  &:focus {
+    border-color: $ink;
+    outline: none;
+  }
+
+  &:focus-visible {
+    outline: 2px solid $ink-soft;
+    outline-offset: 2px;
+  }
+}
+
+.box {
+  height: 52px;
+  padding: 0 18px;
+  border-radius: radius('xl');
+  font-size: font-size('xl');
+}
+
+.pill {
+  height: control-height('md');
+  padding: 0 space('xl');
+  border-radius: radius('pill');
+  font-size: font-size('base');
+}
+
+.invalid {
+  border-color: $danger;
+}
+
+.field {
+  @include stack(space('xs'));
+}
+
+.label {
+  @include text-caption;
+}
+
+.hint {
+  @include text-caption;
+}
+
+.error {
+  margin: 0;
+  color: $danger;
+  font-size: font-size('md');
+}

@@ -1,0 +1,29 @@
+@use 'abstracts' as *;
+
+.avatar {
+  @include center-content;
+  flex: none;
+  border-radius: radius('round');
+  color: $ink;
+}
+
+.sm {
+  width: 30px;
+  height: 30px;
+  font-size: font-size('xs');
+}
+
+.md {
+  width: 32px;
+  height: 32px;
+  font-size: font-size('sm');
+  font-weight: 600;
+}
+
+.tint {
+  background: $tint;
+}
+
+.strong {
+  background: $tint-strong;
+}

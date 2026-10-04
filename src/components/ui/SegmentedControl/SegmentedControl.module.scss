@@ -1,0 +1,28 @@
+@use 'abstracts' as *;
+
+.control {
+  display: flex;
+  padding: 3px;
+  border: 1px solid $border;
+  border-radius: radius('pill');
+  background: $surface;
+}
+
+.option {
+  @include reset-button;
+  @include focus-ring;
+  @include transition(background-color, color);
+  padding: space('xs') space('lg');
+  border-radius: radius('pill');
+  color: $text-muted;
+  font-size: font-size('md');
+
+  &:hover:not(.selected) {
+    color: $ink;
+  }
+}
+
+.selected {
+  background: $ink;
+  color: $on-ink;
+}

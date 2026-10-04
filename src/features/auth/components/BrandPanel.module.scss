@@ -1,0 +1,65 @@
+@use 'abstracts' as *;
+
+.panel {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: space('7xl');
+  min-height: calc(100vh - #{space('6xl')});
+  padding: space('6xl') space('7xl');
+  border-radius: radius('hero');
+  background: radial-gradient(120% 90% at 85% 110%, $tint-strong 0%, transparent 60%), $surface;
+  box-shadow: $shadow-card;
+
+  @include below('md') {
+    min-height: auto;
+  }
+}
+
+.topLine {
+  @include split(space('2xl'));
+  font-size: font-size('sm');
+  color: $ink;
+}
+
+.wordmark {
+  font-weight: 700;
+}
+
+.hero {
+  @include stack(18px);
+}
+
+.welcome {
+  margin: 0;
+  font: weight('light') 32px #{'/'} 1 $font-sans;
+  letter-spacing: -0.01em;
+  color: $ink;
+}
+
+.logotype {
+  margin: 0;
+  font: weight('regular') clamp(80px, 11vw, 160px) #{'/'} 0.85 $font-sans;
+  letter-spacing: -0.055em;
+  color: $ink;
+}
+
+.tagline {
+  max-width: 440px;
+  margin: space('md') 0 0;
+  font: weight('light') 20px #{'/'} 1.35 $font-sans;
+  color: $ink;
+
+  em {
+    font-family: $font-serif;
+    font-size: 1.15em;
+  }
+}
+
+.bottomLine {
+  @include split(space('2xl'));
+  padding-top: space('lg');
+  border-top: 1px solid $border-strong;
+  font-size: font-size('sm');
+  color: $ink-soft;
+}

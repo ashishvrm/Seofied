@@ -1,0 +1,44 @@
+@use 'abstracts' as *;
+
+.backdrop {
+  @include center-content;
+  min-height: 100vh;
+  padding: space('4xl');
+}
+
+.card {
+  @include stack(18px);
+  width: 100%;
+  padding: 36px;
+  border-radius: radius('hero');
+  background: $surface;
+  box-shadow: $shadow-card;
+}
+
+.narrow {
+  max-width: 480px;
+}
+
+.wide {
+  max-width: 520px;
+}
+
+.header {
+  @include split;
+}
+
+.eyebrow {
+  @include text-eyebrow;
+}
+
+.title {
+  @include display(38px, 1.05);
+  margin: 0;
+  letter-spacing: -0.025em;
+}
+
+.footer {
+  padding-top: space('lg');
+  border-top: 1px solid $border;
+  @include text-caption;
+}

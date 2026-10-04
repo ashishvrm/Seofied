@@ -3,11 +3,8 @@ import type { Instrumentation } from 'next';
 /** Runs once per server start. Logging is Node-only (it writes files). */
 export async function register(): Promise<void> {
   if (process.env.NEXT_RUNTIME !== 'nodejs') return;
-  const { logger } = await import('@/server/logging');
-  logger.info('Server started', { nodeVersion: process.version, environment: process.env.NODE_ENV });
-
-  process.on('unhandledRejection', (reason) => logger.error('Unhandled promise rejection', reason));
-  process.on('uncaughtException', (error) => logger.fatal('Uncaught exception', error));
+  const { registerProcessLogging } = await import('@/server/logging/registerProcessLogging');
+  registerProcessLogging();
 }
 
 /** Every error Next.js catches while rendering, in route handlers, actions or the proxy. */

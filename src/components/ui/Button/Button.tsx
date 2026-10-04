@@ -4,7 +4,7 @@ import { classNames } from '@/lib/ui/classNames';
 import styles from './Button.module.scss';
 
 export type ButtonVariant = 'primary' | 'secondary' | 'subtle' | 'ghost' | 'danger';
-export type ButtonSize = 'sm' | 'md' | 'lg';
+export type ButtonSize = 'sm' | 'md' | 'lg' | 'xl';
 
 type ButtonOwnProps = {
   variant?: ButtonVariant;

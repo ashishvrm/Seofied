@@ -170,10 +170,10 @@ insert into public.alert_rules (client_id, condition, channel, enabled, position
   ('00000000-0000-4000-8000-000000000103', 'AI share of voice moves 3+ points', 'Monday digest', false, 3);
 
 insert into public.content_items (client_id, title, target_keyword, stage, owner_name, quality_score, source, monthly_searches, topic, due_date, body_html, published_at, position) values
-  ('00000000-0000-4000-8000-000000000103', 'Insurance coverage by provider', 'is online therapy covered by insurance', 'brief_ready', 'JL', null, 'From AI answers gap', 12100, 'Insurance & cost', current_date + 6, null, null, 0),
+  ('00000000-0000-4000-8000-000000000103', 'Insurance coverage by provider', 'is online therapy covered by insurance', 'brief_ready', 'JL', null, 'From AI answers gap', 12100, 'Insurance & cost', current_date + 6, '<h1>Does insurance cover online therapy?</h1><p>Most major US insurers now cover online therapy the same way they cover in-person sessions — but coverage depends on your plan, your state and whether the therapist is in network.</p><p>At Halcyon Health, we’re in network with Aetna, Cigna, UnitedHealthcare and 14 regional plans. Enter your insurer below to see your exact copay before you book.</p><h2>What to check on your plan</h2><ul><li>Whether “telehealth behavioral health” is listed as a covered benefit</li><li>Your in-network copay, usually $0–$40 per session</li><li>Whether you need a referral from a primary care doctor</li></ul><h2>How much it costs without insurance</h2><p>Without insurance, a 50-minute session with a licensed therapist costs $89. Many people use HSA or FSA funds to pay.</p>', null, 0),
   ('00000000-0000-4000-8000-000000000103', 'Telehealth psychiatrist in New York', 'telehealth psychiatrist near me', 'brief_ready', 'MR', null, 'From Opportunities', 22200, 'Mental health', current_date + 11, null, null, 1),
   ('00000000-0000-4000-8000-000000000103', 'Adult ADHD diagnosis online, step by step', 'how to get adhd diagnosis as adult', 'drafting', 'JL', 64, 'From Opportunities', 40500, 'Mental health', current_date + 3, null, null, 2),
-  ('00000000-0000-4000-8000-000000000103', 'Online therapy for anxiety (refresh)', 'online therapy for anxiety', 'in_review', 'Priya', 88, 'Client review', 74000, 'Mental health', current_date - 1, '<h1>Does insurance cover online therapy?</h1><p>Most major US insurers now cover online therapy the same way they cover in-person sessions — but coverage depends on your plan, your state and whether the therapist is in network.</p><p>At Halcyon Health, we’re in network with Aetna, Cigna, UnitedHealthcare and 14 regional plans. Enter your insurer below to see your exact copay before you book.</p><h2>What to check on your plan</h2><ul><li>Whether “telehealth behavioral health” is listed as a covered benefit</li><li>Your in-network copay, usually $0–$40 per session</li><li>Whether you need a referral from a primary care doctor</li></ul><h2>How much it costs without insurance</h2><p>Without insurance, a 50-minute session with a licensed therapist costs $89. Many people use HSA or FSA funds to pay.</p>', null, 3),
+  ('00000000-0000-4000-8000-000000000103', 'Online therapy for anxiety (refresh)', 'online therapy for anxiety', 'in_review', 'Priya', 88, 'Client review', 74000, 'Mental health', current_date - 1, null, null, 3),
   ('00000000-0000-4000-8000-000000000103', 'Halcyon pricing, explained', 'halcyon health cost', 'idea', '', null, 'From AI answers gap', 3600, 'Pricing', current_date + 19, null, null, 4),
   ('00000000-0000-4000-8000-000000000103', 'Same-day doctor visits online', 'same day doctor appointment online', 'idea', '', null, 'From Opportunities', 9900, 'Primary care', current_date + 24, null, null, 5),
   ('00000000-0000-4000-8000-000000000103', 'UTI treatment online', 'uti treatment online', 'published', 'MR', 93, 'Published Sep 12', 27100, 'Women’s health', null, null, (current_date - 21 + time '09:00')::timestamptz, 6);
@@ -265,6 +265,37 @@ insert into public.agent_activity (client_id, agent_id, summary, occurred_at) va
 
 
 -- analytics datasets
+insert into public.client_datasets (client_id, key, data, source, refreshed_at) values
+  ('00000000-0000-4000-8000-000000000100', 'visibility.recentTrend', $json${"weeklyVisibility":[29,28.9,28.1,27.6,27.4,27.5,26.8,26.5,26.6,25.9,25.8,25.7,25.1]}$json$::jsonb, 'sample', now())
+on conflict (client_id, key) do update set data = excluded.data, refreshed_at = excluded.refreshed_at;
+
+insert into public.client_datasets (client_id, key, data, source, refreshed_at) values
+  ('00000000-0000-4000-8000-000000000101', 'visibility.recentTrend', $json${"weeklyVisibility":[29.8,30.2,30.1,29.4,29.4,29.2,29.6,29.1,29.2,29.2,28.7,28.7,28.7]}$json$::jsonb, 'sample', now())
+on conflict (client_id, key) do update set data = excluded.data, refreshed_at = excluded.refreshed_at;
+
+insert into public.client_datasets (client_id, key, data, source, refreshed_at) values
+  ('00000000-0000-4000-8000-000000000102', 'visibility.recentTrend', $json${"weeklyVisibility":[17.6,17.7,17.1,16.9,17.1,17.2,17,16.8,16.8,16.6,17.2,17.2,16.8]}$json$::jsonb, 'sample', now())
+on conflict (client_id, key) do update set data = excluded.data, refreshed_at = excluded.refreshed_at;
+
+insert into public.client_datasets (client_id, key, data, source, refreshed_at) values
+  ('00000000-0000-4000-8000-000000000103', 'visibility.recentTrend', $json${"weeklyVisibility":[30.8,31.5,31.7,32.3,31.9,32.6,33,32.5,33.5,33.3,33.6,34,34.2]}$json$::jsonb, 'sample', now())
+on conflict (client_id, key) do update set data = excluded.data, refreshed_at = excluded.refreshed_at;
+
+insert into public.client_datasets (client_id, key, data, source, refreshed_at) values
+  ('00000000-0000-4000-8000-000000000104', 'visibility.recentTrend', $json${"weeklyVisibility":[17.1,17.4,17.1,18,17.7,17.7,18.2,18.7,18.7,18.9,19.3,18.8,19.3]}$json$::jsonb, 'sample', now())
+on conflict (client_id, key) do update set data = excluded.data, refreshed_at = excluded.refreshed_at;
+
+insert into public.client_datasets (client_id, key, data, source, refreshed_at) values
+  ('00000000-0000-4000-8000-000000000105', 'visibility.recentTrend', $json${"weeklyVisibility":[17.4,18.2,18.5,19.3,19.2,19.7,19.8,20.7,20.8,20.9,21.7,22.2,22.4]}$json$::jsonb, 'sample', now())
+on conflict (client_id, key) do update set data = excluded.data, refreshed_at = excluded.refreshed_at;
+
+insert into public.client_datasets (client_id, key, data, source, refreshed_at) values
+  ('00000000-0000-4000-8000-000000000106', 'visibility.recentTrend', $json${"weeklyVisibility":[41.3,41.3,41.7,41.7,41.3,41.8,41.7,41.8,41.4,41.6,41.5,41.7,41.9]}$json$::jsonb, 'sample', now())
+on conflict (client_id, key) do update set data = excluded.data, refreshed_at = excluded.refreshed_at;
+
+insert into public.client_datasets (client_id, key, data, source, refreshed_at) values
+  ('00000000-0000-4000-8000-000000000107', 'visibility.recentTrend', $json${"weeklyVisibility":[37,36.6,36.6,37.1,36.8,36.7,36.9,37.3,37.5,37.5,37.6,37.8,37.6]}$json$::jsonb, 'sample', now())
+on conflict (client_id, key) do update set data = excluded.data, refreshed_at = excluded.refreshed_at;
 
 
 commit;

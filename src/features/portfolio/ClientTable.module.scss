@@ -1,0 +1,88 @@
+@use 'abstracts' as *;
+
+.card {
+  overflow-x: auto;
+  border-radius: radius('hero');
+}
+
+.table {
+  min-width: 880px;
+}
+
+.row {
+  display: grid;
+  grid-template-columns: 14px minmax(180px, 1.1fr) minmax(240px, 2fr) 110px 150px 100px 60px 60px;
+  gap: space('2xl');
+  align-items: center;
+}
+
+.header {
+  padding: space('xl') space('2xl') space('md');
+  @include text-caption;
+}
+
+.clientRow {
+  @include focus-ring;
+  padding: space('2xl');
+  border-top: 1px solid $border;
+  color: $text;
+  font-size: font-size('base');
+  text-decoration: none;
+  @include transition(background-color);
+
+  &:hover {
+    background: $surface-muted;
+    color: $text;
+  }
+}
+
+.name {
+  display: block;
+  color: $ink;
+  font-size: font-size('xl');
+}
+
+.industry {
+  @include text-caption;
+}
+
+.status {
+  color: $text;
+}
+
+.tag {
+  display: inline-block;
+  padding: space('2xs') space('md');
+  border-radius: radius('pill');
+  font-size: font-size('sm');
+}
+
+.needs_you {
+  background: $danger-soft;
+  color: $danger;
+}
+
+.one_thing {
+  background: $tint;
+  color: $ink;
+}
+
+.all_good {
+  background: $surface-muted;
+  color: $ink;
+}
+
+.visibility {
+  display: flex;
+  align-items: center;
+  gap: space('sm');
+}
+
+.visibilityValue {
+  color: $ink;
+  font-size: font-size('xl');
+}
+
+.metric {
+  color: $ink;
+}

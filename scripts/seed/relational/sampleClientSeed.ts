@@ -1,4 +1,5 @@
 import { DEMO_CLIENT_DATA, DEMO_REFERENCE_DATA } from '../prototype/prototypeSampleData';
+import { prototypeTuples } from '../prototype/prototypeTuples';
 import type { SeedContext, SeedModule } from '../SeedContext';
 import { SqlExpression, type SqlRow } from '../sql/SqlStatementBuilder';
 import { parseCompactNumber } from '../sql/sampleParsing';
@@ -75,7 +76,7 @@ export class SampleClientSeed implements SeedModule {
   }
 
   private trackedKeywords(clientId: string, context: SeedContext): SqlRow[] {
-    const fromRankings = DEMO_CLIENT_DATA.RK.map(([keyword, , , , , , tag]) => ({ keyword, tags: [tag], location: 'New York, NY', device: 'both', frequency: 'daily', added: 'Jun 2' }));
+    const fromRankings = prototypeTuples.rankings.map(([keyword, , , , , , tag]) => ({ keyword, tags: [tag], location: 'New York, NY', device: 'both', frequency: 'daily', added: 'Jun 2' }));
     const additions = [
       { keyword: 'online psychiatrist new york', tags: ['Mental health'], location: 'New York, NY', device: 'mobile', frequency: 'daily', added: 'Aug 14' },
       { keyword: 'aetna telehealth coverage', tags: ['Insurance & cost'], location: 'United States', device: 'desktop', frequency: 'daily', added: 'Sep 3' },
@@ -89,7 +90,7 @@ export class SampleClientSeed implements SeedModule {
   }
 
   private tasks(clientId: string, context: SeedContext): SqlRow[] {
-    return DEMO_CLIENT_DATA.TASKS0.map(([, title, area, assignee, dueLabel, priority, isDone], position) => ({
+    return prototypeTuples.tasks.map(([, title, area, assignee, dueLabel, priority, isDone], position) => ({
       client_id: clientId,
       title,
       area,
@@ -134,8 +135,8 @@ export class SampleClientSeed implements SeedModule {
         monthly_searches: parseCompactNumber(item.vol),
         topic: topics[item.id],
         due_date: dueDay ? context.clock.date(`Oct ${dueDay}`) : null,
-        // The anxiety refresh in review has a full draft in the editor.
-        body_html: item.id === 'c4' ? DEMO_CLIENT_DATA.DRAFT_HTML : null,
+        // The insurance piece already has a first draft in the editor (it matches the sample draft).
+        body_html: item.id === 'c1' ? DEMO_CLIENT_DATA.DRAFT_HTML : null,
         published_at: isPublished ? context.clock.timestamp('Sep 12') : null,
         position,
       };

@@ -9,7 +9,7 @@ const askCopilotSchema = z.object({
   clientId: z.uuid().optional(),
   page: z.string().trim().max(80).default('Home'),
   history: z
-    .array(z.object({ role: z.enum(['user', 'ai']), text: z.string().max(4000) }))
+    .array(z.object({ role: z.enum(['user', 'assistant']), text: z.string().max(4000) }))
     .max(20)
     .default([]),
 });
@@ -26,6 +26,6 @@ export const POST = new ApiRoute({
     question: body.question,
     clientId: body.clientId,
     pageTitle: body.page,
-    history: body.history.map((message) => ({ role: message.role === 'ai' ? 'assistant' : 'user', text: message.text })),
+    history: body.history,
   });
 });

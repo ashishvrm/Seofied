@@ -1,0 +1,67 @@
+@use 'abstracts' as *;
+
+.bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: space('md');
+  padding: space('2xs') space('sm') space('xl');
+}
+
+.search {
+  @include reset-button;
+  @include focus-ring;
+  @include transition(border-color);
+  display: flex;
+  flex: 0 1 420px;
+  align-items: center;
+  justify-content: space-between;
+  gap: space('lg');
+  min-width: 220px;
+  height: 42px;
+  padding: 0 space('sm') 0 space('2xl');
+  border: 1px solid $border;
+  border-radius: radius('pill');
+  background: $surface;
+  color: $text-muted;
+  font-size: font-size('base');
+
+  &:hover {
+    border-color: $border-strong;
+  }
+}
+
+.searchText {
+  @include truncate;
+}
+
+.shortcut {
+  padding: 3px space('sm');
+  border: 1px solid $border-strong;
+  border-radius: radius('pill');
+  font: inherit;
+  font-size: font-size('xs');
+}
+
+.spacer {
+  flex: 1;
+}
+
+.copilot {
+  @include reset-button;
+  @include focus-ring;
+  @include transition(background-color, color);
+  height: control-height('md');
+  padding: 0 space('2xl');
+  border: 1px solid $ink;
+  border-radius: radius('pill');
+  background: $surface;
+  color: $ink;
+  font-size: font-size('md');
+  font-weight: weight('medium');
+}
+
+.copilotOpen {
+  background: $ink;
+  color: $on-ink;
+}

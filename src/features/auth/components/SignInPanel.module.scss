@@ -1,0 +1,115 @@
+@use 'abstracts' as *;
+
+.panel {
+  @include center-content;
+  flex-direction: column;
+  padding: space('6xl');
+}
+
+.form {
+  @include stack(22px);
+  width: 100%;
+  max-width: 400px;
+}
+
+.header {
+  @include split;
+}
+
+.badge {
+  padding: 5px space('lg');
+  border: 1px solid $border-strong;
+  border-radius: radius('pill');
+  background: $surface;
+  color: $ink;
+  font-size: font-size('sm');
+}
+
+.headline {
+  @include display(44px, 1.04);
+  margin: 0;
+  letter-spacing: -0.025em;
+}
+
+.subtitle {
+  margin: -8px 0 0;
+  @include text-lead;
+}
+
+.emailChip {
+  @include reset-button;
+  @include focus-ring;
+  @include split;
+  height: 52px;
+  padding: 0 18px;
+  border: 1px solid $border;
+  border-radius: radius('xl');
+  background: $surface-muted;
+  color: $text;
+  font-size: font-size('lg');
+}
+
+.change {
+  color: $ink-soft;
+  font-size: font-size('md');
+}
+
+.inlineLink {
+  @include reset-button;
+  @include focus-ring;
+  align-self: flex-start;
+  margin-top: -10px;
+  color: $ink-soft;
+  font-size: font-size('md');
+
+  &:hover {
+    color: $ink;
+  }
+}
+
+.providers {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: space('sm');
+}
+
+.notice {
+  @include stack(space('lg'));
+  padding: space('3xl');
+  border-radius: radius('3xl');
+  background: $surface;
+  box-shadow: $shadow-card;
+}
+
+.noticeTitle {
+  margin: 0;
+  color: $ink;
+  font-size: font-size('lg');
+}
+
+.noticeDetail {
+  margin: 0;
+  @include text-caption;
+  font-size: font-size('md');
+}
+
+.noticeActions {
+  @include cluster;
+}
+
+.footnote {
+  margin: 0;
+  color: $text-muted;
+  font-size: font-size('md');
+}
+
+.footLink {
+  @include reset-button;
+  @include focus-ring;
+  color: $ink-soft;
+  text-decoration: underline;
+
+  &:hover {
+    color: $ink;
+  }
+}

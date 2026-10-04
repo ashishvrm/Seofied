@@ -1,0 +1,29 @@
+@use 'abstracts' as *;
+
+.toggle {
+  @include reset-button;
+  @include focus-ring;
+  font-size: font-size('md');
+}
+
+.link {
+  color: $ink-soft;
+
+  &:hover {
+    color: $ink;
+  }
+}
+
+.pill {
+  height: control-height('md');
+  padding: 0 space('xl');
+  border: 1px solid $border;
+  border-radius: radius('pill');
+  background: $surface;
+  color: $ink;
+  @include transition(background-color);
+
+  &:hover {
+    background: $tint;
+  }
+}

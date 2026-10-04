@@ -1,0 +1,28 @@
+@use 'abstracts' as *;
+
+.region {
+  position: fixed;
+  left: 50%;
+  bottom: space('4xl');
+  transform: translateX(-50%);
+  z-index: z('toast');
+  pointer-events: none;
+}
+
+.toast {
+  max-width: min(560px, calc(100vw - #{space('6xl')}));
+  padding: space('lg') space('3xl');
+  border-radius: radius('pill');
+  background: $ink;
+  color: $on-ink;
+  font-size: font-size('md');
+  box-shadow: $shadow-raised;
+  animation: rise duration('normal') ease;
+}
+
+@keyframes rise {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+}

@@ -33,6 +33,14 @@
 .lg {
   height: control-height('lg');
   padding: 0 space('3xl');
+  font-size: font-size('base');
+}
+
+// The large call to action: label on the left, arrow on the right.
+.xl {
+  height: 52px;
+  padding: 0 22px;
+  justify-content: space-between;
   font-size: font-size('lg');
 }
 

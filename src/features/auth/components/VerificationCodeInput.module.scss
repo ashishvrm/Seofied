@@ -1,0 +1,29 @@
+@use 'abstracts' as *;
+
+.boxes {
+  position: relative;
+  display: grid;
+  grid-template-columns: repeat(6, 1fr);
+  gap: space('sm');
+}
+
+.box {
+  @include center-content;
+  height: 64px;
+  border: 1.5px solid $border-strong;
+  border-radius: radius('xl');
+  background: $surface-muted;
+  @include metric(30px, 1);
+}
+
+.active {
+  border-color: $ink;
+}
+
+.input {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  opacity: 0;
+  cursor: text;
+}

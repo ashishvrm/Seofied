@@ -1,5 +1,6 @@
 import { createHash } from 'node:crypto';
 import { DEMO_CLIENT_DATA, DEMO_CLIENT_ROWS, DEMO_WORKSPACE_DATA } from '../prototype/prototypeSampleData';
+import { prototypeTuples } from '../prototype/prototypeTuples';
 import type { SeedContext, SeedModule } from '../SeedContext';
 import { SqlExpression, type SqlRow } from '../sql/SqlStatementBuilder';
 import { parseDollarsToCents } from '../sql/sampleParsing';
@@ -125,7 +126,7 @@ where coalesce(current_setting('seed.owner_email', true), '') <> '';\n`;
   }
 
   private aiProviders(context: SeedContext): SqlRow[] {
-    return DEMO_WORKSPACE_DATA.AIP.map(([provider, , , maskedKey, enabled]) => ({
+    return prototypeTuples.aiProviders.map(([provider, , , maskedKey, enabled]) => ({
       workspace_id: context.ids.workspaceId,
       provider,
       enabled: Boolean(enabled),
@@ -153,7 +154,7 @@ where coalesce(current_setting('seed.owner_email', true), '') <> '';\n`;
   }
 
   private auditEvents(context: SeedContext): SqlRow[] {
-    return DEMO_WORKSPACE_DATA.AUDIT_LOG.map(([when, actor, action]) => ({
+    return prototypeTuples.auditLog.map(([when, actor, action]) => ({
       workspace_id: context.ids.workspaceId,
       client_id: action.includes('Halcyon Health') ? context.sampleClientId : null,
       actor_label: actor,

@@ -1,0 +1,33 @@
+@use 'abstracts' as *;
+
+.track {
+  display: block;
+  width: 100%;
+  border-radius: radius('pill');
+  overflow: hidden;
+}
+
+.track-muted {
+  background: $surface-muted;
+}
+
+.track-tint {
+  background: $tint;
+}
+
+.thin {
+  height: 4px;
+}
+
+.regular {
+  height: 6px;
+}
+
+.fill {
+  display: block;
+  height: 100%;
+  width: var(--progress);
+  border-radius: inherit;
+  background: var(--progress-color);
+  @include transition(width);
+}

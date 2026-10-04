@@ -1,0 +1,34 @@
+@use 'abstracts' as *;
+
+.backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: z('dropdown');
+}
+
+.panel {
+  @include stack(space('3xs'));
+  position: absolute;
+  top: calc(100% + #{space('sm')});
+  z-index: z('dropdown') + 1;
+  padding: space('md');
+  border-radius: 22px;
+  background: $surface;
+  box-shadow: $shadow-floating;
+}
+
+.start {
+  left: 0;
+}
+
+.end {
+  right: 0;
+}
+
+.sm {
+  width: min(300px, calc(100vw - #{space('6xl')}));
+}
+
+.md {
+  width: min(360px, calc(100vw - #{space('6xl')}));
+}

@@ -1,0 +1,78 @@
+@use 'abstracts' as *;
+
+.searchRow {
+  display: flex;
+  align-items: center;
+  gap: space('lg');
+  padding: 0 space('3xl');
+  border-bottom: 1px solid $border;
+}
+
+.input {
+  flex: 1;
+  height: 60px;
+  border: 0;
+  background: transparent;
+  color: $text;
+  font-size: font-size('2xl');
+
+  &:focus,
+  &:focus-visible {
+    outline: none;
+  }
+}
+
+.escape {
+  padding: 2px space('xs');
+  border: 1px solid $border-strong;
+  border-radius: 6px;
+  font: inherit;
+  @include text-meta;
+}
+
+.results {
+  @include scroll-area;
+  max-height: 52vh;
+  padding: space('sm');
+}
+
+.askEntry {
+  @include reset-button;
+  @include focus-ring;
+  @include split;
+  width: 100%;
+  padding: space('lg') space('xl');
+  border-radius: radius('lg');
+  background: $tint;
+  color: $ink;
+  font-size: font-size('base');
+}
+
+.enterHint {
+  font-size: font-size('sm');
+}
+
+.sectionTitle {
+  padding: space('lg') space('xl') space('2xs');
+  @include text-meta;
+}
+
+.entry {
+  @include reset-button;
+  @include focus-ring;
+  display: flex;
+  justify-content: space-between;
+  width: 100%;
+  padding: space('md') space('xl');
+  border-radius: radius('md');
+  color: $text;
+  font-size: font-size('base');
+
+  &:hover {
+    background: $surface-muted;
+  }
+}
+
+.entryDetail {
+  @include text-caption;
+}

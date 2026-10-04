@@ -1,0 +1,27 @@
+@use 'abstracts' as *;
+
+.shell {
+  display: flex;
+  height: 100vh;
+  overflow: hidden;
+}
+
+.column {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  min-width: 0;
+  height: 100vh;
+  padding: space('xl') space('xl') 0 0;
+
+  @include below('md') {
+    padding-left: space('xl');
+  }
+}
+
+.main {
+  @include scroll-area;
+  flex: 1;
+  min-height: 0;
+  padding: 0 space('sm') space('7xl');
+}
