@@ -1,0 +1,78 @@
+// Theme palettes from the Seofied v3 design. Applied through [data-theme] on <html>.
+
+@mixin light-theme {
+  --color-background: #edf1f4;
+  --color-surface: #ffffff;
+  --color-surface-muted: #f6f8fa;
+  --color-ink: #273869;
+  --color-ink-soft: #405881;
+  --color-on-ink: #ffffff;
+  --color-text: #1e2742;
+  --color-text-muted: #6a7794;
+  --color-border: #e3e8ef;
+  --color-border-strong: #d2dae5;
+  --color-tint: #e8edf5;
+  --color-tint-strong: #d6e0ef;
+  --color-danger: #b23e4c;
+  --color-danger-soft: #fbeef0;
+  --color-success: #2f8f6a;
+  --color-success-soft: #e4f3ec;
+  --color-overlay: rgba(20, 28, 52, 0.3);
+
+  --chart-1: #273869;
+  --chart-2: #5b7fd1;
+  --chart-3: #3c9d97;
+  --chart-4: #d79a3b;
+  --chart-5: #c65f78;
+  --chart-6: #8a76c4;
+
+  --shadow-card: 0 1px 2px rgba(39, 56, 105, 0.05), 0 10px 30px rgba(39, 56, 105, 0.06);
+  --shadow-floating: 0 24px 60px rgba(20, 28, 52, 0.22);
+  --shadow-modal: 0 30px 80px rgba(20, 28, 52, 0.25);
+
+  color-scheme: light;
+}
+
+@mixin dark-theme {
+  --color-background: #0e1424;
+  --color-surface: #161f37;
+  --color-surface-muted: #1b2542;
+  --color-ink: #b3c3ea;
+  --color-ink-soft: #8ea2d3;
+  --color-on-ink: #0e1424;
+  --color-text: #e5eaf4;
+  --color-text-muted: #8b98b6;
+  --color-border: #243052;
+  --color-border-strong: #303d66;
+  --color-tint: #1f2a4b;
+  --color-tint-strong: #2a3862;
+  --color-danger: #f2939c;
+  --color-danger-soft: #3a1f2c;
+  --color-success: #6fd3a8;
+  --color-success-soft: #173b32;
+  --color-overlay: rgba(5, 8, 18, 0.55);
+
+  --chart-1: #b3c3ea;
+  --chart-2: #7fa0eb;
+  --chart-3: #5cc2bb;
+  --chart-4: #edb55b;
+  --chart-5: #e68aa0;
+  --chart-6: #ac9ae3;
+
+  --shadow-card: 0 1px 2px rgba(0, 0, 0, 0.35);
+  --shadow-floating: 0 24px 60px rgba(0, 0, 0, 0.45);
+  --shadow-modal: 0 30px 80px rgba(0, 0, 0, 0.5);
+
+  color-scheme: dark;
+}
+
+:root,
+[data-theme='light'] {
+  @include light-theme;
+  --font-sans: 'Helvetica Neue', Helvetica, Arial, sans-serif;
+  --font-serif: var(--font-instrument-serif), 'Instrument Serif', Georgia, serif;
+}
+
+[data-theme='dark'] {
+  @include dark-theme;
+}

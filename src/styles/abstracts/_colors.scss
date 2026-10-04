@@ -1,0 +1,33 @@
+// Semantic color references. Values live in base/_themes.scss as CSS custom properties so light
+// and dark themes switch without recompiling; components only ever use these names.
+$background: var(--color-background);
+$surface: var(--color-surface);
+$surface-muted: var(--color-surface-muted);
+$ink: var(--color-ink);
+$ink-soft: var(--color-ink-soft);
+$on-ink: var(--color-on-ink);
+$text: var(--color-text);
+$text-muted: var(--color-text-muted);
+$border: var(--color-border);
+$border-strong: var(--color-border-strong);
+$tint: var(--color-tint);
+$tint-strong: var(--color-tint-strong);
+$danger: var(--color-danger);
+$danger-soft: var(--color-danger-soft);
+$success: var(--color-success);
+$success-soft: var(--color-success-soft);
+$overlay: var(--color-overlay);
+
+$chart-1: var(--chart-1);
+$chart-2: var(--chart-2);
+$chart-3: var(--chart-3);
+$chart-4: var(--chart-4);
+$chart-5: var(--chart-5);
+$chart-6: var(--chart-6);
+
+$shadow-card: var(--shadow-card);
+$shadow-floating: var(--shadow-floating);
+$shadow-modal: var(--shadow-modal);
+
+$font-sans: var(--font-sans);
+$font-serif: var(--font-serif);

@@ -1,0 +1,68 @@
+@use 'colors';
+@use 'functions' as *;
+
+// Named text styles from the design. Components include these instead of hand-writing fonts.
+
+@mixin text-meta {
+  font-size: font-size('xs');
+  color: colors.$text-muted;
+}
+
+@mixin text-caption {
+  font-size: font-size('sm');
+  color: colors.$text-muted;
+}
+
+@mixin text-label {
+  font-size: font-size('md');
+  color: colors.$ink;
+}
+
+@mixin text-body {
+  font-size: font-size('base');
+  color: colors.$text;
+}
+
+@mixin text-lead {
+  font-size: font-size('lg');
+  color: colors.$text-muted;
+}
+
+@mixin text-eyebrow {
+  font-size: font-size('md');
+  color: colors.$ink-soft;
+}
+
+@mixin card-title {
+  font: weight('medium') font-size('2xl') #{'/'} 1.3 colors.$font-sans;
+  letter-spacing: -0.01em;
+  color: colors.$ink;
+}
+
+@mixin metric($size: 24px, $line-height: 1.2) {
+  font: weight('light') $size #{'/'} $line-height colors.$font-sans;
+  letter-spacing: -0.015em;
+  color: colors.$ink;
+}
+
+@mixin display($size: 44px, $line-height: 1.05) {
+  font: weight('light') $size #{'/'} $line-height colors.$font-sans;
+  letter-spacing: -0.03em;
+  color: colors.$ink;
+}
+
+@mixin serif-accent {
+  font-family: colors.$font-serif;
+  font-style: italic;
+  font-weight: weight('regular');
+}
+
+@mixin monospace($size: font-size('sm')) {
+  font: #{$size} #{'/'} 1.6 ui-monospace, Menlo, monospace;
+}
+
+@mixin truncate {
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}

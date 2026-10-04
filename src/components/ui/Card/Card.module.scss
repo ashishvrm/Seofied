@@ -1,0 +1,64 @@
+@use 'abstracts' as *;
+
+.card {
+  min-width: 0;
+}
+
+.surface {
+  background: $surface;
+  border-radius: radius('card');
+  box-shadow: $shadow-card;
+}
+
+.inset {
+  background: $surface-muted;
+  border-radius: radius('xl');
+}
+
+.tint {
+  background: $tint;
+  border-radius: radius('lg');
+}
+
+.stacked {
+  @include stack(space('xl'));
+}
+
+.padding-default {
+  padding: space('4xl') space('5xl');
+}
+
+.padding-hero {
+  padding: space('6xl') 36px;
+  border-radius: radius('hero');
+}
+
+.padding-roomy {
+  padding: space('5xl') 30px;
+}
+
+.padding-compact {
+  padding: space('lg') space('xl');
+}
+
+.padding-list {
+  padding: space('sm') space('lg');
+}
+
+.padding-none {
+  padding: 0;
+}
+
+.sized {
+  flex: var(--card-grow, 1) 1 min(100%, var(--card-basis, 320px));
+}
+
+.row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: space('2xl');
+}
+
+.alignStart {
+  align-items: flex-start;
+}

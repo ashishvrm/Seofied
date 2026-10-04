@@ -1,0 +1,66 @@
+@use 'abstracts' as *;
+@use 'base/themes';
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html,
+body {
+  height: 100%;
+}
+
+body {
+  margin: 0;
+  background: $background;
+  color: $text;
+  font-family: $font-sans;
+  font-size: font-size('base');
+  line-height: 1.5;
+  -webkit-font-smoothing: antialiased;
+}
+
+button,
+input,
+select,
+textarea {
+  font: inherit;
+  color: inherit;
+}
+
+img,
+svg,
+video,
+canvas,
+iframe {
+  vertical-align: middle;
+}
+
+a {
+  color: $ink-soft;
+
+  &:hover {
+    color: $ink;
+  }
+}
+
+input::placeholder,
+textarea::placeholder {
+  color: $text-muted;
+}
+
+:focus-visible {
+  outline: 2px solid $ink-soft;
+  outline-offset: 2px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+  }
+}

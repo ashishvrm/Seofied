@@ -6,7 +6,12 @@
     "dev": "next dev",
     "build": "next build",
     "start": "next start",
-    "lint": "eslint"
+    "lint": "eslint",
+    "typecheck": "tsc --noEmit",
+    "format": "prettier --write .",
+    "format:check": "prettier --check .",
+    "db:types": "node scripts/db/write-types.mjs",
+    "db:seed": "tsx scripts/seed/generateSeed.ts"
   },
   "dependencies": {
     "@google/genai": "^2.27.0",

@@ -1,0 +1,42 @@
+@use 'sass:map';
+@use 'abstracts' as *;
+
+.stack {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.cluster {
+  display: flex;
+  flex-wrap: wrap;
+}
+
+.split {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+}
+
+.align-center {
+  align-items: center;
+}
+
+.align-start {
+  align-items: flex-start;
+}
+
+.align-baseline {
+  align-items: baseline;
+}
+
+@each $name, $size in $spacing {
+  .gap-#{$name} {
+    gap: $size;
+  }
+}
+
+.page {
+  @include stack(space('3xl'));
+  max-width: $page-max-width;
+}

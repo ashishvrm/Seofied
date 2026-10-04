@@ -1,76 +1,1902 @@
-// Subset of the Supabase schema used by server code. Replaced by the full generated types when
-// the v2 schema lands; from then on regenerate after each migration instead of editing by hand.
+// Generated from the Supabase schema by scripts/db/write-types.mjs. Do not edit by hand.
+
 export type Json = string | number | boolean | null | { [key: string]: Json | undefined } | Json[];
 
-type Timestamps = { updated_at: string };
-
 export type Database = {
-  __InternalSupabase: { PostgrestVersion: '14.18' };
+  // Allows to automatically instantiate createClient with right options
+  // instead of createClient<Database, { PostgrestVersion: 'XX' }>(URL, KEY)
+  __InternalSupabase: {
+    PostgrestVersion: '14.18';
+  };
   public: {
     Tables: {
-      ai_job_routing: {
-        Row: { job: string; provider: string; workspace_id: string };
-        Insert: { job: string; provider: string; workspace_id: string };
-        Update: { job?: string; provider?: string; workspace_id?: string };
-        Relationships: [];
+      agent_activity: {
+        Row: {
+          agent_id: string;
+          client_id: string;
+          id: string;
+          occurred_at: string;
+          summary: string;
+        };
+        Insert: {
+          agent_id: string;
+          client_id: string;
+          id?: string;
+          occurred_at?: string;
+          summary: string;
+        };
+        Update: {
+          agent_id?: string;
+          client_id?: string;
+          id?: string;
+          occurred_at?: string;
+          summary?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: 'agent_activity_agent_id_fkey';
+            columns: ['agent_id'];
+            isOneToOne: false;
+            referencedRelation: 'agents';
+            referencedColumns: ['id'];
+          },
+          {
+            foreignKeyName: 'agent_activity_client_id_fkey';
+            columns: ['client_id'];
+            isOneToOne: false;
+            referencedRelation: 'clients';
+            referencedColumns: ['id'];
+          },
+        ];
       };
-      ai_providers: {
-        Row: { description: string; enabled: boolean; masked_key: string; name: string; position: number; provider: string; workspace_id: string };
-        Insert: { description?: string; enabled?: boolean; masked_key?: string; name: string; position?: number; provider: string; workspace_id: string };
-        Update: { description?: string; enabled?: boolean; masked_key?: string; name?: string; position?: number; provider?: string; workspace_id?: string };
-        Relationships: [];
+      agent_approvals: {
+        Row: {
+          agent_id: string;
+          client_id: string;
+          created_at: string;
+          decided_at: string | null;
+          decided_by: string | null;
+          detail: string;
+          id: string;
+          status: Database['public']['Enums']['approval_status'];
+          title: string;
+          updated_at: string;
+        };
+        Insert: {
+          agent_id: string;
+          client_id: string;
+          created_at?: string;
+          decided_at?: string | null;
+          decided_by?: string | null;
+          detail?: string;
+          id?: string;
+          status?: Database['public']['Enums']['approval_status'];
+          title: string;
+          updated_at?: string;
+        };
+        Update: {
+          agent_id?: string;
+          client_id?: string;
+          created_at?: string;
+          decided_at?: string | null;
+          decided_by?: string | null;
+          detail?: string;
+          id?: string;
+          status?: Database['public']['Enums']['approval_status'];
+          title?: string;
+          updated_at?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: 'agent_approvals_agent_id_fkey';
+            columns: ['agent_id'];
+            isOneToOne: false;
+            referencedRelation: 'agents';
+            referencedColumns: ['id'];
+          },
+          {
+            foreignKeyName: 'agent_approvals_client_id_fkey';
+            columns: ['client_id'];
+            isOneToOne: false;
+            referencedRelation: 'clients';
+            referencedColumns: ['id'];
+          },
+        ];
+      };
+      agents: {
+        Row: {
+          agent_key: string;
+          client_id: string;
+          created_at: string;
+          description: string;
+          enabled: boolean;
+          id: string;
+          last_run_at: string | null;
+          last_run_summary: string;
+          mode: Database['public']['Enums']['agent_mode'];
+          name: string;
+          position: number;
+          schedule_label: string;
+          updated_at: string;
+        };
+        Insert: {
+          agent_key: string;
+          client_id: string;
+          created_at?: string;
+          description?: string;
+          enabled?: boolean;
+          id?: string;
+          last_run_at?: string | null;
+          last_run_summary?: string;
+          mode?: Database['public']['Enums']['agent_mode'];
+          name: string;
+          position?: number;
+          schedule_label?: string;
+          updated_at?: string;
+        };
+        Update: {
+          agent_key?: string;
+          client_id?: string;
+          created_at?: string;
+          description?: string;
+          enabled?: boolean;
+          id?: string;
+          last_run_at?: string | null;
+          last_run_summary?: string;
+          mode?: Database['public']['Enums']['agent_mode'];
+          name?: string;
+          position?: number;
+          schedule_label?: string;
+          updated_at?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: 'agents_client_id_fkey';
+            columns: ['client_id'];
+            isOneToOne: false;
+            referencedRelation: 'clients';
+            referencedColumns: ['id'];
+          },
+        ];
+      };
+      ai_job_routing: {
+        Row: {
+          job: Database['public']['Enums']['ai_job'];
+          provider: Database['public']['Enums']['ai_provider'];
+          updated_at: string;
+          workspace_id: string;
+        };
+        Insert: {
+          job: Database['public']['Enums']['ai_job'];
+          provider: Database['public']['Enums']['ai_provider'];
+          updated_at?: string;
+          workspace_id: string;
+        };
+        Update: {
+          job?: Database['public']['Enums']['ai_job'];
+          provider?: Database['public']['Enums']['ai_provider'];
+          updated_at?: string;
+          workspace_id?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: 'ai_job_routing_workspace_id_fkey';
+            columns: ['workspace_id'];
+            isOneToOne: false;
+            referencedRelation: 'workspaces';
+            referencedColumns: ['id'];
+          },
+        ];
+      };
+      ai_provider_settings: {
+        Row: {
+          enabled: boolean;
+          encrypted_key: string | null;
+          key_hint: string;
+          monthly_spend_cents: number;
+          provider: Database['public']['Enums']['ai_provider'];
+          updated_at: string;
+          workspace_id: string;
+        };
+        Insert: {
+          enabled?: boolean;
+          encrypted_key?: string | null;
+          key_hint?: string;
+          monthly_spend_cents?: number;
+          provider: Database['public']['Enums']['ai_provider'];
+          updated_at?: string;
+          workspace_id: string;
+        };
+        Update: {
+          enabled?: boolean;
+          encrypted_key?: string | null;
+          key_hint?: string;
+          monthly_spend_cents?: number;
+          provider?: Database['public']['Enums']['ai_provider'];
+          updated_at?: string;
+          workspace_id?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: 'ai_provider_settings_workspace_id_fkey';
+            columns: ['workspace_id'];
+            isOneToOne: false;
+            referencedRelation: 'workspaces';
+            referencedColumns: ['id'];
+          },
+        ];
+      };
+      alert_rules: {
+        Row: {
+          channel: string;
+          client_id: string;
+          condition: string;
+          created_at: string;
+          enabled: boolean;
+          id: string;
+          position: number;
+          updated_at: string;
+        };
+        Insert: {
+          channel?: string;
+          client_id: string;
+          condition: string;
+          created_at?: string;
+          enabled?: boolean;
+          id?: string;
+          position?: number;
+          updated_at?: string;
+        };
+        Update: {
+          channel?: string;
+          client_id?: string;
+          condition?: string;
+          created_at?: string;
+          enabled?: boolean;
+          id?: string;
+          position?: number;
+          updated_at?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: 'alert_rules_client_id_fkey';
+            columns: ['client_id'];
+            isOneToOne: false;
+            referencedRelation: 'clients';
+            referencedColumns: ['id'];
+          },
+        ];
       };
       alerts: {
-        Row: { button_label: string; client_id: string; go_screen: string; id: string; message: string; position: number; resolved: boolean; severity: string; time_label: string; title: string };
-        Insert: { client_id: string; id: string; title: string; button_label?: string; go_screen?: string; message?: string; position?: number; resolved?: boolean; severity?: string; time_label?: string };
-        Update: Partial<Database['public']['Tables']['alerts']['Row']>;
-        Relationships: [];
+        Row: {
+          action_label: string;
+          client_id: string;
+          created_at: string;
+          id: string;
+          message: string;
+          occurred_at: string;
+          resolved_at: string | null;
+          severity: Database['public']['Enums']['alert_severity'];
+          target_screen: Database['public']['Enums']['app_screen'];
+          title: string;
+          updated_at: string;
+        };
+        Insert: {
+          action_label?: string;
+          client_id: string;
+          created_at?: string;
+          id?: string;
+          message?: string;
+          occurred_at?: string;
+          resolved_at?: string | null;
+          severity?: Database['public']['Enums']['alert_severity'];
+          target_screen?: Database['public']['Enums']['app_screen'];
+          title: string;
+          updated_at?: string;
+        };
+        Update: {
+          action_label?: string;
+          client_id?: string;
+          created_at?: string;
+          id?: string;
+          message?: string;
+          occurred_at?: string;
+          resolved_at?: string | null;
+          severity?: Database['public']['Enums']['alert_severity'];
+          target_screen?: Database['public']['Enums']['app_screen'];
+          title?: string;
+          updated_at?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: 'alerts_client_id_fkey';
+            columns: ['client_id'];
+            isOneToOne: false;
+            referencedRelation: 'clients';
+            referencedColumns: ['id'];
+          },
+        ];
+      };
+      api_keys: {
+        Row: {
+          created_at: string;
+          created_by: string | null;
+          id: string;
+          key_hash: string;
+          key_prefix: string;
+          last_used_at: string | null;
+          name: string;
+          revoked_at: string | null;
+          updated_at: string;
+          workspace_id: string;
+        };
+        Insert: {
+          created_at?: string;
+          created_by?: string | null;
+          id?: string;
+          key_hash: string;
+          key_prefix: string;
+          last_used_at?: string | null;
+          name: string;
+          revoked_at?: string | null;
+          updated_at?: string;
+          workspace_id: string;
+        };
+        Update: {
+          created_at?: string;
+          created_by?: string | null;
+          id?: string;
+          key_hash?: string;
+          key_prefix?: string;
+          last_used_at?: string | null;
+          name?: string;
+          revoked_at?: string | null;
+          updated_at?: string;
+          workspace_id?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: 'api_keys_workspace_id_fkey';
+            columns: ['workspace_id'];
+            isOneToOne: false;
+            referencedRelation: 'workspaces';
+            referencedColumns: ['id'];
+          },
+        ];
+      };
+      audit_events: {
+        Row: {
+          action: string;
+          actor_label: string;
+          actor_user_id: string | null;
+          client_id: string | null;
+          id: string;
+          occurred_at: string;
+          workspace_id: string;
+        };
+        Insert: {
+          action: string;
+          actor_label: string;
+          actor_user_id?: string | null;
+          client_id?: string | null;
+          id?: string;
+          occurred_at?: string;
+          workspace_id: string;
+        };
+        Update: {
+          action?: string;
+          actor_label?: string;
+          actor_user_id?: string | null;
+          client_id?: string | null;
+          id?: string;
+          occurred_at?: string;
+          workspace_id?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: 'audit_events_client_id_fkey';
+            columns: ['client_id'];
+            isOneToOne: false;
+            referencedRelation: 'clients';
+            referencedColumns: ['id'];
+          },
+          {
+            foreignKeyName: 'audit_events_workspace_id_fkey';
+            columns: ['workspace_id'];
+            isOneToOne: false;
+            referencedRelation: 'workspaces';
+            referencedColumns: ['id'];
+          },
+        ];
+      };
+      business_listings: {
+        Row: {
+          address: string;
+          client_id: string;
+          created_at: string;
+          health_score: number;
+          id: string;
+          kind: Database['public']['Enums']['listing_kind'];
+          location_name: string;
+          name: string;
+          position: number;
+          rating: number;
+          review_count: number;
+          status: Database['public']['Enums']['listing_status'];
+          updated_at: string;
+        };
+        Insert: {
+          address?: string;
+          client_id: string;
+          created_at?: string;
+          health_score?: number;
+          id?: string;
+          kind?: Database['public']['Enums']['listing_kind'];
+          location_name?: string;
+          name: string;
+          position?: number;
+          rating?: number;
+          review_count?: number;
+          status?: Database['public']['Enums']['listing_status'];
+          updated_at?: string;
+        };
+        Update: {
+          address?: string;
+          client_id?: string;
+          created_at?: string;
+          health_score?: number;
+          id?: string;
+          kind?: Database['public']['Enums']['listing_kind'];
+          location_name?: string;
+          name?: string;
+          position?: number;
+          rating?: number;
+          review_count?: number;
+          status?: Database['public']['Enums']['listing_status'];
+          updated_at?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: 'business_listings_client_id_fkey';
+            columns: ['client_id'];
+            isOneToOne: false;
+            referencedRelation: 'clients';
+            referencedColumns: ['id'];
+          },
+        ];
+      };
+      business_posts: {
+        Row: {
+          clicks: number | null;
+          client_id: string;
+          created_at: string;
+          id: string;
+          location_name: string;
+          post_type: Database['public']['Enums']['post_type'];
+          published_at: string | null;
+          scheduled_for: string | null;
+          status: Database['public']['Enums']['post_status'];
+          title: string;
+          updated_at: string;
+          views: number | null;
+        };
+        Insert: {
+          clicks?: number | null;
+          client_id: string;
+          created_at?: string;
+          id?: string;
+          location_name?: string;
+          post_type?: Database['public']['Enums']['post_type'];
+          published_at?: string | null;
+          scheduled_for?: string | null;
+          status?: Database['public']['Enums']['post_status'];
+          title: string;
+          updated_at?: string;
+          views?: number | null;
+        };
+        Update: {
+          clicks?: number | null;
+          client_id?: string;
+          created_at?: string;
+          id?: string;
+          location_name?: string;
+          post_type?: Database['public']['Enums']['post_type'];
+          published_at?: string | null;
+          scheduled_for?: string | null;
+          status?: Database['public']['Enums']['post_status'];
+          title?: string;
+          updated_at?: string;
+          views?: number | null;
+        };
+        Relationships: [
+          {
+            foreignKeyName: 'business_posts_client_id_fkey';
+            columns: ['client_id'];
+            isOneToOne: false;
+            referencedRelation: 'clients';
+            referencedColumns: ['id'];
+          },
+        ];
+      };
+      citation_campaigns: {
+        Row: {
+          campaign_type: Database['public']['Enums']['citation_campaign_type'];
+          client_id: string;
+          created_at: string;
+          due_date: string | null;
+          id: string;
+          live_count: number;
+          location_name: string;
+          name: string;
+          owner_initials: string;
+          position: number;
+          status: Database['public']['Enums']['campaign_status'];
+          submitted_count: number;
+          total_count: number;
+          updated_at: string;
+        };
+        Insert: {
+          campaign_type?: Database['public']['Enums']['citation_campaign_type'];
+          client_id: string;
+          created_at?: string;
+          due_date?: string | null;
+          id?: string;
+          live_count?: number;
+          location_name?: string;
+          name: string;
+          owner_initials?: string;
+          position?: number;
+          status?: Database['public']['Enums']['campaign_status'];
+          submitted_count?: number;
+          total_count?: number;
+          updated_at?: string;
+        };
+        Update: {
+          campaign_type?: Database['public']['Enums']['citation_campaign_type'];
+          client_id?: string;
+          created_at?: string;
+          due_date?: string | null;
+          id?: string;
+          live_count?: number;
+          location_name?: string;
+          name?: string;
+          owner_initials?: string;
+          position?: number;
+          status?: Database['public']['Enums']['campaign_status'];
+          submitted_count?: number;
+          total_count?: number;
+          updated_at?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: 'citation_campaigns_client_id_fkey';
+            columns: ['client_id'];
+            isOneToOne: false;
+            referencedRelation: 'clients';
+            referencedColumns: ['id'];
+          },
+        ];
+      };
+      client_competitors: {
+        Row: {
+          client_id: string;
+          created_at: string;
+          domain: string;
+          id: string;
+          keyword_overlap_percent: number | null;
+          position: number;
+        };
+        Insert: {
+          client_id: string;
+          created_at?: string;
+          domain: string;
+          id?: string;
+          keyword_overlap_percent?: number | null;
+          position?: number;
+        };
+        Update: {
+          client_id?: string;
+          created_at?: string;
+          domain?: string;
+          id?: string;
+          keyword_overlap_percent?: number | null;
+          position?: number;
+        };
+        Relationships: [
+          {
+            foreignKeyName: 'client_competitors_client_id_fkey';
+            columns: ['client_id'];
+            isOneToOne: false;
+            referencedRelation: 'clients';
+            referencedColumns: ['id'];
+          },
+        ];
       };
       client_datasets: {
-        Row: { client_id: string; data: Json; key: string } & Timestamps;
-        Insert: { client_id: string; data: Json; key: string; updated_at?: string };
-        Update: { client_id?: string; data?: Json; key?: string; updated_at?: string };
-        Relationships: [];
+        Row: {
+          client_id: string;
+          data: Json;
+          key: string;
+          refreshed_at: string;
+          source: string;
+        };
+        Insert: {
+          client_id: string;
+          data: Json;
+          key: string;
+          refreshed_at?: string;
+          source?: string;
+        };
+        Update: {
+          client_id?: string;
+          data?: Json;
+          key?: string;
+          refreshed_at?: string;
+          source?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: 'client_datasets_client_id_fkey';
+            columns: ['client_id'];
+            isOneToOne: false;
+            referencedRelation: 'clients';
+            referencedColumns: ['id'];
+          },
+        ];
+      };
+      client_settings: {
+        Row: {
+          client_id: string;
+          key: string;
+          updated_at: string;
+          value: Json;
+        };
+        Insert: {
+          client_id: string;
+          key: string;
+          updated_at?: string;
+          value: Json;
+        };
+        Update: {
+          client_id?: string;
+          key?: string;
+          updated_at?: string;
+          value?: Json;
+        };
+        Relationships: [
+          {
+            foreignKeyName: 'client_settings_client_id_fkey';
+            columns: ['client_id'];
+            isOneToOne: false;
+            referencedRelation: 'clients';
+            referencedColumns: ['id'];
+          },
+        ];
+      };
+      client_sites: {
+        Row: {
+          client_id: string;
+          created_at: string;
+          domain: string;
+          id: string;
+          label: string;
+          position: number;
+        };
+        Insert: {
+          client_id: string;
+          created_at?: string;
+          domain: string;
+          id?: string;
+          label?: string;
+          position?: number;
+        };
+        Update: {
+          client_id?: string;
+          created_at?: string;
+          domain?: string;
+          id?: string;
+          label?: string;
+          position?: number;
+        };
+        Relationships: [
+          {
+            foreignKeyName: 'client_sites_client_id_fkey';
+            columns: ['client_id'];
+            isOneToOne: false;
+            referencedRelation: 'clients';
+            referencedColumns: ['id'];
+          },
+        ];
+      };
+      client_topics: {
+        Row: {
+          client_id: string;
+          created_at: string;
+          id: string;
+          keyword_count: number;
+          name: string;
+          position: number;
+        };
+        Insert: {
+          client_id: string;
+          created_at?: string;
+          id?: string;
+          keyword_count?: number;
+          name: string;
+          position?: number;
+        };
+        Update: {
+          client_id?: string;
+          created_at?: string;
+          id?: string;
+          keyword_count?: number;
+          name?: string;
+          position?: number;
+        };
+        Relationships: [
+          {
+            foreignKeyName: 'client_topics_client_id_fkey';
+            columns: ['client_id'];
+            isOneToOne: false;
+            referencedRelation: 'clients';
+            referencedColumns: ['id'];
+          },
+        ];
       };
       clients: {
         Row: {
-          ai_share: number; attention_level: number; created_at: string; health: number; id: string; industry: string; name: string; page_one_keywords: number;
-          position: number; primary_domain: string | null; sites_count: number; status_note: string; visibility: number; visibility_delta: number; workspace_id: string;
+          ai_share: number;
+          attention_level: number;
+          created_at: string;
+          health_score: number;
+          id: string;
+          industry: string;
+          markets: string[];
+          name: string;
+          page_one_keywords: number;
+          position: number;
+          primary_domain: string | null;
+          sites_count: number;
+          status_note: string;
+          updated_at: string;
+          visibility_change: number;
+          visibility_score: number;
+          workspace_id: string;
         };
-        Insert: { name: string; workspace_id: string } & Partial<Omit<Database['public']['Tables']['clients']['Row'], 'name' | 'workspace_id'>>;
-        Update: Partial<Database['public']['Tables']['clients']['Row']>;
-        Relationships: [];
+        Insert: {
+          ai_share?: number;
+          attention_level?: number;
+          created_at?: string;
+          health_score?: number;
+          id?: string;
+          industry?: string;
+          markets?: string[];
+          name: string;
+          page_one_keywords?: number;
+          position?: number;
+          primary_domain?: string | null;
+          sites_count?: number;
+          status_note?: string;
+          updated_at?: string;
+          visibility_change?: number;
+          visibility_score?: number;
+          workspace_id: string;
+        };
+        Update: {
+          ai_share?: number;
+          attention_level?: number;
+          created_at?: string;
+          health_score?: number;
+          id?: string;
+          industry?: string;
+          markets?: string[];
+          name?: string;
+          page_one_keywords?: number;
+          position?: number;
+          primary_domain?: string | null;
+          sites_count?: number;
+          status_note?: string;
+          updated_at?: string;
+          visibility_change?: number;
+          visibility_score?: number;
+          workspace_id?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: 'clients_workspace_id_fkey';
+            columns: ['workspace_id'];
+            isOneToOne: false;
+            referencedRelation: 'workspaces';
+            referencedColumns: ['id'];
+          },
+        ];
+      };
+      content_items: {
+        Row: {
+          body_html: string | null;
+          client_id: string;
+          created_at: string;
+          due_date: string | null;
+          id: string;
+          monthly_searches: number | null;
+          owner_name: string;
+          position: number;
+          published_at: string | null;
+          quality_score: number | null;
+          source: string;
+          stage: Database['public']['Enums']['content_stage'];
+          target_keyword: string;
+          title: string;
+          topic: string;
+          updated_at: string;
+        };
+        Insert: {
+          body_html?: string | null;
+          client_id: string;
+          created_at?: string;
+          due_date?: string | null;
+          id?: string;
+          monthly_searches?: number | null;
+          owner_name?: string;
+          position?: number;
+          published_at?: string | null;
+          quality_score?: number | null;
+          source?: string;
+          stage?: Database['public']['Enums']['content_stage'];
+          target_keyword?: string;
+          title: string;
+          topic?: string;
+          updated_at?: string;
+        };
+        Update: {
+          body_html?: string | null;
+          client_id?: string;
+          created_at?: string;
+          due_date?: string | null;
+          id?: string;
+          monthly_searches?: number | null;
+          owner_name?: string;
+          position?: number;
+          published_at?: string | null;
+          quality_score?: number | null;
+          source?: string;
+          stage?: Database['public']['Enums']['content_stage'];
+          target_keyword?: string;
+          title?: string;
+          topic?: string;
+          updated_at?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: 'content_items_client_id_fkey';
+            columns: ['client_id'];
+            isOneToOne: false;
+            referencedRelation: 'clients';
+            referencedColumns: ['id'];
+          },
+        ];
+      };
+      integrations: {
+        Row: {
+          connected: boolean;
+          connected_at: string | null;
+          provider_key: string;
+          status_detail: string;
+          updated_at: string;
+          workspace_id: string;
+        };
+        Insert: {
+          connected?: boolean;
+          connected_at?: string | null;
+          provider_key: string;
+          status_detail?: string;
+          updated_at?: string;
+          workspace_id: string;
+        };
+        Update: {
+          connected?: boolean;
+          connected_at?: string | null;
+          provider_key?: string;
+          status_detail?: string;
+          updated_at?: string;
+          workspace_id?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: 'integrations_workspace_id_fkey';
+            columns: ['workspace_id'];
+            isOneToOne: false;
+            referencedRelation: 'workspaces';
+            referencedColumns: ['id'];
+          },
+        ];
+      };
+      notification_reads: {
+        Row: {
+          notification_id: string;
+          read_at: string;
+          user_id: string;
+        };
+        Insert: {
+          notification_id: string;
+          read_at?: string;
+          user_id: string;
+        };
+        Update: {
+          notification_id?: string;
+          read_at?: string;
+          user_id?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: 'notification_reads_notification_id_fkey';
+            columns: ['notification_id'];
+            isOneToOne: false;
+            referencedRelation: 'notifications';
+            referencedColumns: ['id'];
+          },
+        ];
+      };
+      notifications: {
+        Row: {
+          accent: string;
+          client_id: string | null;
+          created_at: string;
+          id: string;
+          source_label: string;
+          target_screen: Database['public']['Enums']['app_screen'];
+          title: string;
+          workspace_id: string;
+        };
+        Insert: {
+          accent?: string;
+          client_id?: string | null;
+          created_at?: string;
+          id?: string;
+          source_label?: string;
+          target_screen?: Database['public']['Enums']['app_screen'];
+          title: string;
+          workspace_id: string;
+        };
+        Update: {
+          accent?: string;
+          client_id?: string | null;
+          created_at?: string;
+          id?: string;
+          source_label?: string;
+          target_screen?: Database['public']['Enums']['app_screen'];
+          title?: string;
+          workspace_id?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: 'notifications_client_id_fkey';
+            columns: ['client_id'];
+            isOneToOne: false;
+            referencedRelation: 'clients';
+            referencedColumns: ['id'];
+          },
+          {
+            foreignKeyName: 'notifications_workspace_id_fkey';
+            columns: ['workspace_id'];
+            isOneToOne: false;
+            referencedRelation: 'workspaces';
+            referencedColumns: ['id'];
+          },
+        ];
+      };
+      outreach_prospects: {
+        Row: {
+          authority: number;
+          campaign_name: string;
+          client_id: string;
+          contact: string;
+          created_at: string;
+          domain: string;
+          id: string;
+          last_activity: string;
+          last_activity_at: string;
+          position: number;
+          stage: Database['public']['Enums']['outreach_stage'];
+          updated_at: string;
+        };
+        Insert: {
+          authority?: number;
+          campaign_name?: string;
+          client_id: string;
+          contact?: string;
+          created_at?: string;
+          domain: string;
+          id?: string;
+          last_activity?: string;
+          last_activity_at?: string;
+          position?: number;
+          stage?: Database['public']['Enums']['outreach_stage'];
+          updated_at?: string;
+        };
+        Update: {
+          authority?: number;
+          campaign_name?: string;
+          client_id?: string;
+          contact?: string;
+          created_at?: string;
+          domain?: string;
+          id?: string;
+          last_activity?: string;
+          last_activity_at?: string;
+          position?: number;
+          stage?: Database['public']['Enums']['outreach_stage'];
+          updated_at?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: 'outreach_prospects_client_id_fkey';
+            columns: ['client_id'];
+            isOneToOne: false;
+            referencedRelation: 'clients';
+            referencedColumns: ['id'];
+          },
+        ];
       };
       profiles: {
-        Row: { full_name: string; title: string; user_id: string } & Timestamps;
-        Insert: { user_id: string; full_name?: string; title?: string; updated_at?: string };
-        Update: { full_name?: string; title?: string; updated_at?: string; user_id?: string };
+        Row: {
+          created_at: string;
+          full_name: string;
+          job_title: string;
+          last_seen_at: string | null;
+          updated_at: string;
+          user_id: string;
+        };
+        Insert: {
+          created_at?: string;
+          full_name?: string;
+          job_title?: string;
+          last_seen_at?: string | null;
+          updated_at?: string;
+          user_id: string;
+        };
+        Update: {
+          created_at?: string;
+          full_name?: string;
+          job_title?: string;
+          last_seen_at?: string | null;
+          updated_at?: string;
+          user_id?: string;
+        };
         Relationships: [];
+      };
+      report_schedules: {
+        Row: {
+          cadence: Database['public']['Enums']['report_cadence'];
+          client_id: string;
+          created_at: string;
+          format: Database['public']['Enums']['report_format'];
+          id: string;
+          position: number;
+          recipients: string[];
+          updated_at: string;
+        };
+        Insert: {
+          cadence?: Database['public']['Enums']['report_cadence'];
+          client_id: string;
+          created_at?: string;
+          format?: Database['public']['Enums']['report_format'];
+          id?: string;
+          position?: number;
+          recipients?: string[];
+          updated_at?: string;
+        };
+        Update: {
+          cadence?: Database['public']['Enums']['report_cadence'];
+          client_id?: string;
+          created_at?: string;
+          format?: Database['public']['Enums']['report_format'];
+          id?: string;
+          position?: number;
+          recipients?: string[];
+          updated_at?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: 'report_schedules_client_id_fkey';
+            columns: ['client_id'];
+            isOneToOne: false;
+            referencedRelation: 'clients';
+            referencedColumns: ['id'];
+          },
+        ];
+      };
+      reports: {
+        Row: {
+          client_id: string;
+          created_at: string;
+          id: string;
+          narrative: string | null;
+          open_count: number;
+          period: string;
+          scheduled_for: string | null;
+          sections: string[];
+          sent_at: string | null;
+          status: Database['public']['Enums']['report_status'];
+          template: string;
+          title: string;
+          updated_at: string;
+        };
+        Insert: {
+          client_id: string;
+          created_at?: string;
+          id?: string;
+          narrative?: string | null;
+          open_count?: number;
+          period?: string;
+          scheduled_for?: string | null;
+          sections?: string[];
+          sent_at?: string | null;
+          status?: Database['public']['Enums']['report_status'];
+          template?: string;
+          title: string;
+          updated_at?: string;
+        };
+        Update: {
+          client_id?: string;
+          created_at?: string;
+          id?: string;
+          narrative?: string | null;
+          open_count?: number;
+          period?: string;
+          scheduled_for?: string | null;
+          sections?: string[];
+          sent_at?: string | null;
+          status?: Database['public']['Enums']['report_status'];
+          template?: string;
+          title?: string;
+          updated_at?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: 'reports_client_id_fkey';
+            columns: ['client_id'];
+            isOneToOne: false;
+            referencedRelation: 'clients';
+            referencedColumns: ['id'];
+          },
+        ];
+      };
+      review_reply_rules: {
+        Row: {
+          action: Database['public']['Enums']['reply_action'];
+          client_id: string;
+          created_at: string;
+          delay_label: string;
+          enabled: boolean;
+          id: string;
+          keywords: string[];
+          name: string;
+          platforms: string;
+          position: number;
+          replies_sent: number;
+          star_ratings: number[];
+          tone: Database['public']['Enums']['reply_tone'];
+          updated_at: string;
+        };
+        Insert: {
+          action?: Database['public']['Enums']['reply_action'];
+          client_id: string;
+          created_at?: string;
+          delay_label?: string;
+          enabled?: boolean;
+          id?: string;
+          keywords?: string[];
+          name: string;
+          platforms?: string;
+          position?: number;
+          replies_sent?: number;
+          star_ratings?: number[];
+          tone?: Database['public']['Enums']['reply_tone'];
+          updated_at?: string;
+        };
+        Update: {
+          action?: Database['public']['Enums']['reply_action'];
+          client_id?: string;
+          created_at?: string;
+          delay_label?: string;
+          enabled?: boolean;
+          id?: string;
+          keywords?: string[];
+          name?: string;
+          platforms?: string;
+          position?: number;
+          replies_sent?: number;
+          star_ratings?: number[];
+          tone?: Database['public']['Enums']['reply_tone'];
+          updated_at?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: 'review_reply_rules_client_id_fkey';
+            columns: ['client_id'];
+            isOneToOne: false;
+            referencedRelation: 'clients';
+            referencedColumns: ['id'];
+          },
+        ];
+      };
+      reviews: {
+        Row: {
+          author_name: string;
+          body: string;
+          client_id: string;
+          created_at: string;
+          id: string;
+          location_name: string;
+          platform: string;
+          posted_at: string;
+          rating: number;
+          replied_at: string | null;
+          reply_text: string | null;
+          updated_at: string;
+        };
+        Insert: {
+          author_name: string;
+          body?: string;
+          client_id: string;
+          created_at?: string;
+          id?: string;
+          location_name?: string;
+          platform?: string;
+          posted_at: string;
+          rating: number;
+          replied_at?: string | null;
+          reply_text?: string | null;
+          updated_at?: string;
+        };
+        Update: {
+          author_name?: string;
+          body?: string;
+          client_id?: string;
+          created_at?: string;
+          id?: string;
+          location_name?: string;
+          platform?: string;
+          posted_at?: string;
+          rating?: number;
+          replied_at?: string | null;
+          reply_text?: string | null;
+          updated_at?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: 'reviews_client_id_fkey';
+            columns: ['client_id'];
+            isOneToOne: false;
+            referencedRelation: 'clients';
+            referencedColumns: ['id'];
+          },
+        ];
+      };
+      site_issues: {
+        Row: {
+          affected_pages: number;
+          client_id: string;
+          created_at: string;
+          effort_label: string;
+          explanation: string;
+          fix_snippet: string;
+          fix_steps: string[];
+          health_points: number;
+          id: string;
+          issue_key: string;
+          location: string;
+          monthly_visits_at_risk: number;
+          position: number;
+          sample_urls: string[];
+          severity: Database['public']['Enums']['issue_severity'];
+          status: Database['public']['Enums']['issue_status'];
+          technical_name: string;
+          title: string;
+          updated_at: string;
+        };
+        Insert: {
+          affected_pages?: number;
+          client_id: string;
+          created_at?: string;
+          effort_label?: string;
+          explanation?: string;
+          fix_snippet?: string;
+          fix_steps?: string[];
+          health_points?: number;
+          id?: string;
+          issue_key: string;
+          location?: string;
+          monthly_visits_at_risk?: number;
+          position?: number;
+          sample_urls?: string[];
+          severity: Database['public']['Enums']['issue_severity'];
+          status?: Database['public']['Enums']['issue_status'];
+          technical_name?: string;
+          title: string;
+          updated_at?: string;
+        };
+        Update: {
+          affected_pages?: number;
+          client_id?: string;
+          created_at?: string;
+          effort_label?: string;
+          explanation?: string;
+          fix_snippet?: string;
+          fix_steps?: string[];
+          health_points?: number;
+          id?: string;
+          issue_key?: string;
+          location?: string;
+          monthly_visits_at_risk?: number;
+          position?: number;
+          sample_urls?: string[];
+          severity?: Database['public']['Enums']['issue_severity'];
+          status?: Database['public']['Enums']['issue_status'];
+          technical_name?: string;
+          title?: string;
+          updated_at?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: 'site_issues_client_id_fkey';
+            columns: ['client_id'];
+            isOneToOne: false;
+            referencedRelation: 'clients';
+            referencedColumns: ['id'];
+          },
+        ];
       };
       tasks: {
-        Row: { client_id: string; done: boolean; due_label: string; id: string; module: string; owner: string; position: number; priority: string; title: string };
-        Insert: { client_id: string; id: string; module: string; title: string; done?: boolean; due_label?: string; owner?: string; position?: number; priority?: string };
-        Update: Partial<Database['public']['Tables']['tasks']['Row']>;
+        Row: {
+          area: Database['public']['Enums']['app_screen'];
+          assignee_name: string;
+          client_id: string;
+          completed_at: string | null;
+          created_at: string;
+          created_by: string | null;
+          due_date: string | null;
+          id: string;
+          position: number;
+          priority: Database['public']['Enums']['task_priority'];
+          title: string;
+          updated_at: string;
+        };
+        Insert: {
+          area: Database['public']['Enums']['app_screen'];
+          assignee_name?: string;
+          client_id: string;
+          completed_at?: string | null;
+          created_at?: string;
+          created_by?: string | null;
+          due_date?: string | null;
+          id?: string;
+          position?: number;
+          priority?: Database['public']['Enums']['task_priority'];
+          title: string;
+          updated_at?: string;
+        };
+        Update: {
+          area?: Database['public']['Enums']['app_screen'];
+          assignee_name?: string;
+          client_id?: string;
+          completed_at?: string | null;
+          created_at?: string;
+          created_by?: string | null;
+          due_date?: string | null;
+          id?: string;
+          position?: number;
+          priority?: Database['public']['Enums']['task_priority'];
+          title?: string;
+          updated_at?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: 'tasks_client_id_fkey';
+            columns: ['client_id'];
+            isOneToOne: false;
+            referencedRelation: 'clients';
+            referencedColumns: ['id'];
+          },
+        ];
+      };
+      team_member_clients: {
+        Row: {
+          client_id: string;
+          team_member_id: string;
+        };
+        Insert: {
+          client_id: string;
+          team_member_id: string;
+        };
+        Update: {
+          client_id?: string;
+          team_member_id?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: 'team_member_clients_client_id_fkey';
+            columns: ['client_id'];
+            isOneToOne: false;
+            referencedRelation: 'clients';
+            referencedColumns: ['id'];
+          },
+          {
+            foreignKeyName: 'team_member_clients_team_member_id_fkey';
+            columns: ['team_member_id'];
+            isOneToOne: false;
+            referencedRelation: 'team_members';
+            referencedColumns: ['id'];
+          },
+        ];
+      };
+      team_members: {
+        Row: {
+          client_scope: Database['public']['Enums']['client_scope'];
+          created_at: string;
+          email: string;
+          full_name: string;
+          id: string;
+          invited_at: string;
+          last_active_at: string | null;
+          position: number;
+          role: Database['public']['Enums']['workspace_role'];
+          status: Database['public']['Enums']['team_member_status'];
+          updated_at: string;
+          user_id: string | null;
+          workspace_id: string;
+        };
+        Insert: {
+          client_scope?: Database['public']['Enums']['client_scope'];
+          created_at?: string;
+          email: string;
+          full_name: string;
+          id?: string;
+          invited_at?: string;
+          last_active_at?: string | null;
+          position?: number;
+          role?: Database['public']['Enums']['workspace_role'];
+          status?: Database['public']['Enums']['team_member_status'];
+          updated_at?: string;
+          user_id?: string | null;
+          workspace_id: string;
+        };
+        Update: {
+          client_scope?: Database['public']['Enums']['client_scope'];
+          created_at?: string;
+          email?: string;
+          full_name?: string;
+          id?: string;
+          invited_at?: string;
+          last_active_at?: string | null;
+          position?: number;
+          role?: Database['public']['Enums']['workspace_role'];
+          status?: Database['public']['Enums']['team_member_status'];
+          updated_at?: string;
+          user_id?: string | null;
+          workspace_id?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: 'team_members_workspace_id_fkey';
+            columns: ['workspace_id'];
+            isOneToOne: false;
+            referencedRelation: 'workspaces';
+            referencedColumns: ['id'];
+          },
+        ];
+      };
+      tracked_keywords: {
+        Row: {
+          client_id: string;
+          created_at: string;
+          device: Database['public']['Enums']['tracking_device'];
+          frequency: Database['public']['Enums']['check_frequency'];
+          id: string;
+          keyword: string;
+          location: string;
+          position: number;
+          tags: string[];
+          updated_at: string;
+        };
+        Insert: {
+          client_id: string;
+          created_at?: string;
+          device?: Database['public']['Enums']['tracking_device'];
+          frequency?: Database['public']['Enums']['check_frequency'];
+          id?: string;
+          keyword: string;
+          location?: string;
+          position?: number;
+          tags?: string[];
+          updated_at?: string;
+        };
+        Update: {
+          client_id?: string;
+          created_at?: string;
+          device?: Database['public']['Enums']['tracking_device'];
+          frequency?: Database['public']['Enums']['check_frequency'];
+          id?: string;
+          keyword?: string;
+          location?: string;
+          position?: number;
+          tags?: string[];
+          updated_at?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: 'tracked_keywords_client_id_fkey';
+            columns: ['client_id'];
+            isOneToOne: false;
+            referencedRelation: 'clients';
+            referencedColumns: ['id'];
+          },
+        ];
+      };
+      user_settings: {
+        Row: {
+          key: string;
+          updated_at: string;
+          user_id: string;
+          value: Json;
+        };
+        Insert: {
+          key: string;
+          updated_at?: string;
+          user_id: string;
+          value: Json;
+        };
+        Update: {
+          key?: string;
+          updated_at?: string;
+          user_id?: string;
+          value?: Json;
+        };
         Relationships: [];
       };
-      workspace_users: {
-        Row: { created_at: string; role: string; user_id: string; workspace_id: string };
-        Insert: { user_id: string; workspace_id: string; created_at?: string; role?: string };
-        Update: { created_at?: string; role?: string; user_id?: string; workspace_id?: string };
-        Relationships: [];
+      workspace_datasets: {
+        Row: {
+          data: Json;
+          key: string;
+          refreshed_at: string;
+          source: string;
+          workspace_id: string;
+        };
+        Insert: {
+          data: Json;
+          key: string;
+          refreshed_at?: string;
+          source?: string;
+          workspace_id: string;
+        };
+        Update: {
+          data?: Json;
+          key?: string;
+          refreshed_at?: string;
+          source?: string;
+          workspace_id?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: 'workspace_datasets_workspace_id_fkey';
+            columns: ['workspace_id'];
+            isOneToOne: false;
+            referencedRelation: 'workspaces';
+            referencedColumns: ['id'];
+          },
+        ];
+      };
+      workspace_members: {
+        Row: {
+          client_scope: Database['public']['Enums']['client_scope'];
+          created_at: string;
+          role: Database['public']['Enums']['workspace_role'];
+          updated_at: string;
+          user_id: string;
+          workspace_id: string;
+        };
+        Insert: {
+          client_scope?: Database['public']['Enums']['client_scope'];
+          created_at?: string;
+          role?: Database['public']['Enums']['workspace_role'];
+          updated_at?: string;
+          user_id: string;
+          workspace_id: string;
+        };
+        Update: {
+          client_scope?: Database['public']['Enums']['client_scope'];
+          created_at?: string;
+          role?: Database['public']['Enums']['workspace_role'];
+          updated_at?: string;
+          user_id?: string;
+          workspace_id?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: 'workspace_members_workspace_id_fkey';
+            columns: ['workspace_id'];
+            isOneToOne: false;
+            referencedRelation: 'workspaces';
+            referencedColumns: ['id'];
+          },
+        ];
+      };
+      workspace_settings: {
+        Row: {
+          key: string;
+          updated_at: string;
+          value: Json;
+          workspace_id: string;
+        };
+        Insert: {
+          key: string;
+          updated_at?: string;
+          value: Json;
+          workspace_id: string;
+        };
+        Update: {
+          key?: string;
+          updated_at?: string;
+          value?: Json;
+          workspace_id?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: 'workspace_settings_workspace_id_fkey';
+            columns: ['workspace_id'];
+            isOneToOne: false;
+            referencedRelation: 'workspaces';
+            referencedColumns: ['id'];
+          },
+        ];
       };
       workspaces: {
-        Row: { created_at: string; id: string; name: string; plan: string };
-        Insert: { name: string; created_at?: string; id?: string; plan?: string };
-        Update: { created_at?: string; id?: string; name?: string; plan?: string };
+        Row: {
+          created_at: string;
+          id: string;
+          name: string;
+          plan: string;
+          updated_at: string;
+        };
+        Insert: {
+          created_at?: string;
+          id?: string;
+          name: string;
+          plan?: string;
+          updated_at?: string;
+        };
+        Update: {
+          created_at?: string;
+          id?: string;
+          name?: string;
+          plan?: string;
+          updated_at?: string;
+        };
         Relationships: [];
       };
     };
-    Views: { [_ in never]: never };
-    Functions: {
-      replace_rows: { Args: { p_owner: string; p_rows: Json; p_table: string }; Returns: undefined };
+    Views: {
+      [_ in never]: never;
     };
-    Enums: { [_ in never]: never };
-    CompositeTypes: { [_ in never]: never };
+    Functions: {
+      [_ in never]: never;
+    };
+    Enums: {
+      agent_mode: 'act' | 'ask_first' | 'suggest';
+      ai_job: 'copilot' | 'research' | 'writing' | 'replies' | 'narratives' | 'agents';
+      ai_provider: 'seofied' | 'claude' | 'openai' | 'perplexity' | 'gemini' | 'azure' | 'bedrock' | 'mistral';
+      alert_severity: 'urgent' | 'high' | 'medium' | 'good_news';
+      app_screen:
+        | 'portfolio'
+        | 'overview'
+        | 'dashboard'
+        | 'pages'
+        | 'keywords'
+        | 'rankings'
+        | 'ai'
+        | 'competitors'
+        | 'audit'
+        | 'links'
+        | 'ads'
+        | 'local'
+        | 'citations'
+        | 'gbp'
+        | 'tasks'
+        | 'writer'
+        | 'content'
+        | 'reports'
+        | 'alerts'
+        | 'agents'
+        | 'analytics'
+        | 'settings';
+      approval_status: 'pending' | 'approved' | 'rejected';
+      campaign_status: 'draft' | 'in_progress' | 'complete';
+      check_frequency: 'daily' | 'weekly' | 'monthly';
+      citation_campaign_type: 'build' | 'clean_up' | 'aggregators';
+      client_scope: 'all' | 'selected';
+      content_stage: 'idea' | 'brief_ready' | 'drafting' | 'in_review' | 'published';
+      issue_severity: 'urgent' | 'high' | 'medium' | 'low';
+      issue_status: 'open' | 'in_progress' | 'fixed' | 'ignored';
+      listing_kind: 'clinic' | 'department' | 'practitioner';
+      listing_status: 'verified' | 'pending_verification' | 'suspended';
+      outreach_stage: 'prospect' | 'contacted' | 'replied' | 'negotiating' | 'won';
+      post_status: 'draft' | 'scheduled' | 'published';
+      post_type: 'update' | 'offer' | 'event';
+      reply_action: 'post_automatically' | 'draft_for_approval' | 'alert_and_draft';
+      reply_tone: 'warm' | 'formal' | 'brief';
+      report_cadence: 'weekly' | 'monthly' | 'quarterly';
+      report_format: 'pdf' | 'live_link' | 'slides';
+      report_status: 'draft' | 'scheduled' | 'sent';
+      task_priority: 'urgent' | 'high' | 'medium' | 'low';
+      team_member_status: 'invited' | 'active' | 'suspended';
+      tracking_device: 'desktop' | 'mobile' | 'both';
+      workspace_role: 'client_viewer' | 'analyst' | 'strategist' | 'admin';
+    };
+    CompositeTypes: {
+      [_ in never]: never;
+    };
   };
 };
+
+type DatabaseWithoutInternals = Omit<Database, '__InternalSupabase'>;
+
+type DefaultSchema = DatabaseWithoutInternals[Extract<keyof Database, 'public'>];
+
+export type Tables<
+  DefaultSchemaTableNameOrOptions extends keyof (DefaultSchema['Tables'] & DefaultSchema['Views']) | { schema: keyof DatabaseWithoutInternals },
+  TableName extends (DefaultSchemaTableNameOrOptions extends {
+    schema: keyof DatabaseWithoutInternals;
+  }
+    ? keyof (DatabaseWithoutInternals[DefaultSchemaTableNameOrOptions['schema']]['Tables'] &
+        DatabaseWithoutInternals[DefaultSchemaTableNameOrOptions['schema']]['Views'])
+    : never) = never,
+> = DefaultSchemaTableNameOrOptions extends {
+  schema: keyof DatabaseWithoutInternals;
+}
+  ? (DatabaseWithoutInternals[DefaultSchemaTableNameOrOptions['schema']]['Tables'] &
+      DatabaseWithoutInternals[DefaultSchemaTableNameOrOptions['schema']]['Views'])[TableName] extends {
+      Row: infer R;
+    }
+    ? R
+    : never
+  : DefaultSchemaTableNameOrOptions extends keyof (DefaultSchema['Tables'] & DefaultSchema['Views'])
+    ? (DefaultSchema['Tables'] & DefaultSchema['Views'])[DefaultSchemaTableNameOrOptions] extends {
+        Row: infer R;
+      }
+      ? R
+      : never
+    : never;
+
+export type TablesInsert<
+  DefaultSchemaTableNameOrOptions extends keyof DefaultSchema['Tables'] | { schema: keyof DatabaseWithoutInternals },
+  TableName extends (DefaultSchemaTableNameOrOptions extends {
+    schema: keyof DatabaseWithoutInternals;
+  }
+    ? keyof DatabaseWithoutInternals[DefaultSchemaTableNameOrOptions['schema']]['Tables']
+    : never) = never,
+> = DefaultSchemaTableNameOrOptions extends {
+  schema: keyof DatabaseWithoutInternals;
+}
+  ? DatabaseWithoutInternals[DefaultSchemaTableNameOrOptions['schema']]['Tables'][TableName] extends {
+      Insert: infer I;
+    }
+    ? I
+    : never
+  : DefaultSchemaTableNameOrOptions extends keyof DefaultSchema['Tables']
+    ? DefaultSchema['Tables'][DefaultSchemaTableNameOrOptions] extends {
+        Insert: infer I;
+      }
+      ? I
+      : never
+    : never;
+
+export type TablesUpdate<
+  DefaultSchemaTableNameOrOptions extends keyof DefaultSchema['Tables'] | { schema: keyof DatabaseWithoutInternals },
+  TableName extends (DefaultSchemaTableNameOrOptions extends {
+    schema: keyof DatabaseWithoutInternals;
+  }
+    ? keyof DatabaseWithoutInternals[DefaultSchemaTableNameOrOptions['schema']]['Tables']
+    : never) = never,
+> = DefaultSchemaTableNameOrOptions extends {
+  schema: keyof DatabaseWithoutInternals;
+}
+  ? DatabaseWithoutInternals[DefaultSchemaTableNameOrOptions['schema']]['Tables'][TableName] extends {
+      Update: infer U;
+    }
+    ? U
+    : never
+  : DefaultSchemaTableNameOrOptions extends keyof DefaultSchema['Tables']
+    ? DefaultSchema['Tables'][DefaultSchemaTableNameOrOptions] extends {
+        Update: infer U;
+      }
+      ? U
+      : never
+    : never;
+
+export type Enums<
+  DefaultSchemaEnumNameOrOptions extends keyof DefaultSchema['Enums'] | { schema: keyof DatabaseWithoutInternals },
+  EnumName extends (DefaultSchemaEnumNameOrOptions extends {
+    schema: keyof DatabaseWithoutInternals;
+  }
+    ? keyof DatabaseWithoutInternals[DefaultSchemaEnumNameOrOptions['schema']]['Enums']
+    : never) = never,
+> = DefaultSchemaEnumNameOrOptions extends {
+  schema: keyof DatabaseWithoutInternals;
+}
+  ? DatabaseWithoutInternals[DefaultSchemaEnumNameOrOptions['schema']]['Enums'][EnumName]
+  : DefaultSchemaEnumNameOrOptions extends keyof DefaultSchema['Enums']
+    ? DefaultSchema['Enums'][DefaultSchemaEnumNameOrOptions]
+    : never;
+
+export type CompositeTypes<
+  PublicCompositeTypeNameOrOptions extends keyof DefaultSchema['CompositeTypes'] | { schema: keyof DatabaseWithoutInternals },
+  CompositeTypeName extends (PublicCompositeTypeNameOrOptions extends {
+    schema: keyof DatabaseWithoutInternals;
+  }
+    ? keyof DatabaseWithoutInternals[PublicCompositeTypeNameOrOptions['schema']]['CompositeTypes']
+    : never) = never,
+> = PublicCompositeTypeNameOrOptions extends {
+  schema: keyof DatabaseWithoutInternals;
+}
+  ? DatabaseWithoutInternals[PublicCompositeTypeNameOrOptions['schema']]['CompositeTypes'][CompositeTypeName]
+  : PublicCompositeTypeNameOrOptions extends keyof DefaultSchema['CompositeTypes']
+    ? DefaultSchema['CompositeTypes'][PublicCompositeTypeNameOrOptions]
+    : never;
+
+export const Constants = {
+  public: {
+    Enums: {
+      agent_mode: ['act', 'ask_first', 'suggest'],
+      ai_job: ['copilot', 'research', 'writing', 'replies', 'narratives', 'agents'],
+      ai_provider: ['seofied', 'claude', 'openai', 'perplexity', 'gemini', 'azure', 'bedrock', 'mistral'],
+      alert_severity: ['urgent', 'high', 'medium', 'good_news'],
+      app_screen: [
+        'portfolio',
+        'overview',
+        'dashboard',
+        'pages',
+        'keywords',
+        'rankings',
+        'ai',
+        'competitors',
+        'audit',
+        'links',
+        'ads',
+        'local',
+        'citations',
+        'gbp',
+        'tasks',
+        'writer',
+        'content',
+        'reports',
+        'alerts',
+        'agents',
+        'analytics',
+        'settings',
+      ],
+      approval_status: ['pending', 'approved', 'rejected'],
+      campaign_status: ['draft', 'in_progress', 'complete'],
+      check_frequency: ['daily', 'weekly', 'monthly'],
+      citation_campaign_type: ['build', 'clean_up', 'aggregators'],
+      client_scope: ['all', 'selected'],
+      content_stage: ['idea', 'brief_ready', 'drafting', 'in_review', 'published'],
+      issue_severity: ['urgent', 'high', 'medium', 'low'],
+      issue_status: ['open', 'in_progress', 'fixed', 'ignored'],
+      listing_kind: ['clinic', 'department', 'practitioner'],
+      listing_status: ['verified', 'pending_verification', 'suspended'],
+      outreach_stage: ['prospect', 'contacted', 'replied', 'negotiating', 'won'],
+      post_status: ['draft', 'scheduled', 'published'],
+      post_type: ['update', 'offer', 'event'],
+      reply_action: ['post_automatically', 'draft_for_approval', 'alert_and_draft'],
+      reply_tone: ['warm', 'formal', 'brief'],
+      report_cadence: ['weekly', 'monthly', 'quarterly'],
+      report_format: ['pdf', 'live_link', 'slides'],
+      report_status: ['draft', 'scheduled', 'sent'],
+      task_priority: ['urgent', 'high', 'medium', 'low'],
+      team_member_status: ['invited', 'active', 'suspended'],
+      tracking_device: ['desktop', 'mobile', 'both'],
+      workspace_role: ['client_viewer', 'analyst', 'strategist', 'admin'],
+    },
+  },
+} as const;

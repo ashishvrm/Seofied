@@ -1,0 +1,42 @@
+@use 'sass:map';
+@use 'tokens';
+
+@function -token($scale, $name, $scale-name) {
+  @if not map.has-key($scale, $name) {
+    @error 'Unknown #{$scale-name} token "#{$name}". Available: #{map.keys($scale)}';
+  }
+  @return map.get($scale, $name);
+}
+
+@function space($name) {
+  @return -token(tokens.$spacing, $name, 'spacing');
+}
+
+@function radius($name) {
+  @return -token(tokens.$radius, $name, 'radius');
+}
+
+@function font-size($name) {
+  @return -token(tokens.$font-size, $name, 'font-size');
+}
+
+@function weight($name) {
+  @return -token(tokens.$font-weight, $name, 'font-weight');
+}
+
+@function control-height($name) {
+  @return -token(tokens.$control-height, $name, 'control-height');
+}
+
+@function z($name) {
+  @return -token(tokens.$z-index, $name, 'z-index');
+}
+
+@function duration($name) {
+  @return -token(tokens.$duration, $name, 'duration');
+}
+
+/// A color mixed with transparency, e.g. a soft tinted background for a status color.
+@function soft($color, $amount: 14%) {
+  @return color-mix(in srgb, #{$color} #{$amount}, transparent);
+}

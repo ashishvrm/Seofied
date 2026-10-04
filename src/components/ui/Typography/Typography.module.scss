@@ -1,0 +1,106 @@
+@use 'abstracts' as *;
+
+.meta {
+  @include text-meta;
+}
+
+.caption {
+  @include text-caption;
+}
+
+.label {
+  @include text-label;
+}
+
+.body {
+  @include text-body;
+}
+
+.lead {
+  @include text-lead;
+}
+
+.eyebrow {
+  @include text-eyebrow;
+}
+
+.mono {
+  @include monospace;
+}
+
+.tone-default {
+  color: $text;
+}
+
+.tone-muted {
+  color: $text-muted;
+}
+
+.tone-ink {
+  color: $ink;
+}
+
+.tone-inkSoft {
+  color: $ink-soft;
+}
+
+.tone-danger {
+  color: $danger;
+}
+
+.tone-success {
+  color: $success;
+}
+
+.cardTitle {
+  @include card-title;
+  margin: 0;
+}
+
+.display {
+  margin: 0;
+}
+
+.display-sm {
+  @include display(32px, 1.05);
+}
+
+.display-md {
+  @include display(44px, 1.05);
+}
+
+.display-lg {
+  @include display(48px, 1.04);
+}
+
+.display-xl {
+  @include display(52px, 1.02);
+}
+
+.metric {
+  margin: 0;
+}
+
+.metric-xs {
+  @include metric(20px, 1.2);
+}
+
+.metric-sm {
+  @include metric(22px, 1.2);
+}
+
+.metric-md {
+  @include metric(24px, 1.2);
+}
+
+.metric-lg {
+  @include metric(28px, 1.1);
+}
+
+.metric-xl {
+  @include metric(34px, 1);
+}
+
+.accent {
+  @include serif-accent;
+}

@@ -1,0 +1,104 @@
+@use 'abstracts' as *;
+
+.button {
+  @include reset-button;
+  @include focus-ring;
+  @include transition(background-color, color, border-color, filter);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: space('md');
+  border-radius: radius('pill');
+  white-space: nowrap;
+  text-decoration: none;
+
+  &:disabled {
+    cursor: not-allowed;
+    opacity: 0.55;
+  }
+}
+
+.sm {
+  height: control-height('sm');
+  padding: 0 space('lg');
+  font-size: font-size('sm');
+}
+
+.md {
+  height: control-height('md');
+  padding: 0 space('2xl');
+  font-size: font-size('base');
+}
+
+.lg {
+  height: control-height('lg');
+  padding: 0 space('3xl');
+  font-size: font-size('lg');
+}
+
+.primary {
+  background: $ink;
+  color: $on-ink;
+  font-weight: weight('medium');
+
+  &.md {
+    padding: 0 18px;
+  }
+
+  &:hover:not(:disabled) {
+    background: $ink-soft;
+    color: $on-ink;
+  }
+}
+
+.secondary {
+  background: $surface;
+  border: 1px solid $border-strong;
+  color: $ink;
+
+  &:hover:not(:disabled) {
+    background: $tint;
+    color: $ink;
+  }
+}
+
+.subtle {
+  background: $tint;
+  color: $ink;
+
+  &:hover:not(:disabled) {
+    background: $tint-strong;
+    color: $ink;
+  }
+}
+
+.ghost {
+  height: auto;
+  padding: space('2xs') 0;
+  background: transparent;
+  color: $ink-soft;
+  font-size: font-size('md');
+
+  &:hover:not(:disabled) {
+    color: $ink;
+  }
+}
+
+.danger {
+  background: $danger-soft;
+  color: $danger;
+  font-weight: weight('medium');
+
+  &:hover:not(:disabled) {
+    filter: brightness(0.97);
+    color: $danger;
+  }
+}
+
+.fullWidth {
+  width: 100%;
+}
+
+.trailing {
+  display: inline-flex;
+}
