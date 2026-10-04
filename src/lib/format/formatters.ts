@@ -105,3 +105,13 @@ export function formatMetric(value: number, format: MetricFormat): string {
       return formatNumber(value);
   }
 }
+
+/** Whether a timestamp falls on today's local calendar date. */
+export function isToday(isoTimestamp: string, today = new Date()): boolean {
+  return new Date(isoTimestamp).toDateString() === today.toDateString();
+}
+
+/** "09:42" (24-hour, local time). */
+export function formatTimeOfDay(isoTimestamp: string): string {
+  return timeOfDay.format(new Date(isoTimestamp));
+}

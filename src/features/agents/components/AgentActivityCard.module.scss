@@ -1,0 +1,33 @@
+@use 'abstracts' as *;
+
+.log {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.entry {
+  display: grid;
+  grid-template-columns: 110px 150px minmax(0, 1fr);
+  gap: space('lg');
+  padding: space('md') 0;
+  border-top: 1px solid $border;
+  font-size: font-size('md');
+
+  @include below('sm') {
+    grid-template-columns: 1fr;
+    gap: space('2xs');
+  }
+}
+
+.time {
+  color: $text-muted;
+}
+
+.agent {
+  color: $ink-soft;
+}
+
+.summary {
+  color: $ink;
+}

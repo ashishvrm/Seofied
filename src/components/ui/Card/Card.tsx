@@ -32,6 +32,15 @@ export function Card({ padding = 'default', grow, basis, stacked = true, tone = 
   );
 }
 
+/** Equal-width cards in a grid; a lone last card keeps its width instead of stretching. */
+export function CardGrid({ children, minimumWidth = 300, className }: { children: ReactNode; minimumWidth?: number; className?: string }) {
+  return (
+    <div className={classNames(styles.grid, className)} style={cssVariables({ '--grid-minimum': `${minimumWidth}px` })}>
+      {children}
+    </div>
+  );
+}
+
 /** A horizontal row of cards that wraps on narrow screens. */
 export function CardRow({ children, align = 'stretch', className }: { children: ReactNode; align?: 'stretch' | 'start'; className?: string }) {
   return <div className={classNames(styles.row, align === 'start' && styles.alignStart, className)}>{children}</div>;

@@ -1683,7 +1683,10 @@ export type Database = {
       [_ in never]: never;
     };
     Functions: {
-      [_ in never]: never;
+      decide_agent_approval: {
+        Args: { p_approval_id: string; p_approve: boolean };
+        Returns: undefined;
+      };
     };
     Enums: {
       agent_mode: 'act' | 'ask_first' | 'suggest';

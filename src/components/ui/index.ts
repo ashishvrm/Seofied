@@ -3,7 +3,7 @@ export { Avatar } from './Avatar/Avatar';
 export { Badge, CountBadge, StatusDot } from './Badge/Badge';
 export { BrandMark } from './BrandMark/BrandMark';
 export { Button, ButtonLink, type ButtonSize, type ButtonVariant } from './Button/Button';
-export { Card, CardRow, type CardPadding } from './Card/Card';
+export { Card, CardGrid, CardRow, type CardPadding } from './Card/Card';
 export { CardHeader } from './Card/CardHeader';
 export { DeltaBadge } from './DeltaBadge/DeltaBadge';
 export { Divider } from './Divider/Divider';

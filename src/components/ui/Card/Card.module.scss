@@ -62,3 +62,9 @@
 .alignStart {
   align-items: flex-start;
 }
+
+.grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, var(--grid-minimum)), 1fr));
+  gap: space('2xl');
+}
