@@ -11,21 +11,10 @@ import {
 } from '../../../src/domain/datasets/overviewDatasets';
 import { DEMO_CLIENT_DATA } from '../prototype/prototypeSampleData';
 import type { DatasetSample } from './AnalyticsDatasetSeed';
-import { roundTo, seededRandom } from './sampleSeries';
+import { trendBetween } from './sampleSeries';
 
 const PROTOTYPE_MONTHS = ['Oct', 'Nov', 'Dec', 'Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep'];
 const MONTH_NUMBER: Record<string, string> = { Aug: '08', Sep: '09', Oct: '10' };
-
-/** A weekly series that moves from `start` to `end` with gentle deterministic noise. */
-function trendBetween(seed: number, start: number, end: number, points: number, noiseShare = 0.04): number[] {
-  const random = seededRandom(seed);
-  const noise = Math.abs(end - start) * noiseShare + Math.abs(end) * 0.004;
-  return Array.from({ length: points }, (_, index) => {
-    const progress = index / (points - 1);
-    const jitter = index === points - 1 ? 0 : (random() - 0.5) * 2 * noise;
-    return roundTo(start + (end - start) * progress + jitter, 2);
-  });
-}
 
 /** "Sep 21" in the prototype's 2026 timeline → "2026-09-21". */
 function isoDate(label: string): string {
@@ -66,6 +55,7 @@ export function overviewSamples(): DatasetSample[] {
             effort: '5 min for a developer',
             actionLabel: 'Show me the fix',
             targetScreen: 'audit',
+            targetQuery: { issue: 'can' },
           },
           {
             key: 'create-insurance-page',

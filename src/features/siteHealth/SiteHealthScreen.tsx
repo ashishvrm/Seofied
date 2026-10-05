@@ -1,5 +1,6 @@
 'use client';
 
+import { useSearchParams } from 'next/navigation';
 import { useState } from 'react';
 import { DonutChart, RadarChart, TrendChart } from '@/components/charts';
 import { DatasetBoundary } from '@/components/data/DatasetBoundary';
@@ -21,6 +22,8 @@ const TASK_PRIORITY_BY_SEVERITY: Record<IssueSeverity, TaskPriority> = { urgent:
 const DEVELOPER_ASSIGNEE = 'Dev team';
 /** Score axis bounds snap to multiples of this, so gridlines read 80 · 85 · 90… */
 const SCORE_AXIS_STEP = 5;
+/** Marks "closed by the person", so a linked issue doesn't reopen itself. */
+const CLOSED = '';
 
 /** Technical problems ranked by the traffic they cost, each with a plain-language fix. */
 export function SiteHealthScreen() {
@@ -30,6 +33,8 @@ export function SiteHealthScreen() {
   const crawlQuery = useDatasetQuery(siteHealthCrawlDataset, client.id);
   const { setStatus, sendToDevelopers } = useSiteIssueMutations(client.id, session.user.userId);
   const { showToast } = useToast();
+  // Other screens link here with ?issue=<key> to open one issue (e.g. Pages → "Open the fix").
+  const linkedIssueKey = useSearchParams().get('issue');
   const [openIssueId, setOpenIssueId] = useState<string | null>(null);
   const [showsEverything, setShowsEverything] = useState(false);
   const crawl = crawlQuery.data?.value;
@@ -59,13 +64,14 @@ export function SiteHealthScreen() {
     onReopen: (issue) => setStatus.mutate({ issueId: issue.id, status: 'open' }),
   };
 
-  const toggle = (issue: SiteIssue) => setOpenIssueId((current) => (current === issue.id ? null : issue.id));
+  const toggle = (issue: SiteIssue, isOpen: boolean) => setOpenIssueId(isOpen ? CLOSED : issue.id);
 
   return (
     <Page>
       <QueryBoundary query={issuesQuery} loadingMessage="Loading site health…">
         {(issues) => {
           const report = new SiteHealthReport(issues, crawl?.score ?? 0);
+          const expandedIssueId = openIssueId ?? issues.find((issue) => issue.issueKey === linkedIssueKey)?.id ?? null;
           const pagesBySeverity = report.affectedPagesBySeverity();
           const urgentPages = pagesBySeverity.find((entry) => entry.severity === 'urgent')?.pages ?? 0;
           return (
@@ -134,7 +140,13 @@ export function SiteHealthScreen() {
                     Fix these first
                   </h2>
                   {report.fixFirst.map((issue) => (
-                    <IssueCard key={issue.id} issue={issue} isOpen={openIssueId === issue.id} onToggle={() => toggle(issue)} actions={actions} />
+                    <IssueCard
+                      key={issue.id}
+                      issue={issue}
+                      isOpen={expandedIssueId === issue.id}
+                      onToggle={() => toggle(issue, expandedIssueId === issue.id)}
+                      actions={actions}
+                    />
                   ))}
                 </section>
               ) : null}
@@ -153,8 +165,8 @@ export function SiteHealthScreen() {
                           key={issue.id}
                           issue={issue}
                           variant="compact"
-                          isOpen={openIssueId === issue.id}
-                          onToggle={() => toggle(issue)}
+                          isOpen={expandedIssueId === issue.id}
+                          onToggle={() => toggle(issue, expandedIssueId === issue.id)}
                           actions={actions}
                         />
                       ))

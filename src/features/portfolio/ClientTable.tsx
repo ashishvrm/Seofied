@@ -1,8 +1,7 @@
 'use client';
 
-import Link from 'next/link';
 import { Sparkline } from '@/components/charts/Sparkline/Sparkline';
-import { Card, DeltaBadge, LoadingState, StatusDot } from '@/components/ui';
+import { Card, DataTable, DeltaBadge, LoadingState, StatusDot, type DataTableColumn } from '@/components/ui';
 import { useDatasetForClientsQuery } from '@/data/hooks/useDatasetQueries';
 import { summarizeAttention, type ClientSummary } from '@/domain/clients/client';
 import { visibilityRecentTrendDataset } from '@/domain/datasets/visibilityDatasets';
@@ -25,56 +24,73 @@ export function ClientTable({ clients, isLoading }: { clients: ClientSummary[]; 
     clients.map((client) => client.id),
   ).data;
 
+  const columns: DataTableColumn<ClientSummary>[] = [
+    {
+      key: 'attention',
+      header: '',
+      label: 'Attention',
+      width: '14px',
+      render: (client) => <StatusDot color={ATTENTION_DOT[summarizeAttention(client.attentionLevel).level]} />,
+    },
+    {
+      key: 'client',
+      header: 'Client',
+      width: 'minmax(180px, 1.1fr)',
+      render: (client) => (
+        <>
+          <span className={styles.name}>{client.name}</span>
+          <span className={styles.industry}>
+            {client.industry} · {pluralize(client.sitesCount, 'site')}
+          </span>
+        </>
+      ),
+    },
+    { key: 'note', header: 'What’s going on', width: 'minmax(240px, 2fr)', render: (client) => client.statusNote },
+    {
+      key: 'status',
+      header: '',
+      label: 'Status',
+      width: '110px',
+      render: (client) => {
+        const attention = summarizeAttention(client.attentionLevel);
+        return <span className={classNames(styles.tag, styles[attention.level])}>{attention.label}</span>;
+      },
+    },
+    {
+      key: 'visibility',
+      header: 'Visibility',
+      width: '150px',
+      render: (client) => (
+        <span className={styles.visibility}>
+          <span className={styles.visibilityValue}>{client.visibilityScore.toFixed(1)}%</span>
+          <DeltaBadge value={client.visibilityChange} suffix=" pts" />
+        </span>
+      ),
+    },
+    {
+      key: 'trend',
+      header: '90 days',
+      width: '100px',
+      render: (client) => <Sparkline values={trends?.get(client.id)?.weeklyVisibility ?? []} label={`${client.name} visibility over 90 days`} />,
+    },
+    { key: 'health', header: 'Health', width: '60px', render: (client) => <span className={styles.metric}>{client.healthScore}</span> },
+    { key: 'ai', header: 'AI', width: '60px', render: (client) => <span className={styles.metric}>{client.aiShare}%</span> },
+  ];
+
   return (
     <Card padding="list" stacked={false} className={styles.card}>
-      <div className={styles.table} role="table" aria-label="Clients">
-        <div className={classNames(styles.row, styles.header)} role="row">
-          <span role="columnheader" aria-label="Attention" />
-          <span role="columnheader">Client</span>
-          <span role="columnheader">What’s going on</span>
-          <span role="columnheader" aria-label="Status" />
-          <span role="columnheader">Visibility</span>
-          <span role="columnheader">90 days</span>
-          <span role="columnheader">Health</span>
-          <span role="columnheader">AI</span>
-        </div>
-        {isLoading ? <LoadingState message="Loading clients…" /> : null}
-        {clients.map((client) => {
-          const attention = summarizeAttention(client.attentionLevel);
-          return (
-            <Link key={client.id} href={routes.clientScreen(client.id, 'overview')} className={classNames(styles.row, styles.clientRow)} role="row">
-              <span role="cell">
-                <StatusDot color={ATTENTION_DOT[attention.level]} />
-              </span>
-              <span role="cell">
-                <span className={styles.name}>{client.name}</span>
-                <span className={styles.industry}>
-                  {client.industry} · {pluralize(client.sitesCount, 'site')}
-                </span>
-              </span>
-              <span role="cell" className={styles.status}>
-                {client.statusNote}
-              </span>
-              <span role="cell">
-                <span className={classNames(styles.tag, styles[attention.level])}>{attention.label}</span>
-              </span>
-              <span role="cell" className={styles.visibility}>
-                <span className={styles.visibilityValue}>{client.visibilityScore.toFixed(1)}%</span>
-                <DeltaBadge value={client.visibilityChange} suffix=" pts" />
-              </span>
-              <span role="cell">
-                <Sparkline values={trends?.get(client.id)?.weeklyVisibility ?? []} label={`${client.name} visibility over 90 days`} />
-              </span>
-              <span role="cell" className={styles.metric}>
-                {client.healthScore}
-              </span>
-              <span role="cell" className={styles.metric}>
-                {client.aiShare}%
-              </span>
-            </Link>
-          );
-        })}
-      </div>
+      {isLoading ? (
+        <LoadingState message="Loading clients…" />
+      ) : (
+        <DataTable
+          label="Clients"
+          columns={columns}
+          rows={clients}
+          rowKey={(client) => client.id}
+          rowHref={(client) => routes.clientScreen(client.id, 'overview')}
+          minWidth={880}
+        />
+      )}
     </Card>
   );
 }

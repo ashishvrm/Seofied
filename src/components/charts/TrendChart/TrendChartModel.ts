@@ -36,8 +36,29 @@ export class TrendChartModel {
     const padding = (dataMaximum - dataMinimum) * HEADROOM || 1;
     let lowest = options.minimum ?? dataMinimum - padding;
     if (options.minimum === undefined && dataMinimum >= 0 && lowest < 0) lowest = 0;
-    this.lowest = lowest;
-    this.highest = options.maximum ?? dataMaximum + padding;
+    const highest = options.maximum ?? dataMaximum + padding;
+    const isAutoScaled = options.minimum === undefined && options.maximum === undefined && !options.inverted;
+    [this.lowest, this.highest] = isAutoScaled ? TrendChartModel.roundAxis(lowest, highest) : [lowest, highest];
+  }
+
+  /** Widens [lowest, highest] so gridlines land on round numbers (8,000 · 9,000 … not 9,261). */
+  private static roundAxis(lowest: number, highest: number): [number, number] {
+    let step = TrendChartModel.niceStep((highest - lowest) / GRID_STEPS);
+    let start = Math.floor(lowest / step) * step;
+    while (start + step * GRID_STEPS < highest) {
+      step = TrendChartModel.niceStep(step * 1.01);
+      start = Math.floor(lowest / step) * step;
+    }
+    if (lowest >= 0 && start < 0) start = 0;
+    return [start, start + step * GRID_STEPS];
+  }
+
+  /** The smallest of 1, 2, 2.5 or 5 × 10ⁿ at or above `rough`. */
+  private static niceStep(rough: number): number {
+    if (rough <= 0) return 1;
+    const magnitude = 10 ** Math.floor(Math.log10(rough));
+    const multiplier = [1, 2, 2.5, 5, 10].find((candidate) => candidate * magnitude >= rough) ?? 10;
+    return multiplier * magnitude;
   }
 
   /** Horizontal centre of point `index`, as a percentage of the plot width. */

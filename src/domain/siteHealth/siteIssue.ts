@@ -6,6 +6,8 @@ export type IssueStatus = Database['public']['Enums']['issue_status'];
 
 export type SiteIssue = {
   id: string;
+  /** Stable key from the crawler ("can"), used to link to an issue from other screens. */
+  issueKey: string;
   title: string;
   technicalName: string;
   severity: IssueSeverity;

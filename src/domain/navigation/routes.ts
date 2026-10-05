@@ -9,7 +9,9 @@ export const routes = {
   settings: (tab?: string) => (tab ? `/settings?tab=${encodeURIComponent(tab)}` : '/settings'),
   onboarding: () => '/onboarding',
   onboardingBuild: (clientId: string) => `/onboarding/building?client=${encodeURIComponent(clientId)}`,
-  clientScreen: (clientId: string, screen: AppScreen) => `/clients/${clientId}/${screen}`,
+  /** A client screen, optionally with a query that opens one item (`{ issue: 'can' }`). */
+  clientScreen: (clientId: string, screen: AppScreen, query?: Record<string, string>) =>
+    `/clients/${clientId}/${screen}${query && Object.keys(query).length ? `?${new URLSearchParams(query).toString()}` : ''}`,
 
   /** Where a screen lives: workspace screens ignore the client. */
   screen(screen: AppScreen, clientId?: string): string {

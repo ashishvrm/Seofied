@@ -1,0 +1,41 @@
+@use 'abstracts' as *;
+
+.toolbar {
+  padding: space('xl') space('2xl') space('sm');
+}
+
+.path {
+  @include truncate;
+  display: block;
+  color: $ink;
+  font-size: font-size('base');
+}
+
+.section {
+  @include text-caption;
+}
+
+.value {
+  color: $ink;
+}
+
+.detailHeader {
+  @include split;
+}
+
+.detailPath {
+  color: $ink;
+  font-size: font-size('3xl');
+  word-break: break-all;
+}
+
+.metrics {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: space('lg');
+}
+
+.metricValue {
+  display: block;
+  @include metric(22px);
+}

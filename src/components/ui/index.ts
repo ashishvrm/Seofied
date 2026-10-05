@@ -5,6 +5,7 @@ export { BrandMark } from './BrandMark/BrandMark';
 export { Button, ButtonLink, type ButtonSize, type ButtonVariant } from './Button/Button';
 export { Card, CardGrid, CardRow, type CardPadding } from './Card/Card';
 export { CardHeader } from './Card/CardHeader';
+export { DataTable, type DataTableColumn } from './DataTable/DataTable';
 export { DeltaBadge } from './DeltaBadge/DeltaBadge';
 export { Divider } from './Divider/Divider';
 export { EmptyState } from './EmptyState/EmptyState';

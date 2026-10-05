@@ -43,7 +43,7 @@ export class ContentRepository extends SupabaseRepository {
           topic: item.topic.trim(),
           owner_name: item.ownerName.trim(),
           due_date: item.dueDate,
-          source: 'Added by your team',
+          source: item.source ?? 'Added by your team',
           stage: 'idea',
         })
         .select(CONTENT_COLUMNS)

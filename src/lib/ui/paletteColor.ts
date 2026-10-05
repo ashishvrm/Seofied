@@ -23,3 +23,10 @@ const CSS_VARIABLE_BY_COLOR: Record<PaletteColor, string> = {
 export function paletteColorValue(color: PaletteColor): string {
   return CSS_VARIABLE_BY_COLOR[color];
 }
+
+/** The order chart colors are handed to categories (sections, topics), so the same data looks the same everywhere. */
+export const CATEGORY_COLORS: readonly PaletteColor[] = ['chart-2', 'chart-3', 'chart-4', 'chart-1', 'chart-5', 'chart-6'];
+
+export function categoryColor(index: number): PaletteColor {
+  return CATEGORY_COLORS[index % CATEGORY_COLORS.length];
+}

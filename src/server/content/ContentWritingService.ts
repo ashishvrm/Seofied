@@ -89,7 +89,7 @@ export class ContentWritingService {
         return [
           'Write <h2>Related reading</h2> and a <ul> of 3 links to other pages on the client’s own site, each <li> being <a href="URL">descriptive anchor text</a> plus a short reason to read it.',
           knownPagePaths.length
-            ? `Link only to these existing pages: ${knownPagePaths.map((path) => (path.startsWith('/') ? site + path : path)).join(', ')}.`
+            ? `Link only to these existing pages: ${knownPagePaths.map((path) => (path.startsWith('/') ? site + path : `https://${path}`)).join(', ')}.`
             : `Link to top-level sections of ${site || 'the client’s site'} that clearly exist for a business like this.`,
         ].join('\n');
     }

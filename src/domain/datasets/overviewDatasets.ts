@@ -14,6 +14,8 @@ const recommendationSchema = z.object({
   effort: z.string(),
   actionLabel: z.string(),
   targetScreen: appScreenSchema,
+  /** Query string that opens the exact item on the target screen, e.g. { issue: "can" }. */
+  targetQuery: z.record(z.string(), z.string()).optional(),
 });
 
 export type Recommendation = z.infer<typeof recommendationSchema>;

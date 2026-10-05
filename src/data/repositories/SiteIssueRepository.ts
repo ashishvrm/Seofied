@@ -3,11 +3,12 @@ import type { Tables } from '@/lib/supabase/database.types';
 import { SupabaseRepository } from './SupabaseRepository';
 
 const ISSUE_COLUMNS =
-  'id, title, technical_name, severity, status, affected_pages, monthly_visits_at_risk, health_points, effort_label, location, explanation, fix_steps, sample_urls, fix_snippet, updated_at';
+  'id, issue_key, title, technical_name, severity, status, affected_pages, monthly_visits_at_risk, health_points, effort_label, location, explanation, fix_steps, sample_urls, fix_snippet, updated_at';
 
 type IssueRow = Pick<
   Tables<'site_issues'>,
   | 'id'
+  | 'issue_key'
   | 'title'
   | 'technical_name'
   | 'severity'
@@ -38,6 +39,7 @@ export class SiteIssueRepository extends SupabaseRepository {
   private static toSiteIssue(row: IssueRow): SiteIssue {
     return {
       id: row.id,
+      issueKey: row.issue_key,
       title: row.title,
       technicalName: row.technical_name,
       severity: row.severity,

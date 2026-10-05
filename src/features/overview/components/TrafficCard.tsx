@@ -5,10 +5,8 @@ import { DatasetBoundary } from '@/components/data/DatasetBoundary';
 import { AccentedText, Card, CardHeader } from '@/components/ui';
 import { overviewTrafficBySectionDataset } from '@/domain/datasets/overviewDatasets';
 import { formatCompact } from '@/lib/format/formatters';
-import type { PaletteColor } from '@/lib/ui/paletteColor';
+import { categoryColor } from '@/lib/ui/paletteColor';
 import { trafficHeadline } from '../overviewHeadlines';
-
-const SECTION_COLORS: readonly PaletteColor[] = ['chart-2', 'chart-3', 'chart-4', 'chart-1', 'chart-5', 'chart-6'];
 
 /** Where search visits land, by site section. */
 export function TrafficCard({ clientId }: { clientId: string }) {
@@ -24,7 +22,7 @@ export function TrafficCard({ clientId }: { clientId: string }) {
                 segments={traffic.sections.map((section, index) => ({
                   label: section.name,
                   value: section.monthlyVisits,
-                  color: SECTION_COLORS[index % SECTION_COLORS.length],
+                  color: categoryColor(index),
                 }))}
                 totalLabel={formatCompact(totalVisits)}
                 centerLabel="visits / month"

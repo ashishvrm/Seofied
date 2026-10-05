@@ -1,5 +1,5 @@
 import type { Database } from '@/lib/supabase/database.types';
-import type { PaletteColor } from '@/lib/ui/paletteColor';
+import { CATEGORY_COLORS, type PaletteColor } from '@/lib/ui/paletteColor';
 
 export type ContentStage = Database['public']['Enums']['content_stage'];
 
@@ -22,7 +22,10 @@ export type ContentItem = {
   readinessScore: number | null;
 };
 
-export type NewContentItem = Pick<ContentItem, 'title' | 'targetKeyword' | 'topic' | 'dueDate' | 'ownerName'>;
+export type NewContentItem = Pick<ContentItem, 'title' | 'targetKeyword' | 'topic' | 'dueDate' | 'ownerName'> & {
+  /** Where the idea came from, shown on its card; defaults to "Added by your team". */
+  source?: string;
+};
 
 export const CONTENT_STAGES: readonly { stage: ContentStage; label: string; color: PaletteColor }[] = [
   { stage: 'idea', label: 'Ideas', color: 'muted' },
@@ -46,11 +49,9 @@ export function hasDraft(item: ContentItem): boolean {
   return Boolean(item.bodyHtml && item.bodyHtml.replace(/<[^>]+>/g, '').trim());
 }
 
-const TOPIC_PALETTE: readonly PaletteColor[] = ['chart-2', 'chart-4', 'chart-3', 'chart-6', 'chart-5', 'chart-1'];
-
 /** A stable color per topic name, so a topic looks the same on the board, calendar and filters. */
 export function topicColor(topic: string): PaletteColor {
   let hash = 0;
   for (const character of topic) hash = (hash * 31 + character.charCodeAt(0)) >>> 0;
-  return TOPIC_PALETTE[hash % TOPIC_PALETTE.length];
+  return CATEGORY_COLORS[hash % CATEGORY_COLORS.length];
 }

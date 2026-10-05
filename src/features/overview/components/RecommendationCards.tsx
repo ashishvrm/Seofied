@@ -62,7 +62,7 @@ export function RecommendationCards({ clientId, canEdit }: { clientId: string; c
                     </dl>
                     <div className={styles.actions}>
                       {!isDone ? (
-                        <Button variant="primary" onClick={() => router.push(routes.clientScreen(clientId, item.targetScreen))}>
+                        <Button variant="primary" onClick={() => router.push(routes.clientScreen(clientId, item.targetScreen, item.targetQuery))}>
                           {item.actionLabel}
                         </Button>
                       ) : null}

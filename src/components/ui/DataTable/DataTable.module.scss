@@ -1,0 +1,68 @@
+@use 'abstracts' as *;
+
+.scroller {
+  overflow-x: auto;
+}
+
+.table {
+  min-width: var(--table-min-width);
+}
+
+.row {
+  display: grid;
+  grid-template-columns: var(--table-columns);
+  gap: space('xl');
+  align-items: center;
+  width: 100%;
+}
+
+.header {
+  padding: space('lg') space('2xl') space('sm');
+  @include text-caption;
+}
+
+.body {
+  padding: space('lg') space('2xl');
+  border-top: 1px solid $border;
+  color: $text;
+  font-size: font-size('base');
+  text-align: left;
+  text-decoration: none;
+}
+
+.interactive {
+  @include reset-button;
+  @include focus-ring;
+  @include transition(background-color);
+  padding: space('lg') space('2xl');
+  border-top: 1px solid $border;
+
+  &:hover {
+    background: $surface-muted;
+    color: $text;
+  }
+}
+
+.selected {
+  background: $tint;
+
+  &:hover {
+    background: $tint;
+  }
+}
+
+.cell {
+  min-width: 0;
+}
+
+.end {
+  justify-self: end;
+  text-align: right;
+}
+
+.empty {
+  @include text-caption;
+  margin: 0;
+  padding: space('4xl') space('2xl');
+  text-align: center;
+}
