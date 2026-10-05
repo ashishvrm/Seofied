@@ -11,7 +11,7 @@ type ScoreRingProps = {
   /** 0–100. */
   score: number;
   color?: PaletteColor;
-  size?: 'sm' | 'md';
+  size?: 'sm' | 'md' | 'lg';
   /** What the score measures, for screen readers ("Ready score"). */
   label: string;
   children?: ReactNode;

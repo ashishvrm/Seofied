@@ -1,0 +1,15 @@
+@use 'abstracts' as *;
+
+.section {
+  @include stack(space('lg'));
+}
+
+.sectionTitle {
+  @include card-title;
+  margin: 0;
+}
+
+.listHeader {
+  @include split;
+  padding: space('lg') space('xl');
+}

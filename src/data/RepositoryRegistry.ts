@@ -7,6 +7,7 @@ import { DatasetRepository } from './repositories/DatasetRepository';
 import { NotificationRepository } from './repositories/NotificationRepository';
 import { SessionRepository } from './repositories/SessionRepository';
 import { SettingsRepository } from './repositories/SettingsRepository';
+import { SiteIssueRepository } from './repositories/SiteIssueRepository';
 import { TaskRepository } from './repositories/TaskRepository';
 import { TeamRepository } from './repositories/TeamRepository';
 import { WorkloadRepository } from './repositories/WorkloadRepository';
@@ -27,6 +28,7 @@ export class RepositoryRegistry {
   readonly tasks: TaskRepository;
   readonly alerts: AlertRepository;
   readonly content: ContentRepository;
+  readonly siteIssues: SiteIssueRepository;
 
   constructor(supabase: BrowserSupabase) {
     this.session = new SessionRepository(supabase);
@@ -40,5 +42,6 @@ export class RepositoryRegistry {
     this.tasks = new TaskRepository(supabase);
     this.alerts = new AlertRepository(supabase);
     this.content = new ContentRepository(supabase);
+    this.siteIssues = new SiteIssueRepository(supabase);
   }
 }

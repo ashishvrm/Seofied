@@ -1,0 +1,145 @@
+@use 'abstracts' as *;
+
+.card {
+  border-radius: radius('card');
+  background: $surface;
+  box-shadow: $shadow-card;
+  overflow: hidden;
+}
+
+.compact {
+  border-radius: 0;
+  box-shadow: none;
+  border-top: 1px solid $border;
+}
+
+.summary {
+  @include reset-button;
+  @include focus-ring;
+  display: flex;
+  align-items: center;
+  gap: space('xl');
+  width: 100%;
+  padding: space('3xl') space('4xl');
+
+  .compact & {
+    padding: space('lg') space('xl');
+  }
+}
+
+.main {
+  @include stack(space('xs'));
+  flex: 1;
+  min-width: 0;
+}
+
+.labels {
+  @include cluster(space('md'));
+}
+
+.technical {
+  @include text-caption;
+}
+
+.title {
+  color: $ink;
+  font-size: font-size('3xl');
+  line-height: 1.3;
+
+  .compact & {
+    font-size: font-size('base');
+  }
+}
+
+.facts {
+  @include cluster(space('xl'));
+  @include text-caption;
+}
+
+.status {
+  @include text-caption;
+  padding: space('2xs') space('md');
+  border-radius: radius('pill');
+  background: $tint;
+  color: $ink;
+  white-space: nowrap;
+}
+
+.chevron {
+  @include circle(28px);
+  @include center-content;
+  flex-shrink: 0;
+  border: 1px solid $border;
+  color: $ink;
+  font-size: font-size('xl');
+}
+
+.details {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+  gap: space('4xl');
+  padding: 0 space('4xl') space('4xl');
+
+  .compact & {
+    padding: 0 space('xl') space('xl');
+  }
+}
+
+.explanation,
+.fix {
+  @include stack(space('md'));
+  min-width: 0;
+}
+
+.why {
+  @include text-body;
+  margin: 0;
+  color: $ink;
+}
+
+.steps {
+  @include stack(space('sm'));
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.step {
+  display: flex;
+  gap: space('md');
+  color: $ink;
+  font-size: font-size('md');
+}
+
+.stepNumber {
+  @include circle(20px);
+  @include center-content;
+  flex-shrink: 0;
+  background: $ink;
+  color: $on-ink;
+  font-size: font-size('2xs');
+}
+
+.snippet {
+  @include monospace;
+  @include surface-inset;
+  margin: 0;
+  overflow-x: auto;
+  color: $ink;
+  white-space: pre;
+}
+
+.urls {
+  @include stack(space('2xs'));
+  @include monospace(font-size('xs'));
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  color: $text-muted;
+  word-break: break-all;
+}
+
+.actions {
+  @include cluster(space('sm'));
+  margin-top: space('sm');
+}

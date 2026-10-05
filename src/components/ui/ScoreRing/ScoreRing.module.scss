@@ -15,6 +15,11 @@
   height: 84px;
 }
 
+.lg {
+  width: 128px;
+  height: 128px;
+}
+
 .graphic {
   width: 100%;
   height: 100%;
@@ -46,5 +51,9 @@
 
   .sm & {
     font-size: font-size('3xl');
+  }
+
+  .lg & {
+    font-size: 40px;
   }
 }
