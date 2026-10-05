@@ -1,0 +1,109 @@
+@use 'abstracts' as *;
+
+.drawer {
+  @include stack(space('3xl'));
+  padding: space('4xl');
+}
+
+.header {
+  display: flex;
+  justify-content: space-between;
+  gap: space('lg');
+}
+
+.heading {
+  @include stack(space('sm'));
+  align-items: flex-start;
+}
+
+.keyword {
+  @include metric(26px, 1.2);
+  margin: 0;
+}
+
+.section {
+  @include stack(space('sm'));
+}
+
+.why {
+  @include text-body;
+  margin: 0;
+  color: $ink;
+}
+
+.facts {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: space('lg');
+  margin: 0;
+}
+
+.fact {
+  @include surface-inset;
+
+  dt {
+    @include text-caption;
+  }
+
+  dd {
+    margin: space('3xs') 0 0;
+    color: $ink;
+    font-size: font-size('base');
+  }
+}
+
+.bars {
+  display: grid;
+  grid-template-columns: repeat(12, 1fr);
+  gap: space('xs');
+  height: 110px;
+}
+
+.barColumn {
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  align-items: center;
+  gap: space('2xs');
+}
+
+.bar {
+  width: 100%;
+  height: var(--bar-height);
+  border-radius: radius('xs') radius('xs') 0 0;
+  background: $chart-2;
+}
+
+.barLabel {
+  @include text-caption;
+}
+
+.results {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.result {
+  display: flex;
+  gap: space('lg');
+  padding: space('sm') space('md');
+  border-radius: radius('sm');
+  color: $text;
+  font-size: font-size('md');
+}
+
+.you {
+  background: $tint;
+  color: $ink;
+  font-weight: weight('medium');
+}
+
+.rank {
+  width: 20px;
+  color: $text-muted;
+}
+
+.actions {
+  @include cluster(space('sm'));
+}

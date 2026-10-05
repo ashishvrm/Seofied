@@ -1,0 +1,160 @@
+@use 'abstracts' as *;
+
+.cards {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+  gap: space('2xl');
+}
+
+.betCard {
+  border: 1.5px solid transparent;
+}
+
+.selectedCard {
+  border-color: $ink;
+}
+
+.cardTop {
+  @include split;
+}
+
+.keywordButton {
+  @include reset-button;
+  @include focus-ring;
+  color: $ink;
+  font-size: font-size('3xl');
+  line-height: 1.3;
+
+  &:hover {
+    text-decoration: underline;
+  }
+}
+
+.why {
+  @include text-caption;
+  margin: 0;
+  line-height: 1.5;
+}
+
+.metrics {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: space('sm');
+  margin: 0;
+
+  dt {
+    @include text-caption;
+  }
+
+  dd {
+    margin: 0;
+    color: $ink;
+    font-size: font-size('base');
+  }
+}
+
+.cardFooter {
+  @include split;
+}
+
+.cardActions {
+  @include cluster(space('xs'));
+}
+
+.gain {
+  color: $success;
+  font-size: font-size('md');
+  white-space: nowrap;
+}
+
+.listIntro {
+  @include text-caption;
+  margin: 0;
+  padding: space('xl') space('2xl');
+}
+
+.gapRow {
+  display: grid;
+  grid-template-columns: minmax(200px, 2fr) minmax(200px, 1.4fr) 80px 90px auto;
+  gap: space('lg');
+  align-items: center;
+  padding: space('lg') space('2xl');
+  border-top: 1px solid $border;
+
+  @include below('md') {
+    grid-template-columns: 1fr;
+  }
+}
+
+.gapMain {
+  @include reset-button;
+  @include focus-ring;
+  @include stack(space('3xs'));
+}
+
+.keyword {
+  color: $ink;
+  font-size: font-size('base');
+}
+
+.versus {
+  @include text-caption;
+
+  strong {
+    color: $ink;
+    font-weight: weight('regular');
+  }
+}
+
+.topicName {
+  @include card-title;
+}
+
+.coverage {
+  @include stack(space('xs'));
+}
+
+.coverageHeader {
+  @include split;
+}
+
+.coverageValue {
+  @include metric(20px);
+}
+
+.keywordLink {
+  @include reset-button;
+  @include focus-ring;
+  color: $ink;
+  text-align: left;
+
+  &:hover {
+    text-decoration: underline;
+  }
+}
+
+.score {
+  display: grid;
+  grid-template-columns: 1fr 26px;
+  align-items: center;
+  gap: space('sm');
+  @include text-caption;
+}
+
+.checkbox {
+  @include reset-button;
+  @include focus-ring;
+  @include center-content;
+  width: 20px;
+  height: 20px;
+  border: 1.5px solid $border-strong;
+  border-radius: radius('xs');
+  background: $surface;
+  color: $on-ink;
+  font-size: font-size('xs');
+}
+
+.checked {
+  border-color: $ink;
+  background: $ink;
+}

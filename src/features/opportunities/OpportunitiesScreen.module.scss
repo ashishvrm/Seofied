@@ -1,0 +1,19 @@
+@use 'abstracts' as *;
+
+.filters {
+  @include split;
+}
+
+.selectionBar {
+  @include cluster(space('md'));
+  position: sticky;
+  bottom: space('2xl');
+  z-index: z('sticky');
+  align-self: center;
+  padding: space('sm') space('sm') space('sm') space('2xl');
+  border-radius: radius('pill');
+  background: $ink;
+  color: $on-ink;
+  font-size: font-size('md');
+  box-shadow: $shadow-raised;
+}

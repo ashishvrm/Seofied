@@ -1,0 +1,50 @@
+@use 'abstracts' as *;
+
+.search {
+  @include stack(space('md'));
+}
+
+.form {
+  display: flex;
+  gap: space('sm');
+}
+
+.examples,
+.understood {
+  @include cluster(space('xs'));
+}
+
+.caption {
+  @include text-caption;
+  margin-right: space('2xs');
+}
+
+.example {
+  @include reset-button;
+  @include focus-ring;
+  @include transition(border-color);
+  padding: space('2xs') space('lg');
+  border: 1px solid $border;
+  border-radius: radius('pill');
+  color: $ink;
+  font-size: font-size('sm');
+
+  &:hover {
+    border-color: $border-strong;
+  }
+}
+
+.chip {
+  padding: space('2xs') space('lg');
+  border-radius: radius('pill');
+  background: $tint;
+  color: $ink;
+  font-size: font-size('sm');
+}
+
+.clear {
+  @include reset-button;
+  @include focus-ring;
+  @include text-caption;
+  text-decoration: underline;
+}

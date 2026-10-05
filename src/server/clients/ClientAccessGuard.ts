@@ -17,6 +17,13 @@ export class ClientAccessGuard {
     return parsed.data;
   }
 
+  /** The person can see the client (row level security hides it otherwise). */
+  async requireMember(clientId: string): Promise<void> {
+    const { data, error } = await this.supabase.from('clients').select('id').eq('id', clientId).maybeSingle();
+    if (error) throw new UpstreamError('We couldn’t check your access to this client.', error);
+    if (!data) throw new NotFoundError('That client doesn’t exist or isn’t shared with you.');
+  }
+
   async requireEditor(clientId: string): Promise<void> {
     const { data: canEdit, error } = await this.supabase.rpc('can_edit_client', { p_client_id: clientId });
     if (error) throw new UpstreamError('We couldn’t check your access to this client.', error);

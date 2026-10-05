@@ -1,0 +1,121 @@
+@use 'abstracts' as *;
+
+.chart {
+  @include stack(space('xs'));
+}
+
+.topRow {
+  @include split;
+}
+
+.legend {
+  @include cluster(space('lg'));
+}
+
+.legendItem {
+  @include cluster(space('xs'));
+  @include text-caption;
+}
+
+.legendDot {
+  @include circle(9px);
+  background: var(--color);
+}
+
+.yLabel {
+  @include text-caption;
+}
+
+.plot {
+  position: relative;
+  height: 260px;
+  border-radius: radius('xl');
+  background:
+    linear-gradient(to right, transparent calc(50% - 0.5px), $border calc(50% - 0.5px), $border calc(50% + 0.5px), transparent calc(50% + 0.5px)),
+    linear-gradient(to bottom, transparent calc(50% - 0.5px), $border calc(50% - 0.5px), $border calc(50% + 0.5px), transparent calc(50% + 0.5px)),
+    $surface-muted;
+}
+
+.quadrant {
+  position: absolute;
+  @include text-eyebrow;
+  opacity: 0.8;
+}
+
+.quadrant0 {
+  top: space('md');
+  left: space('lg');
+  color: $success;
+}
+
+.quadrant1 {
+  top: space('md');
+  right: space('lg');
+}
+
+.quadrant2 {
+  bottom: space('md');
+  left: space('lg');
+}
+
+.quadrant3 {
+  right: space('lg');
+  bottom: space('md');
+}
+
+.bubble {
+  @include reset-button;
+  @include focus-ring;
+  @include transition(opacity, transform);
+  position: absolute;
+  left: var(--x);
+  bottom: var(--y);
+  width: var(--size);
+  height: var(--size);
+  border: 2px solid $surface;
+  border-radius: radius('round');
+  background: var(--color);
+  opacity: 0.9;
+  transform: translate(-50%, 50%);
+
+  &:hover {
+    transform: translate(-50%, 50%) scale(1.08);
+  }
+}
+
+.dimmed {
+  opacity: 0.35;
+}
+
+.tooltip {
+  @include stack(space('3xs'));
+  @include surface-floating;
+  position: absolute;
+  left: var(--x);
+  bottom: var(--y);
+  z-index: 1;
+  max-width: 240px;
+  padding: space('sm') space('lg');
+  transform: translate(14px, 50%);
+  font-size: font-size('sm');
+  pointer-events: none;
+}
+
+.tooltipLeft {
+  transform: translate(calc(-100% - 14px), 50%);
+}
+
+.tooltipTitle {
+  color: $ink;
+  font-size: font-size('md');
+}
+
+.tooltipHint {
+  @include text-caption;
+}
+
+.xAxis {
+  display: flex;
+  justify-content: space-between;
+  @include text-caption;
+}

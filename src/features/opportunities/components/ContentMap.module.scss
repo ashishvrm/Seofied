@@ -1,0 +1,147 @@
+@use 'abstracts' as *;
+
+.header {
+  @include split;
+}
+
+.breadcrumb {
+  @include cluster(space('sm'));
+  color: $text-muted;
+}
+
+.crumb {
+  @include reset-button;
+  @include focus-ring;
+  color: $ink;
+  font-size: font-size('base');
+
+  &:hover {
+    text-decoration: underline;
+  }
+}
+
+.crumbCurrent {
+  color: $ink;
+  font-size: font-size('base');
+}
+
+.legend {
+  @include cluster(space('lg'));
+}
+
+.legendItem {
+  @include cluster(space('xs'));
+  @include text-caption;
+}
+
+.swatch {
+  width: 10px;
+  height: 10px;
+  border-radius: radius('xs');
+  background: var(--state-color);
+}
+
+.layout {
+  display: grid;
+  grid-template-columns: minmax(0, 2fr) minmax(260px, 1fr);
+  gap: space('3xl');
+
+  @include below('lg') {
+    grid-template-columns: 1fr;
+  }
+}
+
+.grid {
+  @include stack(space('xs'));
+  overflow-x: auto;
+}
+
+.gridRow {
+  display: grid;
+  grid-template-columns: minmax(150px, 1.1fr) repeat(3, minmax(120px, 1fr));
+  gap: space('xs');
+  min-width: 560px;
+}
+
+.stageHeader {
+  @include stack(space('3xs'));
+  padding: 0 space('sm');
+}
+
+.stageName {
+  color: $ink;
+  font-size: font-size('md');
+}
+
+.stageExample {
+  @include text-caption;
+}
+
+.rowHeader {
+  @include stack(space('3xs'));
+  justify-content: center;
+  padding-right: space('sm');
+}
+
+.rowName {
+  @include reset-button;
+  @include focus-ring;
+  color: $ink;
+  font-size: font-size('md');
+  text-align: left;
+}
+
+.rowBar {
+  width: var(--row-share);
+  height: 4px;
+  border-radius: radius('pill');
+  background: $border-strong;
+}
+
+.cell {
+  @include reset-button;
+  @include focus-ring;
+  @include stack(space('2xs'));
+  @include transition(box-shadow);
+  padding: space('md');
+  border-radius: radius('md');
+  background: soft(var(--state-color), 14%);
+  text-align: left;
+}
+
+.selectedCell {
+  box-shadow: inset 0 0 0 1.5px $ink;
+}
+
+.cellState {
+  @include cluster(space('xs'));
+  color: $ink;
+  font-size: font-size('sm');
+}
+
+.cellFacts {
+  @include text-caption;
+}
+
+.detail {
+  @include stack(space('md'));
+  @include surface-inset(space('2xl'));
+  align-items: flex-start;
+}
+
+.detailTitle {
+  color: $ink;
+  font-size: font-size('3xl');
+}
+
+.advice {
+  @include text-body;
+  margin: 0;
+  color: $ink;
+}
+
+.keyword {
+  display: block;
+  color: $ink;
+  font-size: font-size('md');
+}

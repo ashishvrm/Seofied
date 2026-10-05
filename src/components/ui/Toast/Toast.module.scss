@@ -10,6 +10,10 @@
 }
 
 .toast {
+  display: flex;
+  align-items: center;
+  gap: space('xl');
+  pointer-events: auto;
   max-width: min(560px, calc(100vw - #{space('6xl')}));
   padding: space('lg') space('3xl');
   border-radius: radius('pill');
@@ -18,6 +22,18 @@
   font-size: font-size('md');
   box-shadow: $shadow-raised;
   animation: rise duration('normal') ease;
+}
+
+.action {
+  color: $on-ink;
+  font-weight: weight('medium');
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  white-space: nowrap;
+
+  &:hover {
+    color: $on-ink;
+  }
 }
 
 @keyframes rise {

@@ -27,6 +27,6 @@ export { SegmentedControl } from './SegmentedControl/SegmentedControl';
 export { StackedBar, type StackedBarSegment } from './StackedBar/StackedBar';
 export { StatTile, StatTileRow } from './StatTile/StatTile';
 export { Switch } from './Switch/Switch';
-export { ToastProvider, useToast } from './Toast/ToastProvider';
+export { ToastProvider, useToast, type ToastAction } from './Toast/ToastProvider';
 export { AccentedText } from './Typography/AccentedText';
 export { Accent, CardTitle, Display, Metric, Text, type TextTone, type TextVariant } from './Typography/Typography';
