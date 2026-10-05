@@ -1,0 +1,120 @@
+@use 'abstracts' as *;
+
+.toolbar {
+  @include split(space('lg'));
+  flex-wrap: wrap;
+}
+
+.board {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(180px, 1fr));
+  gap: space('md');
+  overflow-x: auto;
+  padding-bottom: space('xs');
+}
+
+.column {
+  @include surface-inset(space('md'));
+  @include stack(space('sm'));
+  min-height: 160px;
+}
+
+.columnHeader {
+  @include split(space('sm'));
+  padding: space('2xs') space('xs') space('xs');
+}
+
+.stageName {
+  @include cluster(space('xs'));
+  color: $ink;
+  font-size: font-size('md');
+
+  &::before {
+    @include circle(8px);
+    content: '';
+    background: var(--stage-color);
+  }
+}
+
+.count {
+  @include text-caption;
+}
+
+.prospect {
+  @include reset-button;
+  @include stack(space('2xs'));
+  @include transition(border-color, box-shadow);
+  padding: space('md');
+  border: 1.5px solid transparent;
+  border-radius: radius('lg');
+  background: $surface;
+  text-align: start;
+  cursor: pointer;
+
+  &:hover {
+    border-color: $border-strong;
+  }
+
+  &:focus-visible {
+    @include focus-ring;
+  }
+}
+
+.selected {
+  border-color: var(--stage-color);
+}
+
+.prospectHeader {
+  @include split(space('xs'));
+}
+
+.prospectDomain {
+  @include truncate;
+  color: $ink;
+  font-size: font-size('md');
+}
+
+.authority {
+  @include text-caption;
+}
+
+.contact,
+.activity {
+  @include text-caption;
+  @include truncate;
+}
+
+.activity {
+  color: $text;
+}
+
+.empty {
+  @include text-caption;
+  padding: space('md') space('xs');
+  text-align: center;
+}
+
+.detailHeader {
+  @include stack(space('2xs'));
+}
+
+.detailTitle {
+  @include cluster(space('md'));
+}
+
+.detailDomain {
+  @include metric(font-size('2xl'));
+}
+
+.emailHeader {
+  @include split(space('md'));
+  padding-top: space('sm');
+}
+
+.detailActions {
+  @include cluster(space('sm'));
+}
+
+.spacer {
+  flex: 1;
+}

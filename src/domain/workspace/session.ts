@@ -34,6 +34,11 @@ export function initialsFor(nameOrEmail: string): string {
     .toUpperCase();
 }
 
+/** The name to show for a person, falling back to their email's name part. */
+export function fullNameOf(user: SessionUser): string {
+  return user.fullName || user.email.split('@')[0];
+}
+
 export function firstNameOf(user: SessionUser): string {
-  return (user.fullName || user.email.split('@')[0]).split(/\s+/)[0];
+  return fullNameOf(user).split(/\s+/)[0];
 }

@@ -20,3 +20,16 @@ export type ValueFormatKind = z.infer<typeof valueFormatSchema>;
 
 /** A chart event marker ("Sep 21 release"). */
 export const chartEventSchema = z.object({ index: z.number().int().nonnegative(), label: z.string() });
+
+/** A headline number with its change, a short note and a sparkline trend (KpiTile). */
+export const headlineKpiSchema = z.object({
+  key: z.string(),
+  label: z.string(),
+  value: z.number(),
+  format: valueFormatSchema,
+  change: z.number(),
+  changeSuffix: z.string(),
+  note: z.string(),
+  explanation: z.string(),
+  trend: z.array(z.number()).min(2),
+});

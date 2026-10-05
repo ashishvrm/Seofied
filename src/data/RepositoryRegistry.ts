@@ -6,6 +6,7 @@ import { CompetitorRepository } from './repositories/CompetitorRepository';
 import { ContentRepository } from './repositories/ContentRepository';
 import { DatasetRepository } from './repositories/DatasetRepository';
 import { NotificationRepository } from './repositories/NotificationRepository';
+import { OutreachRepository } from './repositories/OutreachRepository';
 import { SessionRepository } from './repositories/SessionRepository';
 import { SettingsRepository } from './repositories/SettingsRepository';
 import { SiteIssueRepository } from './repositories/SiteIssueRepository';
@@ -33,6 +34,7 @@ export class RepositoryRegistry {
   readonly siteIssues: SiteIssueRepository;
   readonly trackedKeywords: TrackedKeywordRepository;
   readonly competitors: CompetitorRepository;
+  readonly outreach: OutreachRepository;
 
   constructor(supabase: BrowserSupabase) {
     this.session = new SessionRepository(supabase);
@@ -49,5 +51,6 @@ export class RepositoryRegistry {
     this.siteIssues = new SiteIssueRepository(supabase);
     this.trackedKeywords = new TrackedKeywordRepository(supabase);
     this.competitors = new CompetitorRepository(supabase);
+    this.outreach = new OutreachRepository(supabase);
   }
 }

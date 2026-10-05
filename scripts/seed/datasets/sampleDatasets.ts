@@ -1,5 +1,6 @@
 import { aiAnswerSamples } from './aiAnswerSamples';
 import type { DatasetSample } from './AnalyticsDatasetSeed';
+import { linkSamples } from './linkSamples';
 import { opportunitySamples } from './opportunitySamples';
 import { overviewSamples } from './overviewSamples';
 import { pageSamples } from './pageSamples';
@@ -19,4 +20,5 @@ export const SAMPLE_DATASETS: DatasetSample[] = [
   ...rankingSamples(),
   ...opportunitySamples(),
   ...aiAnswerSamples(),
+  ...linkSamples(),
 ];

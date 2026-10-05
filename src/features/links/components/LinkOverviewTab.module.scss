@@ -1,0 +1,70 @@
+@use 'abstracts' as *;
+
+.gaps {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
+  gap: space('lg');
+}
+
+.gap {
+  @include surface-inset(space('xl'));
+  @include stack(space('md'));
+}
+
+.gapHeader,
+.gapFooter {
+  @include split(space('sm'));
+}
+
+.gapFooter {
+  margin-top: auto;
+}
+
+.gapDomain {
+  color: $ink;
+  font-size: font-size('lg');
+}
+
+.recentHeader {
+  @include split(space('md'));
+  padding: space('xl') space('2xl') space('md');
+}
+
+.recentRow {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 40px minmax(0, 180px) 60px;
+  gap: space('lg');
+  align-items: center;
+  padding: space('lg') space('2xl');
+  border-top: 1px solid $border;
+
+  @include below('sm') {
+    grid-template-columns: minmax(0, 1fr) 40px;
+  }
+}
+
+.recentSource {
+  @include stack(space('3xs'));
+  min-width: 0;
+}
+
+.recentDomain {
+  @include truncate;
+  color: $ink;
+  font-size: font-size('md');
+}
+
+.authority {
+  @include metric(font-size('lg'));
+  text-align: end;
+}
+
+.target {
+  @include monospace;
+  @include truncate;
+  color: $text-muted;
+
+  @include below('sm') {
+    display: none;
+  }
+}

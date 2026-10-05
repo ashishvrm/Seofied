@@ -1,0 +1,44 @@
+@use 'abstracts' as *;
+
+.toolbar {
+  @include split(space('lg'));
+  flex-wrap: wrap;
+  padding: space('xl') space('2xl');
+}
+
+.search {
+  max-width: 280px;
+
+  @include below('sm') {
+    max-width: none;
+  }
+}
+
+.selectionBar {
+  @include cluster(space('md'));
+  padding: space('md') space('2xl');
+  background: $surface-muted;
+  color: $ink;
+  font-size: font-size('md');
+}
+
+.source {
+  @include stack(space('3xs'));
+  min-width: 0;
+}
+
+.domain {
+  @include truncate;
+  color: $ink;
+}
+
+.path {
+  @include monospace;
+  @include truncate;
+  color: $text-muted;
+}
+
+.anchor {
+  @include truncate;
+  color: $text;
+}

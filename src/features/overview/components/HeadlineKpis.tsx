@@ -1,10 +1,9 @@
 'use client';
 
 import { DatasetBoundary } from '@/components/data/DatasetBoundary';
-import { KpiTile } from '@/components/data/KpiTile/KpiTile';
+import { KpiTile, KpiTileGrid } from '@/components/data/KpiTile/KpiTile';
 import { overviewKpisDataset } from '@/domain/datasets/overviewDatasets';
 import type { PaletteColor } from '@/lib/ui/paletteColor';
-import styles from './HeadlineKpis.module.scss';
 
 const KPI_COLORS: readonly PaletteColor[] = ['chart-1', 'chart-2', 'chart-3', 'chart-6'];
 
@@ -13,7 +12,7 @@ export function HeadlineKpis({ clientId }: { clientId: string }) {
   return (
     <DatasetBoundary definition={overviewKpisDataset} ownerId={clientId}>
       {({ items }) => (
-        <div className={styles.grid}>
+        <KpiTileGrid>
           {items.map((kpi, index) => (
             <KpiTile
               key={kpi.key}
@@ -28,7 +27,7 @@ export function HeadlineKpis({ clientId }: { clientId: string }) {
               color={KPI_COLORS[index % KPI_COLORS.length]}
             />
           ))}
-        </div>
+        </KpiTileGrid>
       )}
     </DatasetBoundary>
   );

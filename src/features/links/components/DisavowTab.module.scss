@@ -1,0 +1,54 @@
+@use 'abstracts' as *;
+
+.header {
+  @include stack(space('sm'));
+  padding: space('xl') space('2xl');
+}
+
+.domain {
+  @include cluster(space('sm'));
+  color: $ink;
+}
+
+.toxicity {
+  display: grid;
+  grid-template-columns: 24px 1fr;
+  gap: space('sm');
+  align-items: center;
+  width: 100%;
+}
+
+.toxicityValue {
+  color: $ink;
+}
+
+.footer {
+  @include split(space('lg'));
+  flex-wrap: wrap;
+  padding: space('lg') space('2xl');
+  border-top: 1px solid $border;
+}
+
+.history {
+  @include stack(0);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.historyItem {
+  @include stack(space('3xs'));
+  padding: space('md') 0;
+  border-top: 1px solid $border;
+}
+
+.historyDate {
+  color: $ink;
+  font-size: font-size('md');
+}
+
+.caution {
+  padding-top: space('md');
+  border-top: 1px solid $border;
+  line-height: 1.5;
+}

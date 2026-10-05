@@ -32,3 +32,9 @@
 .note {
   @include text-caption;
 }
+
+.grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  gap: space('2xl');
+}

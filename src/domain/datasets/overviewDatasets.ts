@@ -1,6 +1,6 @@
 import { z } from 'zod';
 import { clientDataset } from './DatasetDefinition';
-import { appScreenSchema, chartEventSchema, isoDateSchema, valueFormatSchema } from './datasetSchemas';
+import { appScreenSchema, chartEventSchema, headlineKpiSchema, isoDateSchema, valueFormatSchema } from './datasetSchemas';
 
 /** The analyst summary under the Home headline. */
 export const overviewSummaryDataset = clientDataset('overview.summary', z.object({ narrative: z.string() }), 'Seofied analysis');
@@ -23,24 +23,12 @@ export type Recommendation = z.infer<typeof recommendationSchema>;
 /** "Do next": the highest impact-for-effort actions Seofied recommends. */
 export const overviewRecommendationsDataset = clientDataset('overview.recommendations', z.object({ items: z.array(recommendationSchema) }), 'Seofied analysis');
 
-const kpiSchema = z.object({
-  key: z.string(),
-  label: z.string(),
-  value: z.number(),
-  format: valueFormatSchema,
-  change: z.number(),
-  changeSuffix: z.string(),
-  note: z.string(),
-  explanation: z.string(),
-  trend: z.array(z.number()).min(2),
-});
-
-export type HeadlineKpi = z.infer<typeof kpiSchema>;
+export type HeadlineKpi = z.infer<typeof headlineKpiSchema>;
 
 /** The headline numbers on Home, each with a 14-week trend. */
 export const overviewKpisDataset = clientDataset(
   'overview.kpis',
-  z.object({ items: z.array(kpiSchema) }),
+  z.object({ items: z.array(headlineKpiSchema) }),
   'Rank tracking, Search Console and AI-answer tracking',
 );
 

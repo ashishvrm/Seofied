@@ -1,0 +1,26 @@
+@use 'abstracts' as *;
+
+.header {
+  @include split(space('lg'));
+  flex-wrap: wrap;
+  padding: space('xl') space('2xl');
+}
+
+.title {
+  @include stack(space('3xs'));
+}
+
+.url {
+  @include truncate;
+  color: $ink;
+}
+
+.path {
+  @include monospace;
+  @include truncate;
+  color: $text-muted;
+}
+
+.anchor {
+  @include truncate;
+}

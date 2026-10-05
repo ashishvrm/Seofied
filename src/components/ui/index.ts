@@ -10,6 +10,7 @@ export { DeltaBadge } from './DeltaBadge/DeltaBadge';
 export { Divider } from './Divider/Divider';
 export { EmptyState } from './EmptyState/EmptyState';
 export { FilterChips } from './FilterChips/FilterChips';
+export { Checkbox } from './Form/Checkbox';
 export { Field, FormError } from './Form/Field';
 export { Select, type SelectOption } from './Form/Select';
 export { TextArea } from './Form/TextArea';

@@ -1,3 +1,4 @@
+import type { ReactNode } from 'react';
 import { Sparkline } from '@/components/charts/Sparkline/Sparkline';
 import { DeltaBadge } from '@/components/ui/DeltaBadge/DeltaBadge';
 import { formatMetric, type MetricFormat } from '@/lib/format/formatters';
@@ -32,4 +33,9 @@ export function KpiTile({ label, value, format, change, changeSuffix = '', note,
       <span className={styles.note}>{note}</span>
     </div>
   );
+}
+
+/** Headline KpiTiles side by side, wrapping on narrow screens. */
+export function KpiTileGrid({ children }: { children: ReactNode }) {
+  return <div className={styles.grid}>{children}</div>;
 }

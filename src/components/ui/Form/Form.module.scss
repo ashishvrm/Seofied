@@ -87,3 +87,15 @@
   padding: 0 space('4xl') 0 space('xl');
   font-size: font-size('base');
 }
+
+.checkbox {
+  width: 18px;
+  height: 18px;
+  margin: 0;
+  accent-color: $ink;
+  cursor: pointer;
+
+  &:disabled {
+    cursor: not-allowed;
+  }
+}
