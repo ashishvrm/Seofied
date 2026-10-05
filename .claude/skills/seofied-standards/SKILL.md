@@ -20,6 +20,22 @@ to new code **and** to any existing code you touch (refactor it into compliance)
 | Shared lib | `src/lib/**` | Isomorphic helpers: config, formatting, logging (client), Supabase browser client. |
 | Styles | `src/styles/**` | Design tokens, mixins, globals. |
 
+## Reuse before you build
+
+Shared primitives already exist — use them instead of writing new markup/styles:
+`DataTable` (all tables), `ScreenHero` (with `visual` slot), `Card/CardRow/CardHeader`, `DialogForm` + `Modal` (`dialog`/`sheet`/`fullscreen`),
+`FilterChips`, `SegmentedControl`, `StatTile(Row)`, `NoticeBanner`, `StackedBar`, `ScoreRing`, `Badge/StatusDot`, `ProgressBar`, `TextArea`,
+toasts with action links (`showToast(message, { label, href })`); charts `TrendChart` (auto round axes), `DonutChart`, `RadarChart`,
+`BubbleChart`, `Sparkline`. Colors for categories come from `categoryColor(index)`; position bands from `positionBandColor`.
+Cross-screen links use `routes.clientScreen(clientId, screen, query)` (e.g. `{ issue: 'can' }` opens that Site health issue).
+AI routes: `ClientAccessGuard` (member/editor checks), `createAiTextGenerator()` (Gemini with retry + fallback model), `parseAiJson`, `AiHtmlFragment`.
+
+## Datasets (analytics snapshots)
+
+Define in `src/domain/datasets/<area>Datasets.ts` (zod), convert prototype samples in `scripts/seed/datasets/<area>Samples.ts`, register in
+`sampleDatasets.ts`, run `npm run db:seed`, then load into the hosted DB through the dev-only `POST /api/dev/sample-datasets { keyPrefix }`
+from the signed-in browser tab. When cleaning up test rows, delete by id/`created_at`, never by label patterns.
+
 ## Clean Code + OOP
 
 - Intention-revealing names everywhere. No abbreviations (`kw`, `st`, `tk`, `Ds`, `Wz` are banned); a reader must know what a thing is from its name.
