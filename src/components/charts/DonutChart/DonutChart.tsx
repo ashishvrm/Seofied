@@ -39,7 +39,10 @@ export function DonutChart({ segments, size = 170, centerLabel = 'Total', totalL
   // Each slice starts where the previous slices end.
   const arcs = shares.map((share, index) => {
     const startShare = shares.slice(0, index).reduce((sum, previous) => sum + previous, 0);
-    return { dashArray: `${Math.max(share * CIRCUMFERENCE - SEGMENT_GAP, 0.01).toFixed(2)} ${CIRCUMFERENCE.toFixed(2)}`, dashOffset: (-startShare * CIRCUMFERENCE).toFixed(2) };
+    return {
+      dashArray: `${Math.max(share * CIRCUMFERENCE - SEGMENT_GAP, 0.01).toFixed(2)} ${CIRCUMFERENCE.toFixed(2)}`,
+      dashOffset: (-startShare * CIRCUMFERENCE).toFixed(2),
+    };
   });
   const focused = focusedIndex !== null ? segments[focusedIndex] : null;
   const centerValue = focused ? `${Math.round((focused.value / total) * 100)}%` : (totalLabel ?? compactValue(total) + unit);
@@ -53,7 +56,11 @@ export function DonutChart({ segments, size = 170, centerLabel = 'Total', totalL
             {segments.map((segment, index) => (
               <circle
                 key={segment.label}
-                className={classNames(styles.arc, focusedIndex === index && styles.arcFocused, focusedIndex !== null && focusedIndex !== index && styles.arcDimmed)}
+                className={classNames(
+                  styles.arc,
+                  focusedIndex === index && styles.arcFocused,
+                  focusedIndex !== null && focusedIndex !== index && styles.arcDimmed,
+                )}
                 cx="50"
                 cy="50"
                 r="40"

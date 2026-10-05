@@ -28,7 +28,13 @@ export class AlertRepository extends SupabaseRepository {
   }
 
   async setResolved(alertId: string, isResolved: boolean): Promise<void> {
-    await this.execute('Resolve alert', this.supabase.from('alerts').update({ resolved_at: isResolved ? new Date().toISOString() : null }).eq('id', alertId));
+    await this.execute(
+      'Resolve alert',
+      this.supabase
+        .from('alerts')
+        .update({ resolved_at: isResolved ? new Date().toISOString() : null })
+        .eq('id', alertId),
+    );
   }
 
   async snooze(alertId: string): Promise<string> {
@@ -38,14 +44,21 @@ export class AlertRepository extends SupabaseRepository {
   }
 
   async listRules(clientId: string): Promise<AlertRule[]> {
-    const rows = await this.required('List alert rules', this.supabase.from('alert_rules').select('id, condition, channel, enabled').eq('client_id', clientId).order('position'));
+    const rows = await this.required(
+      'List alert rules',
+      this.supabase.from('alert_rules').select('id, condition, channel, enabled').eq('client_id', clientId).order('position'),
+    );
     return rows;
   }
 
   async createRule(clientId: string, rule: Omit<AlertRule, 'id'>, position: number): Promise<AlertRule> {
     return this.required(
       'Create alert rule',
-      this.supabase.from('alert_rules').insert({ client_id: clientId, ...rule, position }).select('id, condition, channel, enabled').single(),
+      this.supabase
+        .from('alert_rules')
+        .insert({ client_id: clientId, ...rule, position })
+        .select('id, condition, channel, enabled')
+        .single(),
     );
   }
 

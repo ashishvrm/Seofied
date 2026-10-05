@@ -41,13 +41,25 @@ export class AgentRepository extends SupabaseRepository {
         .eq('status', 'pending')
         .order('created_at'),
     );
-    return rows.map((row) => ({ id: row.id, agentId: row.agent_id, agentName: row.agents?.name ?? 'Agent', title: row.title, detail: row.detail, createdAt: row.created_at }));
+    return rows.map((row) => ({
+      id: row.id,
+      agentId: row.agent_id,
+      agentName: row.agents?.name ?? 'Agent',
+      title: row.title,
+      detail: row.detail,
+      createdAt: row.created_at,
+    }));
   }
 
   async listActivity(clientId: string): Promise<AgentActivity[]> {
     const rows = await this.required(
       'List agent activity',
-      this.supabase.from('agent_activity').select('id, summary, occurred_at, agents(name)').eq('client_id', clientId).order('occurred_at', { ascending: false }).limit(ACTIVITY_LIMIT),
+      this.supabase
+        .from('agent_activity')
+        .select('id, summary, occurred_at, agents(name)')
+        .eq('client_id', clientId)
+        .order('occurred_at', { ascending: false })
+        .limit(ACTIVITY_LIMIT),
     );
     return rows.map((row) => ({ id: row.id, agentName: row.agents?.name ?? 'Agent', summary: row.summary, occurredAt: row.occurred_at }));
   }

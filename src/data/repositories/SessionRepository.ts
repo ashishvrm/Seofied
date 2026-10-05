@@ -16,7 +16,13 @@ export class SessionRepository extends SupabaseRepository {
     const [membership, profile] = await Promise.all([
       this.optional(
         'Load workspace membership',
-        this.supabase.from('workspace_members').select('workspace_id, role, client_scope, workspaces(name, plan)').eq('user_id', user.id).order('created_at').limit(1).maybeSingle(),
+        this.supabase
+          .from('workspace_members')
+          .select('workspace_id, role, client_scope, workspaces(name, plan)')
+          .eq('user_id', user.id)
+          .order('created_at')
+          .limit(1)
+          .maybeSingle(),
       ),
       this.optional('Load profile', this.supabase.from('profiles').select('full_name, job_title').eq('user_id', user.id).maybeSingle()),
     ]);
@@ -42,7 +48,9 @@ export class SessionRepository extends SupabaseRepository {
   async updateProfile(userId: string, changes: { fullName: string; jobTitle?: string }): Promise<void> {
     await this.execute(
       'Update profile',
-      this.supabase.from('profiles').upsert({ user_id: userId, full_name: changes.fullName.trim(), ...(changes.jobTitle !== undefined ? { job_title: changes.jobTitle.trim() } : {}) }),
+      this.supabase
+        .from('profiles')
+        .upsert({ user_id: userId, full_name: changes.fullName.trim(), ...(changes.jobTitle !== undefined ? { job_title: changes.jobTitle.trim() } : {}) }),
     );
   }
 
@@ -51,6 +59,12 @@ export class SessionRepository extends SupabaseRepository {
     const now = Date.now();
     if (now - this.lastActivityRecordedAt < ACTIVITY_THROTTLE_MS) return;
     this.lastActivityRecordedAt = now;
-    await this.execute('Record activity', this.supabase.from('profiles').update({ last_seen_at: new Date(now).toISOString() }).eq('user_id', userId));
+    await this.execute(
+      'Record activity',
+      this.supabase
+        .from('profiles')
+        .update({ last_seen_at: new Date(now).toISOString() })
+        .eq('user_id', userId),
+    );
   }
 }

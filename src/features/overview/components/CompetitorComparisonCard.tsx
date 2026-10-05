@@ -42,7 +42,12 @@ export function CompetitorComparisonCard({ clientId }: { clientId: string }) {
               {rows.map((row) => (
                 <div key={row.name} className={styles.row}>
                   <span className={classNames(styles.name, row.isClient && styles.client)}>{row.name}</span>
-                  <ProgressBar value={(row.visibility / scaleMaximum) * 100} color={row.isClient ? 'ink' : 'border-strong'} thickness="heavy" label={`${row.name} visibility`} />
+                  <ProgressBar
+                    value={(row.visibility / scaleMaximum) * 100}
+                    color={row.isClient ? 'ink' : 'border-strong'}
+                    thickness="heavy"
+                    label={`${row.name} visibility`}
+                  />
                   <span className={styles.value}>{row.visibility}%</span>
                   <span className={classNames(styles.change, row.change < 0 && styles.negative)}>{formatChange(row.change)}</span>
                 </div>

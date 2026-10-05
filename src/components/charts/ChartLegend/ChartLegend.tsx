@@ -6,7 +6,15 @@ import styles from './ChartLegend.module.scss';
 export type LegendEntry = { name: string; color: PaletteColor; marker: 'line' | 'dashedLine' | 'dot' };
 
 /** Clickable series names: clicking hides or shows that series. */
-export function ChartLegend({ entries, isHidden, onToggle }: { entries: LegendEntry[]; isHidden: (name: string) => boolean; onToggle: (name: string) => void }) {
+export function ChartLegend({
+  entries,
+  isHidden,
+  onToggle,
+}: {
+  entries: LegendEntry[];
+  isHidden: (name: string) => boolean;
+  onToggle: (name: string) => void;
+}) {
   return (
     <div className={styles.legend}>
       {entries.map((entry) => (

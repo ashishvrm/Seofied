@@ -1,10 +1,9 @@
 'use client';
 
-import { useState, type FormEvent } from 'react';
-import { Accent, Button, Field, FormError, Modal, Select, TextInput } from '@/components/ui';
+import { useState } from 'react';
+import { Accent, Button, DialogForm, DialogFormColumns, Field, FormError, Modal, Select, TextInput } from '@/components/ui';
 import { areaLabel, priorityLabel, TASK_AREAS, TASK_PRIORITIES, type NewTask, type TaskPriority } from '@/domain/tasks/task';
 import type { ClientScreen } from '@/domain/navigation/screens';
-import styles from './NewTaskDialog.module.scss';
 
 type NewTaskDialogProps = {
   isOpen: boolean;
@@ -34,8 +33,7 @@ function NewTaskForm({ onClose, onCreate, defaultAssignee }: Omit<NewTaskDialogP
   const [error, setError] = useState('');
   const [isSaving, setIsSaving] = useState(false);
 
-  const submit = async (event: FormEvent) => {
-    event.preventDefault();
+  const submit = async () => {
     if (!title.trim()) return setError('Describe the task.');
     setIsSaving(true);
     try {
@@ -48,36 +46,42 @@ function NewTaskForm({ onClose, onCreate, defaultAssignee }: Omit<NewTaskDialogP
   };
 
   return (
-    <form className={styles.form} onSubmit={submit} noValidate>
-      <h2 className={styles.title}>
-        New <Accent>task</Accent>
-      </h2>
+    <DialogForm
+      title={
+        <>
+          New <Accent>task</Accent>
+        </>
+      }
+      onSubmit={() => void submit()}
+      actions={
+        <>
+          <Button onClick={onClose}>Cancel</Button>
+          <Button type="submit" variant="primary" isBusy={isSaving}>
+            Add task
+          </Button>
+        </>
+      }
+    >
       <Field label="What needs doing?">
         <TextInput value={title} onChange={(event) => setTitle(event.target.value)} placeholder="Fix canonical tags on care templates" autoFocus />
       </Field>
-      <div className={styles.columns}>
+      <DialogFormColumns>
         <Field label="Area">
           <Select options={AREA_OPTIONS} value={area} onChange={setArea} />
         </Field>
         <Field label="Priority">
           <Select options={PRIORITY_OPTIONS} value={priority} onChange={setPriority} />
         </Field>
-      </div>
-      <div className={styles.columns}>
+      </DialogFormColumns>
+      <DialogFormColumns>
         <Field label="Owner">
           <TextInput appearance="pill" value={assigneeName} onChange={(event) => setAssigneeName(event.target.value)} placeholder="Name or team" />
         </Field>
         <Field label="Due">
           <TextInput appearance="pill" type="date" value={dueDate} onChange={(event) => setDueDate(event.target.value)} />
         </Field>
-      </div>
+      </DialogFormColumns>
       <FormError>{error}</FormError>
-      <div className={styles.actions}>
-        <Button onClick={onClose}>Cancel</Button>
-        <Button type="submit" variant="primary" isBusy={isSaving}>
-          Add task
-        </Button>
-      </div>
-    </form>
+    </DialogForm>
   );
 }

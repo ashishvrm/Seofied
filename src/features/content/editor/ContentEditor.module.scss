@@ -1,0 +1,137 @@
+@use 'abstracts' as *;
+
+.header {
+  @include cluster(space('lg'));
+  flex-wrap: nowrap;
+  padding: space('lg') space('2xl');
+  border-bottom: 1px solid $border;
+}
+
+.heading {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.title {
+  @include truncate;
+  color: $ink;
+  font-size: font-size('xl');
+}
+
+.status {
+  @include text-caption;
+  @include truncate;
+}
+
+.toggles {
+  @include cluster(space('xs'));
+  flex-wrap: nowrap;
+}
+
+.workspace {
+  position: relative;
+  display: flex;
+  flex: 1;
+  min-height: 0;
+}
+
+.writingArea {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  min-width: 0;
+  background: $surface-muted;
+}
+
+.page {
+  @include scroll-area;
+  flex: 1;
+  padding: space('7xl') space('4xl');
+}
+
+// The draft itself: a readable column styled like the published article.
+.prose {
+  max-width: 720px;
+  margin: 0 auto;
+  padding: space('7xl') space('7xl') 80px;
+  border-radius: radius('xl');
+  background: $surface;
+  box-shadow: $shadow-card;
+
+  :global(.ProseMirror) {
+    @include text-body;
+    min-height: 60vh;
+    color: $ink;
+    font-size: font-size('xl');
+    line-height: 1.7;
+    outline: none;
+
+    > * + * {
+      margin-top: space('lg');
+    }
+
+    h1 {
+      @include display(36px, 1.15);
+      margin: 0 0 space('3xl');
+    }
+
+    h2 {
+      font-size: 24px;
+      font-weight: weight('regular');
+      line-height: 1.25;
+      margin-top: space('5xl');
+    }
+
+    h3 {
+      font-size: font-size('3xl');
+      font-weight: weight('medium');
+      margin-top: space('3xl');
+    }
+
+    a {
+      color: $chart-3;
+      text-decoration: underline;
+      text-underline-offset: 2px;
+    }
+
+    ul,
+    ol {
+      padding-left: space('4xl');
+    }
+
+    blockquote {
+      margin-left: 0;
+      padding-left: space('2xl');
+      border-left: 3px solid $border-strong;
+      color: $text-muted;
+    }
+
+    p.is-editor-empty:first-child::before {
+      content: attr(data-placeholder);
+      float: left;
+      height: 0;
+      color: $text-muted;
+      pointer-events: none;
+    }
+  }
+}
+
+.readOnly :global(.ProseMirror) {
+  cursor: default;
+}
+
+@include below('md') {
+  .page {
+    padding: space('lg');
+  }
+
+  .prose {
+    padding: space('4xl') space('2xl');
+  }
+
+  .toggles {
+    display: none;
+  }
+}

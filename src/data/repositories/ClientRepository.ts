@@ -30,7 +30,10 @@ export class ClientRepository extends SupabaseRepository {
   }
 
   async listSites(clientId: string): Promise<ClientSite[]> {
-    const rows = await this.required('List client sites', this.supabase.from('client_sites').select('id, domain, label').eq('client_id', clientId).order('position'));
+    const rows = await this.required(
+      'List client sites',
+      this.supabase.from('client_sites').select('id, domain, label').eq('client_id', clientId).order('position'),
+    );
     return rows;
   }
 
@@ -55,7 +58,10 @@ export class ClientRepository extends SupabaseRepository {
     const clientId = created.id;
     await Promise.all([
       project.sites.length &&
-        this.execute('Add client sites', this.supabase.from('client_sites').insert(project.sites.map((site, index) => ({ client_id: clientId, ...site, position: index })))),
+        this.execute(
+          'Add client sites',
+          this.supabase.from('client_sites').insert(project.sites.map((site, index) => ({ client_id: clientId, ...site, position: index }))),
+        ),
       project.competitors.length &&
         this.execute(
           'Add client competitors',

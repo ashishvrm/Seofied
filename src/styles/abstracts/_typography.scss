@@ -58,7 +58,10 @@
 }
 
 @mixin monospace($size: font-size('sm')) {
-  font: #{$size} #{'/'} 1.6 ui-monospace, Menlo, monospace;
+  font:
+    #{$size} #{'/'} 1.6 ui-monospace,
+    Menlo,
+    monospace;
 }
 
 @mixin truncate {

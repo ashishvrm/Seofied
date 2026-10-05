@@ -1,0 +1,68 @@
+@use 'abstracts' as *;
+
+.meta {
+  @include cluster(space('md'));
+}
+
+.title {
+  @include display(30px, 1.15);
+  margin: 0;
+}
+
+.brief {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+  gap: space('4xl');
+}
+
+.briefColumn {
+  @include stack(space('md'));
+}
+
+.outline {
+  @include stack(space('sm'));
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.outlineItem {
+  display: flex;
+  align-items: baseline;
+  gap: space('md');
+  color: $ink;
+  font-size: font-size('md');
+}
+
+.level {
+  @include monospace(font-size('2xs'));
+  color: $text-muted;
+}
+
+.question {
+  @include surface-inset(space('sm') space('lg'));
+  margin: 0;
+  color: $ink;
+  font-size: font-size('md');
+}
+
+.draft {
+  @include stack(space('sm'));
+}
+
+.excerpt {
+  @include text-body;
+  @include surface-inset;
+  margin: 0;
+  max-height: 140px;
+  overflow: hidden;
+  mask-image: linear-gradient(to bottom, #000 60%, transparent);
+}
+
+.actions {
+  @include cluster(space('md'));
+}
+
+.scoreHeader {
+  @include cluster(space('xl'));
+}

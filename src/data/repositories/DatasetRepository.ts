@@ -40,7 +40,10 @@ export class DatasetRepository extends SupabaseRepository {
   private fetchRow(definition: DatasetDefinition, ownerId: string) {
     const operation = `Read dataset ${definition.key}`;
     if (definition.scope === 'client') {
-      return this.optional(operation, this.supabase.from('client_datasets').select('data, refreshed_at, source').eq('client_id', ownerId).eq('key', definition.key).maybeSingle());
+      return this.optional(
+        operation,
+        this.supabase.from('client_datasets').select('data, refreshed_at, source').eq('client_id', ownerId).eq('key', definition.key).maybeSingle(),
+      );
     }
     return this.optional(
       operation,

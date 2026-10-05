@@ -3,14 +3,21 @@ import { prototypeTuples } from '../prototype/prototypeTuples';
 import type { SeedContext, SeedModule } from '../SeedContext';
 import { SqlExpression, type SqlRow } from '../sql/SqlStatementBuilder';
 import { parseCompactNumber } from '../sql/sampleParsing';
+import { SAMPLE_CONTENT_BRIEFS } from './contentBriefs';
 
 const CONTENT_STAGES = ['idea', 'brief_ready', 'drafting', 'in_review', 'published'] as const;
+/** The prototype shows content owners by initials; the team directory has their full names. */
+const CONTENT_OWNERS: Record<string, string> = { JL: 'Jordan Lee', MR: 'Maya Reyes', Priya: 'Priya Shah', '—': '' };
 const OUTREACH_STAGES = ['prospect', 'contacted', 'replied', 'negotiating', 'won'] as const;
 const SEVERITY = { Urgent: 'urgent', High: 'high', Medium: 'medium', Low: 'low', 'Good news': 'good_news' } as const;
 const PRIORITY = { Urgent: 'urgent', High: 'high', Medium: 'medium', Low: 'low' } as const;
 const LISTING_KIND = { Clinic: 'clinic', Department: 'department', Practitioner: 'practitioner' } as const;
 const LISTING_STATUS = { Verified: 'verified', 'Pending verification': 'pending_verification' } as const;
-const REPLY_ACTION = { 'Post automatically': 'post_automatically', 'Draft for approval': 'draft_for_approval', 'Alert + draft for approval': 'alert_and_draft' } as const;
+const REPLY_ACTION = {
+  'Post automatically': 'post_automatically',
+  'Draft for approval': 'draft_for_approval',
+  'Alert + draft for approval': 'alert_and_draft',
+} as const;
 const REPLY_TONE = { Warm: 'warm', Formal: 'formal', Brief: 'brief' } as const;
 const POST_TYPE = { Update: 'update', Offer: 'offer', Event: 'event' } as const;
 const POST_STATUS = { Draft: 'draft', Scheduled: 'scheduled', Published: 'published' } as const;
@@ -72,11 +79,23 @@ export class SampleClientSeed implements SeedModule {
   }
 
   private topics(clientId: string): SqlRow[] {
-    return DEMO_REFERENCE_DATA.TOPICS.slice(0, 5).map(([name, keywordCount], position) => ({ client_id: clientId, name, keyword_count: keywordCount, position }));
+    return DEMO_REFERENCE_DATA.TOPICS.slice(0, 5).map(([name, keywordCount], position) => ({
+      client_id: clientId,
+      name,
+      keyword_count: keywordCount,
+      position,
+    }));
   }
 
   private trackedKeywords(clientId: string, context: SeedContext): SqlRow[] {
-    const fromRankings = prototypeTuples.rankings.map(([keyword, , , , , , tag]) => ({ keyword, tags: [tag], location: 'New York, NY', device: 'both', frequency: 'daily', added: 'Jun 2' }));
+    const fromRankings = prototypeTuples.rankings.map(([keyword, , , , , , tag]) => ({
+      keyword,
+      tags: [tag],
+      location: 'New York, NY',
+      device: 'both',
+      frequency: 'daily',
+      added: 'Jun 2',
+    }));
     const additions = [
       { keyword: 'online psychiatrist new york', tags: ['Mental health'], location: 'New York, NY', device: 'mobile', frequency: 'daily', added: 'Aug 14' },
       { keyword: 'aetna telehealth coverage', tags: ['Insurance & cost'], location: 'United States', device: 'desktop', frequency: 'daily', added: 'Sep 3' },
@@ -126,12 +145,13 @@ export class SampleClientSeed implements SeedModule {
     return DEMO_CLIENT_DATA.CT.map((item, position) => {
       const dueDay = dueDays[item.id];
       const isPublished = CONTENT_STAGES[item.col] === 'published';
+      const brief = SAMPLE_CONTENT_BRIEFS[item.id];
       return {
         client_id: clientId,
         title: item.t,
         target_keyword: item.kw,
         stage: CONTENT_STAGES[item.col],
-        owner_name: item.owner === '—' ? '' : item.owner,
+        owner_name: CONTENT_OWNERS[item.owner] ?? item.owner,
         quality_score: item.score || null,
         source: item.src,
         monthly_searches: parseCompactNumber(item.vol),
@@ -140,6 +160,9 @@ export class SampleClientSeed implements SeedModule {
         // The insurance piece already has a first draft in the editor (it matches the sample draft).
         body_html: item.id === 'c1' ? DEMO_CLIENT_DATA.DRAFT_HTML : null,
         published_at: isPublished ? context.clock.timestamp('Sep 12') : null,
+        brief_outline: brief?.outline ?? [],
+        brief_questions: brief?.questions ?? [],
+        target_word_count: brief?.targetWordCount ?? 1800,
         position,
       };
     });

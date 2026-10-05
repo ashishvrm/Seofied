@@ -40,7 +40,11 @@ export function TaskRow({ task, clientId, canEdit, onToggle }: TaskRowProps) {
         <span className={styles.title}>{task.title}</span>
         <span className={styles.meta}>
           {isClientScreen(task.area) ? (
-            <Link href={routes.clientScreen(clientId, task.area)} className={styles.area} style={cssVariables({ '--area-color': paletteColorValue(areaColor(task.area)) })}>
+            <Link
+              href={routes.clientScreen(clientId, task.area)}
+              className={styles.area}
+              style={cssVariables({ '--area-color': paletteColorValue(areaColor(task.area)) })}
+            >
               <StatusDot color={areaColor(task.area)} size="sm" />
               {areaLabel(task.area)}
             </Link>

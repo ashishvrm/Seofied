@@ -8,5 +8,12 @@ type TextInputProps = { appearance?: TextInputAppearance; invalid?: boolean } & 
 
 /** A text input: `box` for forms (52px, rounded), `pill` for search and inline entry (40px). */
 export const TextInput = forwardRef<HTMLInputElement, TextInputProps>(function TextInput({ appearance = 'box', invalid, className, ...inputProps }, ref) {
-  return <input ref={ref} className={classNames(styles.input, styles[appearance], invalid && styles.invalid, className)} aria-invalid={invalid || undefined} {...inputProps} />;
+  return (
+    <input
+      ref={ref}
+      className={classNames(styles.input, styles[appearance], invalid && styles.invalid, className)}
+      aria-invalid={invalid || undefined}
+      {...inputProps}
+    />
+  );
 });

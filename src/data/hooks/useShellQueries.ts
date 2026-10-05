@@ -9,7 +9,11 @@ const notificationsKey = (workspaceId: string) => [...queryKeys.workspace(worksp
 
 export function useNotificationsQuery(workspaceId: string, userId: string) {
   const repositories = useRepositories();
-  return useQuery({ queryKey: notificationsKey(workspaceId), queryFn: () => repositories.notifications.listRecent(workspaceId, userId), refetchInterval: 5 * 60_000 });
+  return useQuery({
+    queryKey: notificationsKey(workspaceId),
+    queryFn: () => repositories.notifications.listRecent(workspaceId, userId),
+    refetchInterval: 5 * 60_000,
+  });
 }
 
 /** Marks notifications read, updating the list immediately and rolling back if saving fails. */

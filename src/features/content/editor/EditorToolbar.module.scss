@@ -1,0 +1,67 @@
+@use 'abstracts' as *;
+
+.toolbar {
+  @include cluster(space('xs'));
+  padding: space('sm') space('lg');
+  border-bottom: 1px solid $border;
+  background: $surface;
+}
+
+.group {
+  @include cluster(space('2xs'));
+}
+
+.divider {
+  width: 1px;
+  height: 22px;
+  margin: 0 space('xs');
+  background: $border;
+}
+
+.anchor {
+  position: relative;
+}
+
+.tool {
+  @include reset-button;
+  @include focus-ring;
+  @include transition(background-color, color);
+  height: control-height('sm');
+  padding: 0 space('md');
+  border-radius: radius('sm');
+  color: $ink;
+  font-size: font-size('md');
+
+  &:hover:not(:disabled) {
+    background: $surface-muted;
+  }
+
+  &:disabled {
+    color: $text-muted;
+    cursor: default;
+  }
+}
+
+.active {
+  background: $tint;
+}
+
+.bold {
+  font-weight: 700;
+}
+
+.italic {
+  font-style: italic;
+}
+
+.underline {
+  text-decoration: underline;
+}
+
+.assist {
+  color: $chart-3;
+
+  &[aria-busy='true'] {
+    color: $text-muted;
+  }
+}

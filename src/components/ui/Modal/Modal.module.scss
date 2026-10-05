@@ -44,6 +44,15 @@
   border-radius: radius('card');
 }
 
+.fullscreen {
+  inset: space('md');
+  max-height: none;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  border-radius: radius('card');
+}
+
 .width-sm {
   width: min(480px, calc(100% - #{space('6xl')}));
 }

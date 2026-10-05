@@ -21,7 +21,14 @@ export function Stack({ gap = 'xl', as: Element = 'div', className, children, ..
 }
 
 /** Children in a wrapping row, vertically centred. */
-export function Cluster({ gap = 'sm', align = 'center', as: Element = 'div', className, children, ...rest }: LayoutProps & { align?: 'center' | 'start' | 'baseline' }) {
+export function Cluster({
+  gap = 'sm',
+  align = 'center',
+  as: Element = 'div',
+  className,
+  children,
+  ...rest
+}: LayoutProps & { align?: 'center' | 'start' | 'baseline' }) {
   return (
     <Element className={classNames(styles.cluster, styles[`gap-${gap}`], styles[`align-${align}`], className)} {...rest}>
       {children}
@@ -30,7 +37,14 @@ export function Cluster({ gap = 'sm', align = 'center', as: Element = 'div', cla
 }
 
 /** Two groups pushed to opposite ends of a row (e.g. a title and its actions). */
-export function Split({ gap = 'lg', align = 'center', as: Element = 'div', className, children, ...rest }: LayoutProps & { align?: 'center' | 'start' | 'baseline' }) {
+export function Split({
+  gap = 'lg',
+  align = 'center',
+  as: Element = 'div',
+  className,
+  children,
+  ...rest
+}: LayoutProps & { align?: 'center' | 'start' | 'baseline' }) {
   return (
     <Element className={classNames(styles.split, styles[`gap-${gap}`], styles[`align-${align}`], className)} {...rest}>
       {children}

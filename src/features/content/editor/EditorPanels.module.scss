@@ -1,0 +1,70 @@
+@use 'abstracts' as *;
+
+.panel {
+  @include stack(space('3xl'));
+  @include scroll-area;
+  flex: 0 0 300px;
+  padding: space('3xl');
+  background: $surface;
+}
+
+.start {
+  border-right: 1px solid $border;
+}
+
+.end {
+  border-left: 1px solid $border;
+}
+
+.section {
+  @include stack(space('sm'));
+}
+
+.keyword {
+  @include surface-inset(space('xs') space('lg'));
+  align-self: flex-start;
+  color: $ink;
+  font-size: font-size('md');
+}
+
+.outlineItem {
+  color: $ink;
+  font-size: font-size('md');
+}
+
+.question {
+  @include surface-inset(space('sm') space('lg'));
+  color: $ink;
+  font-size: font-size('md');
+}
+
+.scoreHeader {
+  @include cluster(space('xl'));
+  flex-wrap: nowrap;
+}
+
+.split {
+  @include split(space('sm'));
+}
+
+.dimension {
+  @include stack(space('2xs'));
+}
+
+@include below('lg') {
+  .panel {
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    z-index: 1;
+    box-shadow: $shadow-floating;
+  }
+
+  .start {
+    left: 0;
+  }
+
+  .end {
+    right: 0;
+  }
+}

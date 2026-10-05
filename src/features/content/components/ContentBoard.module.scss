@@ -1,0 +1,102 @@
+@use 'abstracts' as *;
+
+.board {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(210px, 1fr));
+  gap: space('lg');
+  padding-bottom: space('2xs');
+  @include scroll-area;
+}
+
+.column {
+  @include stack(space('md'));
+  padding: space('xl');
+  border-radius: radius('card');
+  background: $surface-muted;
+  min-width: 0;
+}
+
+.columnHeader {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.columnName {
+  @include cluster(space('sm'));
+  color: $ink;
+  font-size: font-size('base');
+}
+
+.columnCount {
+  @include text-caption;
+  min-width: 22px;
+  padding: 1px space('sm');
+  border-radius: radius('pill');
+  background: soft(var(--stage-color), 18%);
+  color: $ink;
+  text-align: center;
+}
+
+.columnRule {
+  height: 2px;
+  border-radius: radius('pill');
+  background: var(--stage-color);
+  opacity: 0.6;
+}
+
+.card {
+  @include reset-button;
+  @include focus-ring;
+  @include stack(space('sm'));
+  @include hover-lift;
+  align-items: flex-start;
+  padding: space('lg') space('xl');
+  border: 1.5px solid transparent;
+  border-radius: radius('xl');
+  background: $surface;
+  box-shadow: $shadow-card;
+  text-align: left;
+}
+
+.selected {
+  border-color: $ink;
+}
+
+.title {
+  color: $ink;
+  font-size: font-size('base');
+  line-height: 1.35;
+}
+
+.source {
+  @include text-caption;
+}
+
+.footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: space('sm');
+  width: 100%;
+}
+
+.owner {
+  @include cluster(space('xs'));
+  @include text-caption;
+}
+
+.score {
+  @include text-caption;
+  padding: 2px space('sm');
+  border-radius: radius('pill');
+  background: soft(var(--score-color), 16%);
+  color: $ink;
+  white-space: nowrap;
+}
+
+.empty {
+  @include text-caption;
+  padding: space('xl') 0;
+  text-align: center;
+}

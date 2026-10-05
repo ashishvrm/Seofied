@@ -20,7 +20,9 @@ export function visibilityHeadline(trend: DatasetValue<typeof overviewVisibility
   const displayName = (name: string) => name.charAt(0).toUpperCase() + name.slice(1);
   if (!leader) return { before: 'Visibility ', accent: describeVisibilityChange(Number((clientNow - clientThen).toFixed(1))), after: '' };
   if (clientNow >= leader.value) return { before: 'Ahead of ', accent: displayName(leader.name), after: '' };
-  return clientNow > clientThen ? { before: 'Closing in on ', accent: displayName(leader.name), after: '' } : { before: 'Behind ', accent: displayName(leader.name), after: '' };
+  return clientNow > clientThen
+    ? { before: 'Closing in on ', accent: displayName(leader.name), after: '' }
+    : { before: 'Behind ', accent: displayName(leader.name), after: '' };
 }
 
 const AXIS_SHORT_NAMES: Record<string, string> = { 'AI answers': 'AI' };

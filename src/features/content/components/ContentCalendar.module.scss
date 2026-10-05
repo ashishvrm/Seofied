@@ -1,0 +1,77 @@
+@use 'abstracts' as *;
+
+.header {
+  @include split;
+}
+
+.month {
+  display: block;
+  @include card-title;
+}
+
+.hint {
+  @include text-caption;
+}
+
+.navigation {
+  @include cluster(space('xs'));
+}
+
+.grid {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  gap: space('2xs');
+  overflow-x: auto;
+}
+
+.weekday {
+  @include text-eyebrow;
+  padding: 0 space('sm') space('xs');
+}
+
+.day {
+  @include stack(space('2xs'));
+  min-height: 92px;
+  min-width: 90px;
+  padding: space('sm');
+  border-radius: radius('md');
+  background: $surface-muted;
+}
+
+.outside {
+  opacity: 0.45;
+}
+
+.today {
+  box-shadow: inset 0 0 0 1.5px $ink;
+}
+
+.dayNumber {
+  @include text-caption;
+}
+
+.item {
+  @include reset-button;
+  @include focus-ring;
+  @include truncate;
+  display: flex;
+  align-items: center;
+  gap: space('xs');
+  width: 100%;
+  padding: 3px space('xs');
+  border-radius: radius('xs');
+  background: soft(var(--topic-color), 18%);
+  color: $ink;
+  font-size: font-size('xs');
+  text-align: left;
+}
+
+.selected {
+  box-shadow: inset 0 0 0 1.5px $ink;
+}
+
+.itemDot {
+  @include circle(6px);
+  flex-shrink: 0;
+  background: var(--topic-color);
+}

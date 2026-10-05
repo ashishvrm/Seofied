@@ -47,7 +47,9 @@ function PaletteContent({ clientId, onClose }: { clientId: string | null; onClos
       run: () => go(routes.screen(screen.id, clientId ?? undefined)),
     }));
   const clientEntries: PaletteEntry[] = search
-    ? clients.filter((client) => matches(client.name)).map((client) => ({ key: client.id, label: client.name, detail: client.industry, run: () => go(routes.clientScreen(client.id, 'overview')) }))
+    ? clients
+        .filter((client) => matches(client.name))
+        .map((client) => ({ key: client.id, label: client.name, detail: client.industry, run: () => go(routes.clientScreen(client.id, 'overview')) }))
     : [];
   const preferenceEntries: PaletteEntry[] = matches('dark mode light mode theme')
     ? [{ key: 'theme', label: theme === 'dark' ? 'Switch to light mode' : 'Switch to dark mode', detail: 'Preference', run: toggleTheme }]

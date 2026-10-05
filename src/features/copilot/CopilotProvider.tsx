@@ -55,7 +55,9 @@ export function CopilotProvider({ clientId, screen, children }: { clientId: stri
       apiClient
         .post<CopilotAnswer>('/api/copilot', { question, clientId: clientId ?? undefined, page: screenDefinition(screen).title, history })
         .then((response) => append({ role: 'assistant', text: response.answer }))
-        .catch((error: unknown) => append({ role: 'assistant', text: error instanceof ApiRequestError ? error.message : 'Copilot couldn’t answer just now.', isError: true }))
+        .catch((error: unknown) =>
+          append({ role: 'assistant', text: error instanceof ApiRequestError ? error.message : 'Copilot couldn’t answer just now.', isError: true }),
+        )
         .finally(() => setIsThinking(false));
     },
     [append, clientId, isThinking, screen, setCopilotOpen, setPaletteOpen],

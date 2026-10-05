@@ -9,8 +9,8 @@ type ModalProps = {
   isOpen: boolean;
   onClose: () => void;
   label: string;
-  /** `dialog` is centred; `palette` sits near the top; `sheet` slides in from the right. */
-  placement?: 'dialog' | 'palette' | 'sheet';
+  /** `dialog` is centred; `palette` sits near the top; `sheet` slides in from the right; `fullscreen` fills the window (editors). */
+  placement?: 'dialog' | 'palette' | 'sheet' | 'fullscreen';
   width?: 'sm' | 'md' | 'lg' | 'xl';
   children: ReactNode;
 };
@@ -33,7 +33,12 @@ export function Modal({ isOpen, onClose, label, placement = 'dialog', width = 'm
   return createPortal(
     <div className={styles.layer}>
       <div className={styles.backdrop} onClick={onClose} aria-hidden="true" />
-      <div className={classNames(styles.surface, styles[placement], styles[`width-${width}`])} role="dialog" aria-modal="true" aria-label={label}>
+      <div
+        className={classNames(styles.surface, styles[placement], placement !== 'fullscreen' && styles[`width-${width}`])}
+        role="dialog"
+        aria-modal="true"
+        aria-label={label}
+      >
         {children}
       </div>
     </div>,

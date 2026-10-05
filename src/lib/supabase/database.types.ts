@@ -817,6 +817,8 @@ export type Database = {
       content_items: {
         Row: {
           body_html: string | null;
+          brief_outline: string[];
+          brief_questions: string[];
           client_id: string;
           created_at: string;
           due_date: string | null;
@@ -829,12 +831,15 @@ export type Database = {
           source: string;
           stage: Database['public']['Enums']['content_stage'];
           target_keyword: string;
+          target_word_count: number;
           title: string;
           topic: string;
           updated_at: string;
         };
         Insert: {
           body_html?: string | null;
+          brief_outline?: string[];
+          brief_questions?: string[];
           client_id: string;
           created_at?: string;
           due_date?: string | null;
@@ -847,12 +852,15 @@ export type Database = {
           source?: string;
           stage?: Database['public']['Enums']['content_stage'];
           target_keyword?: string;
+          target_word_count?: number;
           title: string;
           topic?: string;
           updated_at?: string;
         };
         Update: {
           body_html?: string | null;
+          brief_outline?: string[];
+          brief_questions?: string[];
           client_id?: string;
           created_at?: string;
           due_date?: string | null;
@@ -865,6 +873,7 @@ export type Database = {
           source?: string;
           stage?: Database['public']['Enums']['content_stage'];
           target_keyword?: string;
+          target_word_count?: number;
           title?: string;
           topic?: string;
           updated_at?: string;
@@ -1683,6 +1692,7 @@ export type Database = {
       [_ in never]: never;
     };
     Functions: {
+      can_edit_client: { Args: { p_client_id: string }; Returns: boolean };
       decide_agent_approval: {
         Args: { p_approval_id: string; p_approve: boolean };
         Returns: undefined;

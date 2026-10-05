@@ -22,8 +22,18 @@ export function copyForStage(stage: SignInStage, email: string): StageCopy {
     case 'signUp':
       return { badge: 'New account', headline: 'Create your', accent: 'account', subtitle: 'Use the work email your admin added to the team.' };
     case 'signUpSent':
-      return { badge: 'New account', headline: 'Check your', accent: 'inbox', subtitle: `We sent a confirmation link to ${email}. Open it to finish signing up.` };
+      return {
+        badge: 'New account',
+        headline: 'Check your',
+        accent: 'inbox',
+        subtitle: `We sent a confirmation link to ${email}. Open it to finish signing up.`,
+      };
     default:
-      return { badge: 'Premium & Enterprise', headline: 'Sign in to', accent: 'Seofied', subtitle: 'Use your work email. We’ll route you to the right sign-in.' };
+      return {
+        badge: 'Premium & Enterprise',
+        headline: 'Sign in to',
+        accent: 'Seofied',
+        subtitle: 'Use your work email. We’ll route you to the right sign-in.',
+      };
   }
 }

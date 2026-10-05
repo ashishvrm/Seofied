@@ -9,7 +9,12 @@ export function ThemeToggle({ appearance = 'pill' }: { appearance?: 'link' | 'pi
   const { theme, toggleTheme } = useTheme();
   const nextThemeLabel = theme === 'dark' ? 'Light' : 'Dark';
   return (
-    <button type="button" className={classNames(styles.toggle, styles[appearance])} onClick={toggleTheme} aria-label={`Switch to ${nextThemeLabel.toLowerCase()} mode`}>
+    <button
+      type="button"
+      className={classNames(styles.toggle, styles[appearance])}
+      onClick={toggleTheme}
+      aria-label={`Switch to ${nextThemeLabel.toLowerCase()} mode`}
+    >
       {nextThemeLabel}
     </button>
   );

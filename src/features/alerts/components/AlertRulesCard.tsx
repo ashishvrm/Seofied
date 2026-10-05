@@ -55,7 +55,12 @@ export function AlertRulesCard({ clientId, canEdit }: { clientId: string; canEdi
                   <span className={styles.condition}>{rule.condition}</span>
                   <span className={styles.channel}>{rule.channel}</span>
                 </span>
-                <Switch checked={rule.enabled} onChange={(enabled) => setEnabled.mutate({ ruleId: rule.id, enabled })} disabled={!canEdit} ariaLabel={`Alert rule: ${rule.condition}`} />
+                <Switch
+                  checked={rule.enabled}
+                  onChange={(enabled) => setEnabled.mutate({ ruleId: rule.id, enabled })}
+                  disabled={!canEdit}
+                  ariaLabel={`Alert rule: ${rule.condition}`}
+                />
                 {canEdit ? (
                   <button type="button" className={styles.remove} onClick={() => remove.mutate(rule.id)} aria-label={`Delete rule: ${rule.condition}`}>
                     ×

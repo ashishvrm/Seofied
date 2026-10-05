@@ -15,7 +15,13 @@ export function Badge({ color = 'chart-2', children, className }: { color?: Pale
 
 /** A colored dot used as a status or series marker. */
 export function StatusDot({ color, shape = 'round', size = 'md' }: { color: PaletteColor; shape?: 'round' | 'square'; size?: 'sm' | 'md' }) {
-  return <span className={classNames(styles.dot, styles[shape], styles[`dot-${size}`])} style={cssVariables({ '--dot-color': paletteColorValue(color) })} aria-hidden="true" />;
+  return (
+    <span
+      className={classNames(styles.dot, styles[shape], styles[`dot-${size}`])}
+      style={cssVariables({ '--dot-color': paletteColorValue(color) })}
+      aria-hidden="true"
+    />
+  );
 }
 
 /** A numeric count pill (unread notifications, items needing attention). */

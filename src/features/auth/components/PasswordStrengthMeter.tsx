@@ -9,7 +9,14 @@ export function PasswordStrengthMeter({ password }: { password: string }) {
   const isWeak = strength.score < 2;
   return (
     <div className={styles.meter}>
-      <ProgressBar value={(strength.score / 4) * 100} color={isWeak ? 'danger' : 'ink'} thickness="thin" track="tint" label="Password strength" className={styles.bar} />
+      <ProgressBar
+        value={(strength.score / 4) * 100}
+        color={isWeak ? 'danger' : 'ink'}
+        thickness="thin"
+        track="tint"
+        label="Password strength"
+        className={styles.bar}
+      />
       <span className={classNames(styles.label, isWeak && styles.weak)}>{strength.label}</span>
     </div>
   );

@@ -21,7 +21,11 @@ export function TrafficCard({ clientId }: { clientId: string }) {
             <>
               <CardHeader title="Where visits come from" headline={<AccentedText {...trafficHeadline(traffic)} />} />
               <DonutChart
-                segments={traffic.sections.map((section, index) => ({ label: section.name, value: section.monthlyVisits, color: SECTION_COLORS[index % SECTION_COLORS.length] }))}
+                segments={traffic.sections.map((section, index) => ({
+                  label: section.name,
+                  value: section.monthlyVisits,
+                  color: SECTION_COLORS[index % SECTION_COLORS.length],
+                }))}
                 totalLabel={formatCompact(totalVisits)}
                 centerLabel="visits / month"
                 size={160}

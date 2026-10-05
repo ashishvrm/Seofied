@@ -4,13 +4,18 @@ import { z } from 'zod';
 import { LOG_LEVELS, type LogLevel } from '@/lib/logging/LogLevel';
 
 const DEFAULT_GEMINI_MODEL = 'gemini-flash-latest';
+const DEFAULT_GEMINI_FALLBACK_MODEL = 'gemini-flash-lite-latest';
 const DEFAULT_LOG_RETENTION_DAYS = 14;
 
 const serverEnvironmentSchema = z.object({
   NODE_ENV: z.enum(['development', 'production', 'test']).default('development'),
   GEMINI_API_KEY: z.string().trim().optional(),
   GEMINI_MODEL: z.string().trim().optional(),
-  LOG_LEVEL: z.enum(LOG_LEVELS).optional().or(z.literal('').transform(() => undefined)),
+  GEMINI_FALLBACK_MODEL: z.string().trim().optional(),
+  LOG_LEVEL: z
+    .enum(LOG_LEVELS)
+    .optional()
+    .or(z.literal('').transform(() => undefined)),
   LOG_DIR: z.string().trim().optional(),
   LOG_RETENTION_DAYS: z.coerce.number().int().positive().optional(),
 });
@@ -39,6 +44,11 @@ export class ServerConfig {
 
   static get geminiModel(): string {
     return ServerConfig.environment.GEMINI_MODEL || DEFAULT_GEMINI_MODEL;
+  }
+
+  /** Used when the main model stays overloaded after retries. */
+  static get geminiFallbackModel(): string {
+    return ServerConfig.environment.GEMINI_FALLBACK_MODEL || DEFAULT_GEMINI_FALLBACK_MODEL;
   }
 
   static get logLevel(): LogLevel {

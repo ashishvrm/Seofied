@@ -71,7 +71,14 @@ function ShareProjectContent({ client, onClose }: { client: ClientSummary; onClo
 
       {permissions.canEditClientData ? (
         <form className={styles.inviteRow} onSubmit={invite}>
-          <TextInput appearance="pill" type="email" value={email} onChange={(event) => setEmail(event.target.value)} placeholder="name@company.com" aria-label="Email to invite" />
+          <TextInput
+            appearance="pill"
+            type="email"
+            value={email}
+            onChange={(event) => setEmail(event.target.value)}
+            placeholder="name@company.com"
+            aria-label="Email to invite"
+          />
           <Select options={roleOptions} value={role} onChange={setRole} aria-label="Role" />
           <Button type="submit" variant="primary" isBusy={isInviting} disabled={!email.trim()}>
             Invite

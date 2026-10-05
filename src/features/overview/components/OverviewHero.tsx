@@ -17,9 +17,7 @@ export function OverviewHero({ client, onShare }: { client: ClientSummary; onSha
       <div className={styles.topLine}>
         <div className={styles.meta}>
           <span className={styles.client}>{client.name}</span>
-          <span className={styles.client}>
-            {[client.industry, describeMarkets(client.markets)].filter(Boolean).join(' · ')}
-          </span>
+          <span className={styles.client}>{[client.industry, describeMarkets(client.markets)].filter(Boolean).join(' · ')}</span>
           {summary ? <span className={styles.updated}>Updated {formatRelativeTimeInline(summary.refreshedAt)}</span> : null}
         </div>
         <div className={styles.actions}>

@@ -19,8 +19,20 @@ type CardProps = {
 } & Omit<HTMLAttributes<HTMLElement>, 'children'>;
 
 /** The design's white surface with rounded corners and soft shadow. */
-export function Card({ padding = 'default', grow, basis, stacked = true, tone = 'surface', as: Element = 'div', className, style, children, ...rest }: CardProps) {
-  const sizing = grow !== undefined || basis !== undefined ? cssVariables({ '--card-grow': grow, '--card-basis': basis ? `${basis}px` : undefined }) : undefined;
+export function Card({
+  padding = 'default',
+  grow,
+  basis,
+  stacked = true,
+  tone = 'surface',
+  as: Element = 'div',
+  className,
+  style,
+  children,
+  ...rest
+}: CardProps) {
+  const sizing =
+    grow !== undefined || basis !== undefined ? cssVariables({ '--card-grow': grow, '--card-basis': basis ? `${basis}px` : undefined }) : undefined;
   return (
     <Element
       className={classNames(styles.card, styles[tone], styles[`padding-${padding}`], stacked && styles.stacked, sizing && styles.sized, className)}

@@ -14,7 +14,12 @@ type SelectProps<TValue extends string> = {
 /** A native dropdown in the design's pill style. */
 export function Select<TValue extends string>({ options, value, onChange, size = 'md', className, ...selectProps }: SelectProps<TValue>) {
   return (
-    <select className={classNames(styles.select, styles[`select-${size}`], className)} value={value} onChange={(event) => onChange(event.target.value as TValue)} {...selectProps}>
+    <select
+      className={classNames(styles.select, styles[`select-${size}`], className)}
+      value={value}
+      onChange={(event) => onChange(event.target.value as TValue)}
+      {...selectProps}
+    >
       {options.map((option) => (
         <option key={option.value} value={option.value}>
           {option.label}

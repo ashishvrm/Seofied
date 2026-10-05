@@ -27,12 +27,25 @@ type TrendChartProps = {
 };
 
 /** Interactive line chart: hover for a crosshair with values, click legend names to hide series. */
-export function TrendChart({ series, labels, height = 220, format, inverted, minimum, maximum, forecastFromIndex, events = [], showLegend = true, insight }: TrendChartProps) {
+export function TrendChart({
+  series,
+  labels,
+  height = 220,
+  format,
+  inverted,
+  minimum,
+  maximum,
+  forecastFromIndex,
+  events = [],
+  showLegend = true,
+  insight,
+}: TrendChartProps) {
   const [hoveredIndex, setHoveredIndex] = useState<number | null>(null);
   const visibility = useSeriesVisibility();
   const visibleSeries = series.filter((entry) => !visibility.isHidden(entry.name));
   const model = new TrendChartModel(visibleSeries, labels, { height, inverted, minimum, maximum, format });
-  const hoveredSeries = hoveredIndex === null ? [] : visibleSeries.filter((entry) => entry.values[hoveredIndex] !== null && entry.values[hoveredIndex] !== undefined);
+  const hoveredSeries =
+    hoveredIndex === null ? [] : visibleSeries.filter((entry) => entry.values[hoveredIndex] !== null && entry.values[hoveredIndex] !== undefined);
 
   return (
     <div className={styles.chart}>
@@ -96,7 +109,10 @@ export function TrendChart({ series, labels, height = 220, format, inverted, min
                   })}
                 />
               ))}
-              <div className={classNames(styles.tooltip, hoveredIndex > model.pointCount * 0.55 && styles.tooltipLeft)} style={cssVariables({ '--x': `${model.xPercent(hoveredIndex)}%` })}>
+              <div
+                className={classNames(styles.tooltip, hoveredIndex > model.pointCount * 0.55 && styles.tooltipLeft)}
+                style={cssVariables({ '--x': `${model.xPercent(hoveredIndex)}%` })}
+              >
                 <span className={styles.tooltipTitle}>
                   {model.label(hoveredIndex)}
                   {forecastFromIndex !== undefined && hoveredIndex >= forecastFromIndex ? ' · forecast' : ''}

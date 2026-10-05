@@ -43,7 +43,14 @@ export function ClientSwitcher({ activeClient }: { activeClient: ClientSummary |
       </button>
 
       <Popover isOpen={isOpen} onClose={close} label="Switch client" width="sm">
-        <TextInput appearance="pill" value={search} onChange={(event) => setSearch(event.target.value)} placeholder="Find a client" aria-label="Find a client" autoFocus />
+        <TextInput
+          appearance="pill"
+          value={search}
+          onChange={(event) => setSearch(event.target.value)}
+          placeholder="Find a client"
+          aria-label="Find a client"
+          autoFocus
+        />
         <div className={styles.list}>
           {matchingClients.map((client) => (
             <button key={client.id} type="button" className={styles.option} onClick={() => goTo(routes.clientScreen(client.id, 'overview'))}>

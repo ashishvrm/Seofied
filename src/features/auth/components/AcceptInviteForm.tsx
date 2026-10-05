@@ -74,10 +74,21 @@ export function AcceptInviteForm() {
           </Cluster>
         ) : null}
         <Field label="Your name">
-          <TextInput value={fullName} onChange={(event) => setFullName(event.target.value)} placeholder={session.data?.user.fullName || 'Your full name'} autoComplete="name" />
+          <TextInput
+            value={fullName}
+            onChange={(event) => setFullName(event.target.value)}
+            placeholder={session.data?.user.fullName || 'Your full name'}
+            autoComplete="name"
+          />
         </Field>
         <Field label="Choose a password">
-          <TextInput type="password" value={password} onChange={(event) => setPassword(event.target.value)} placeholder="12+ characters recommended" autoComplete="new-password" />
+          <TextInput
+            type="password"
+            value={password}
+            onChange={(event) => setPassword(event.target.value)}
+            placeholder="12+ characters recommended"
+            autoComplete="new-password"
+          />
         </Field>
         <PasswordStrengthMeter password={password} />
         <FormError>{error}</FormError>

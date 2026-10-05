@@ -130,7 +130,13 @@ function BurndownChart({ board }: { board: TaskBoard }) {
     <TrendChart
       series={[
         { name: 'Open tasks', color: 'chart-4', values: days.map((day) => day.openTasks), filled: true },
-        { name: 'Ideal', color: 'muted', values: days.map((_, index) => Number((start - (start * index) / (days.length - 1 || 1)).toFixed(1))), style: 'dashed', weight: 'thin' },
+        {
+          name: 'Ideal',
+          color: 'muted',
+          values: days.map((_, index) => Number((start - (start * index) / (days.length - 1 || 1)).toFixed(1))),
+          style: 'dashed',
+          weight: 'thin',
+        },
       ]}
       labels={days.map((day) => formatShortDate(day.date.toISOString()))}
       height={160}

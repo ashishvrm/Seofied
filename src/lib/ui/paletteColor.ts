@@ -2,19 +2,7 @@
  * Theme-aware colors that data can refer to by name (a topic's color, a chart series, a status).
  * Domain models carry these names, never raw CSS, so both themes stay correct.
  */
-export const PALETTE_COLORS = [
-  'chart-1',
-  'chart-2',
-  'chart-3',
-  'chart-4',
-  'chart-5',
-  'chart-6',
-  'success',
-  'danger',
-  'muted',
-  'border-strong',
-  'ink',
-] as const;
+export const PALETTE_COLORS = ['chart-1', 'chart-2', 'chart-3', 'chart-4', 'chart-5', 'chart-6', 'success', 'danger', 'muted', 'border-strong', 'ink'] as const;
 
 export type PaletteColor = (typeof PALETTE_COLORS)[number];
 

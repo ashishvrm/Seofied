@@ -1,0 +1,11 @@
+@use 'abstracts' as *;
+
+.form {
+  @include stack(space('md'));
+  padding: space('lg');
+}
+
+.actions {
+  @include cluster(space('sm'));
+  justify-content: flex-end;
+}

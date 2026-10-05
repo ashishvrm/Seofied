@@ -36,7 +36,11 @@ const kpiSchema = z.object({
 export type HeadlineKpi = z.infer<typeof kpiSchema>;
 
 /** The headline numbers on Home, each with a 14-week trend. */
-export const overviewKpisDataset = clientDataset('overview.kpis', z.object({ items: z.array(kpiSchema) }), 'Rank tracking, Search Console and AI-answer tracking');
+export const overviewKpisDataset = clientDataset(
+  'overview.kpis',
+  z.object({ items: z.array(kpiSchema) }),
+  'Rank tracking, Search Console and AI-answer tracking',
+);
 
 /** Monthly visibility for the client and its main competitors, with a three-month forecast. */
 export const overviewVisibilityTrendDataset = clientDataset(

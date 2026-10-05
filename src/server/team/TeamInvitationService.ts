@@ -31,7 +31,8 @@ export class TeamInvitationService {
     const client = await this.loadClient(invitation.clientId);
     const inviterRole = await this.loadInviterRole(client.workspace_id, inviter.id);
     if (inviterRole === 'client_viewer') throw new ForbiddenError('Client viewers can’t share projects.');
-    if (inviterRole !== 'admin' && invitation.role !== 'client_viewer') throw new ForbiddenError('Only admins can invite people with edit access. Invite them as a client viewer instead.');
+    if (inviterRole !== 'admin' && invitation.role !== 'client_viewer')
+      throw new ForbiddenError('Only admins can invite people with edit access. Invite them as a client viewer instead.');
 
     const existing = await this.findTeamMember(client.workspace_id, email);
     let teamMemberId: string;

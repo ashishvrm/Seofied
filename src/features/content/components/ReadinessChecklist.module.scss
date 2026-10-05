@@ -1,0 +1,39 @@
+@use 'abstracts' as *;
+
+.list {
+  @include stack(space('md'));
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.check {
+  display: flex;
+  align-items: flex-start;
+  gap: space('md');
+  color: $ink;
+  font-size: font-size('md');
+  line-height: 1.4;
+}
+
+.mark {
+  @include circle(18px);
+  @include center-content;
+  flex-shrink: 0;
+  border: 1.5px solid $border-strong;
+  color: $on-ink;
+  font-size: font-size('2xs');
+}
+
+.passed {
+  border-color: $success;
+  background: $success;
+}
+
+.pending {
+  color: $text-muted;
+}
+
+.status {
+  @include visually-hidden;
+}

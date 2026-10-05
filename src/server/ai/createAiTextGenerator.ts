@@ -9,5 +9,5 @@ import { GeminiTextGenerator } from './GeminiTextGenerator';
 export function createAiTextGenerator(): AiTextGenerator {
   const apiKey = ServerConfig.geminiApiKey;
   if (!apiKey) throw new NotConfiguredError('AI features are not configured on this server (GEMINI_API_KEY is missing).');
-  return new GeminiTextGenerator(apiKey, ServerConfig.geminiModel, logger.child('ai.gemini'));
+  return new GeminiTextGenerator(apiKey, [ServerConfig.geminiModel, ServerConfig.geminiFallbackModel], logger.child('ai.gemini'));
 }

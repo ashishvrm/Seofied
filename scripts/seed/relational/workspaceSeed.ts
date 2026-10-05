@@ -148,7 +148,12 @@ where coalesce(current_setting('seed.owner_email', true), '') <> '';\n`;
       name,
       key_prefix: maskedKey.slice(0, maskedKey.indexOf('••••')) + '…' + maskedKey.split('••••')[1],
       key_hash: createHash('sha256').update(`sample-key-${index}-${name}`).digest('hex'),
-      last_used_at: lastUsed[index] === null ? null : lastUsed[index] === 'Today' ? new SqlExpression("now() - interval '5 hours'") : context.clock.ago(lastUsed[index] as string),
+      last_used_at:
+        lastUsed[index] === null
+          ? null
+          : lastUsed[index] === 'Today'
+            ? new SqlExpression("now() - interval '5 hours'")
+            : context.clock.ago(lastUsed[index] as string),
       created_at: context.clock.timestamp(created[index]),
     }));
   }
@@ -185,4 +190,3 @@ where coalesce(current_setting('seed.owner_email', true), '') <> '';\n`;
     });
   }
 }
-

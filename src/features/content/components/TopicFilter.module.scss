@@ -1,0 +1,45 @@
+@use 'abstracts' as *;
+
+.filter {
+  @include cluster(space('xs'));
+}
+
+.label {
+  @include text-eyebrow;
+  margin-right: space('xs');
+}
+
+.chip {
+  @include reset-button;
+  @include focus-ring;
+  @include cluster(space('xs'));
+  @include transition(background-color, border-color);
+  height: control-height('sm');
+  padding: 0 space('lg');
+  border: 1px solid $border;
+  border-radius: radius('pill');
+  background: $surface;
+  color: $ink;
+  font-size: font-size('md');
+
+  &:hover {
+    border-color: $border-strong;
+  }
+}
+
+.selected {
+  border-color: $ink;
+  background: $tint;
+}
+
+.count {
+  @include text-caption;
+}
+
+.clear {
+  @include reset-button;
+  @include focus-ring;
+  @include text-caption;
+  padding: 0 space('sm');
+  text-decoration: underline;
+}

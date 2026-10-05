@@ -101,8 +101,22 @@ function StageFields({ flow }: { flow: SignInFlow }) {
     case 'signUp':
       return (
         <>
-          <TextInput value={flow.fullName} onChange={(event) => flow.setFullName(event.target.value)} placeholder="Your name" aria-label="Your name" autoComplete="name" autoFocus />
-          <TextInput type="email" autoComplete="email" value={flow.email} onChange={(event) => flow.setEmail(event.target.value)} placeholder="name@company.com" aria-label="Work email" />
+          <TextInput
+            value={flow.fullName}
+            onChange={(event) => flow.setFullName(event.target.value)}
+            placeholder="Your name"
+            aria-label="Your name"
+            autoComplete="name"
+            autoFocus
+          />
+          <TextInput
+            type="email"
+            autoComplete="email"
+            value={flow.email}
+            onChange={(event) => flow.setEmail(event.target.value)}
+            placeholder="name@company.com"
+            aria-label="Work email"
+          />
           <TextInput
             type="password"
             autoComplete="new-password"

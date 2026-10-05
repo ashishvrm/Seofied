@@ -21,7 +21,11 @@ export class CopilotContextLoader {
         .eq('id', clientId)
         .maybeSingle(),
       this.supabase.from('tasks').select('title, area, assignee_name, due_date, priority, completed_at').eq('client_id', clientId),
-      this.supabase.from('alerts').select('title, message, severity, occurred_at, resolved_at').eq('client_id', clientId).order('occurred_at', { ascending: false }),
+      this.supabase
+        .from('alerts')
+        .select('title, message, severity, occurred_at, resolved_at')
+        .eq('client_id', clientId)
+        .order('occurred_at', { ascending: false }),
       this.supabase.from('site_issues').select('title, severity, status, affected_pages, monthly_visits_at_risk, location').eq('client_id', clientId),
       this.supabase.from('client_datasets').select('key, data').eq('client_id', clientId),
     ]);

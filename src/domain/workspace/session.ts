@@ -23,7 +23,10 @@ export type WorkspaceSession = {
 
 /** "Maya Reyes" → "MR"; falls back to the email's first letters. */
 export function initialsFor(nameOrEmail: string): string {
-  const words = nameOrEmail.split('@')[0].split(/[\s._-]+/).filter(Boolean);
+  const words = nameOrEmail
+    .split('@')[0]
+    .split(/[\s._-]+/)
+    .filter(Boolean);
   return words
     .slice(0, 2)
     .map((word) => word[0])

@@ -11,6 +11,8 @@ export type AiGenerationRequest = {
   maxOutputTokens?: number;
   /** "json" asks the model for a JSON document instead of prose. */
   responseFormat?: 'text' | 'json';
+  /** How long to wait for long generations (drafts); defaults to the provider's limit. */
+  timeoutMs?: number;
 };
 
 export type AiGeneration = {

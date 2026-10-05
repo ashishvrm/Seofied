@@ -21,7 +21,12 @@ export function AgentCard({ agent, canManage, onToggle, onModeChange }: AgentCar
     <Card className={agent.enabled ? undefined : styles.paused}>
       <div className={styles.top}>
         <span className={styles.name}>{agent.name}</span>
-        <Switch checked={agent.enabled} onChange={(enabled) => onToggle(agent, enabled)} disabled={!canManage} ariaLabel={`${agent.enabled ? 'Pause' : 'Resume'} ${agent.name}`} />
+        <Switch
+          checked={agent.enabled}
+          onChange={(enabled) => onToggle(agent, enabled)}
+          disabled={!canManage}
+          ariaLabel={`${agent.enabled ? 'Pause' : 'Resume'} ${agent.name}`}
+        />
       </div>
       <p className={styles.description}>{agent.description}</p>
       <dl className={styles.facts}>

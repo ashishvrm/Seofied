@@ -70,6 +70,11 @@ export function parseDate(value: string): Date {
   return /^\d{4}-\d{2}-\d{2}$/.test(value) ? new Date(`${value}T00:00:00`) : new Date(value);
 }
 
+/** A local date as a calendar date string ("2026-10-06"), for date inputs and date columns. */
+export function toCalendarDate(date: Date): string {
+  return `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, '0')}-${String(date.getDate()).padStart(2, '0')}`;
+}
+
 /** Whole days from today to a calendar date (negative when it has passed). */
 export function daysFromToday(isoDate: string, today = new Date()): number {
   const startOfToday = new Date(today.getFullYear(), today.getMonth(), today.getDate()).getTime();

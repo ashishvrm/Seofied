@@ -93,7 +93,12 @@ export class TrendChartModel {
   formatValue(value: number | null): string {
     if (value === null) return '—';
     const magnitude = Math.abs(value);
-    const rounded = magnitude >= 10_000 ? `${Math.round(value / 1000)}K` : magnitude >= 1000 ? Math.round(value).toLocaleString('en-US') : String(Math.round(value * 10) / 10);
+    const rounded =
+      magnitude >= 10_000
+        ? `${Math.round(value / 1000)}K`
+        : magnitude >= 1000
+          ? Math.round(value).toLocaleString('en-US')
+          : String(Math.round(value * 10) / 10);
     return `${this.options.format?.prefix ?? ''}${rounded}${this.options.format?.suffix ?? ''}`;
   }
 }

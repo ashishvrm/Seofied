@@ -58,7 +58,11 @@ export const SCREENS: readonly ScreenDefinition[] = [
     navigationLabel: 'Opportunities',
     searchLabel: 'Opportunities',
     group: 'Understand',
-    copilotSuggestions: ['Find high-intent terms competitors rank for and we don’t', 'Which keywords are cheapest to win?', 'Group opportunities into content clusters'],
+    copilotSuggestions: [
+      'Find high-intent terms competitors rank for and we don’t',
+      'Which keywords are cheapest to win?',
+      'Group opportunities into content clusters',
+    ],
   },
   {
     id: 'rankings',
@@ -74,7 +78,11 @@ export const SCREENS: readonly ScreenDefinition[] = [
     navigationLabel: 'AI answers',
     searchLabel: 'AI answers',
     group: 'Understand',
-    copilotSuggestions: ['Why do AI assistants prefer our competitors?', 'Which pages should we update for AI Overviews?', 'Where are we described negatively?'],
+    copilotSuggestions: [
+      'Why do AI assistants prefer our competitors?',
+      'Which pages should we update for AI Overviews?',
+      'Where are we described negatively?',
+    ],
   },
   {
     id: 'competitors',

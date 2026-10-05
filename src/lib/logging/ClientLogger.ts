@@ -54,9 +54,12 @@ class ClientLogger {
     if (!this.queue.length || typeof window === 'undefined') return;
     const batch = this.queue.splice(0, MAX_BATCH_SIZE);
     const payload = JSON.stringify({ entries: batch });
-    const sentWithBeacon = typeof navigator.sendBeacon === 'function' && navigator.sendBeacon(CLIENT_LOG_ENDPOINT, new Blob([payload], { type: 'application/json' }));
+    const sentWithBeacon =
+      typeof navigator.sendBeacon === 'function' && navigator.sendBeacon(CLIENT_LOG_ENDPOINT, new Blob([payload], { type: 'application/json' }));
     if (!sentWithBeacon) {
-      void fetch(CLIENT_LOG_ENDPOINT, { method: 'POST', headers: { 'content-type': 'application/json' }, body: payload, keepalive: true }).catch(() => undefined);
+      void fetch(CLIENT_LOG_ENDPOINT, { method: 'POST', headers: { 'content-type': 'application/json' }, body: payload, keepalive: true }).catch(
+        () => undefined,
+      );
     }
     if (this.queue.length) this.scheduleFlush();
   }

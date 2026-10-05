@@ -24,7 +24,8 @@ export class TaskBoard {
   /** "Mine" matches the signed-in person's first name, as tasks are assigned by name. */
   filtered(filter: TaskFilter, myFirstName: string): TaskBoard {
     if (filter === 'all') return this;
-    const matches = (task: Task) => (filter === 'devTeam' ? task.assigneeName === DEV_TEAM : task.assigneeName.split(' ')[0].toLowerCase() === myFirstName.toLowerCase());
+    const matches = (task: Task) =>
+      filter === 'devTeam' ? task.assigneeName === DEV_TEAM : task.assigneeName.split(' ')[0].toLowerCase() === myFirstName.toLowerCase();
     return new TaskBoard(this.tasks.filter(matches), this.today);
   }
 

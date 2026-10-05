@@ -18,7 +18,15 @@ export class TaskRepository extends SupabaseRepository {
       'Create task',
       this.supabase
         .from('tasks')
-        .insert({ client_id: clientId, title: task.title.trim(), area: task.area, assignee_name: task.assigneeName.trim(), due_date: task.dueDate, priority: task.priority, created_by: createdBy })
+        .insert({
+          client_id: clientId,
+          title: task.title.trim(),
+          area: task.area,
+          assignee_name: task.assigneeName.trim(),
+          due_date: task.dueDate,
+          priority: task.priority,
+          created_by: createdBy,
+        })
         .select(TASK_COLUMNS)
         .single(),
     );
@@ -26,7 +34,13 @@ export class TaskRepository extends SupabaseRepository {
   }
 
   async setCompleted(taskId: string, isCompleted: boolean): Promise<void> {
-    await this.execute('Update task', this.supabase.from('tasks').update({ completed_at: isCompleted ? new Date().toISOString() : null }).eq('id', taskId));
+    await this.execute(
+      'Update task',
+      this.supabase
+        .from('tasks')
+        .update({ completed_at: isCompleted ? new Date().toISOString() : null })
+        .eq('id', taskId),
+    );
   }
 
   async remove(taskId: string): Promise<void> {
