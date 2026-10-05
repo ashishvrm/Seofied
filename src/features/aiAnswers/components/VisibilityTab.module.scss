@@ -1,0 +1,126 @@
+@use 'abstracts' as *;
+
+.assistants {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+  gap: space('lg');
+}
+
+.assistantValue {
+  @include cluster(space('sm'));
+}
+
+.share {
+  @include metric(28px, 1.1);
+}
+
+.sentimentHeader,
+.listHeader {
+  @include split;
+}
+
+.listHeader {
+  padding: space('xl') space('2xl') space('sm');
+}
+
+.answer {
+  border-top: 1px solid $border;
+}
+
+.answerSummary {
+  @include reset-button;
+  @include focus-ring;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto 120px 80px 28px;
+  gap: space('lg');
+  align-items: center;
+  width: 100%;
+  padding: space('lg') space('2xl');
+
+  @include below('md') {
+    grid-template-columns: 1fr auto;
+  }
+}
+
+.question {
+  color: $ink;
+  font-size: font-size('base');
+}
+
+.dots {
+  display: flex;
+  gap: 3px;
+}
+
+.dot {
+  @include circle(8px);
+  background: $border;
+}
+
+.dotOn {
+  background: $ink;
+}
+
+.placement {
+  @include text-caption;
+}
+
+.chevron {
+  @include circle(24px);
+  @include center-content;
+  border: 1px solid $border;
+  color: $ink;
+}
+
+.answerBody {
+  @include stack(space('sm'));
+  margin: 0 space('2xl') space('xl');
+  @include surface-inset(space('lg') space('xl'));
+}
+
+.answerText {
+  @include text-body;
+  margin: 0;
+  color: $ink;
+}
+
+.mention {
+  padding: 0 space('2xs');
+  border-radius: radius('xs');
+  background: soft($chart-1, 22%);
+  color: $ink;
+}
+
+.answerFooter {
+  @include split;
+}
+
+.pendingRow {
+  @include split;
+  padding: space('lg') space('2xl');
+  border-top: 1px solid $border;
+  opacity: 0.7;
+}
+
+.gaps {
+  @include stack(space('lg'));
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.gap {
+  @include stack(space('xs'));
+  align-items: flex-start;
+  padding-bottom: space('lg');
+  border-bottom: 1px solid $border;
+
+  &:last-child {
+    border-bottom: 0;
+  }
+}
+
+.gapTopic {
+  color: $ink;
+  font-size: font-size('base');
+}

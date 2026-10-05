@@ -1,11 +1,11 @@
 'use client';
 
-import { usePathname, useRouter, useSearchParams } from 'next/navigation';
 import { DatasetBoundary } from '@/components/data/DatasetBoundary';
 import { Accent, Button, Page, ScreenHero, SegmentedControl, StackedBar } from '@/components/ui';
 import { rankingChangesDataset, rankingOverviewDataset } from '@/domain/datasets/rankingDatasets';
 import { positionBandColor } from '@/domain/rankings/searchClicks';
 import { formatNumber } from '@/lib/format/formatters';
+import { useUrlTab } from '@/lib/hooks/useUrlTab';
 import { useActiveClient } from '../workspace/ActiveClientProvider';
 import { useWorkspace } from '../workspace/WorkspaceProvider';
 import { RankingChanges } from './components/RankingChanges';
@@ -19,17 +19,11 @@ const TABS = [
   { value: 'tracked', label: 'Tracked keywords' },
 ] as const;
 
-type RankingsTab = (typeof TABS)[number]['value'];
-
-/** Where the client ranks, what moved and why, and which keywords are tracked. The tab lives in the URL (?tab=). */
+/** Where the client ranks, what moved and why, and which keywords are tracked. */
 export function RankingsScreen() {
   const client = useActiveClient();
   const { permissions } = useWorkspace();
-  const router = useRouter();
-  const pathname = usePathname();
-  const searchParams = useSearchParams();
-  const tab: RankingsTab = TABS.find((option) => option.value === searchParams.get('tab'))?.value ?? 'overview';
-  const openTab = (next: RankingsTab) => router.replace(next === 'overview' ? pathname : `${pathname}?tab=${next}`, { scroll: false });
+  const [tab, openTab] = useUrlTab(TABS);
 
   return (
     <Page>

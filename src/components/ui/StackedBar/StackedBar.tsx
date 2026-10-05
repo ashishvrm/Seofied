@@ -6,14 +6,14 @@ import styles from './StackedBar.module.scss';
 export type StackedBarSegment = { label: string; value: number; color: PaletteColor };
 
 /** One bar split into proportional segments, with a legend underneath (e.g. keywords by position band). */
-export function StackedBar({ segments, label }: { segments: readonly StackedBarSegment[]; label: string }) {
+export function StackedBar({ segments, label, valueSuffix = '' }: { segments: readonly StackedBarSegment[]; label: string; valueSuffix?: string }) {
   const total = segments.reduce((sum, segment) => sum + segment.value, 0) || 1;
   return (
     <div className={styles.wrapper}>
       <div
         className={styles.bar}
         role="img"
-        aria-label={`${label}: ${segments.map((segment) => `${segment.label} ${formatNumber(segment.value)}`).join(', ')}`}
+        aria-label={`${label}: ${segments.map((segment) => `${segment.label} ${formatNumber(segment.value)}${valueSuffix}`).join(', ')}`}
       >
         {segments.map((segment) => (
           <span
@@ -28,7 +28,10 @@ export function StackedBar({ segments, label }: { segments: readonly StackedBarS
           <span key={segment.label} className={styles.legendItem} style={cssVariables({ '--segment-color': paletteColorValue(segment.color) })}>
             <span className={styles.swatch} />
             <span>{segment.label}</span>
-            <span className={styles.count}>{formatNumber(segment.value)}</span>
+            <span className={styles.count}>
+              {formatNumber(segment.value)}
+              {valueSuffix}
+            </span>
           </span>
         ))}
       </div>

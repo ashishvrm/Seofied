@@ -1,6 +1,7 @@
 @use 'abstracts' as *;
 
 .control {
+  align-self: flex-start;
   display: flex;
   padding: 3px;
   border: 1px solid $border;

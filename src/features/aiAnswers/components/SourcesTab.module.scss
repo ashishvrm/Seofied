@@ -1,0 +1,22 @@
+@use 'abstracts' as *;
+
+.header {
+  padding: space('3xl') space('2xl') space('sm');
+}
+
+.domain {
+  color: $ink;
+}
+
+.citations {
+  display: grid;
+  grid-template-columns: 1fr 36px;
+  gap: space('sm');
+  align-items: center;
+  @include text-caption;
+}
+
+.action {
+  color: $ink;
+  font-size: font-size('md');
+}

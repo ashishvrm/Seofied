@@ -17,19 +17,17 @@ import {
   Page,
   ScreenHero,
   Text,
-  useToast,
   type DataTableColumn,
 } from '@/components/ui';
-import { useContentMutations } from '@/data/hooks/useContentQueries';
 import { useDatasetQuery } from '@/data/hooks/useDatasetQueries';
 import { pageInventoryDataset, type PageStatus, type PageSummary } from '@/domain/datasets/pageDatasets';
 import { overviewTrafficBySectionDataset } from '@/domain/datasets/overviewDatasets';
 import { routes } from '@/domain/navigation/routes';
 import { isSlipping, pageStatusInfo } from '@/domain/pages/pageHealth';
-import { firstNameOf } from '@/domain/workspace/session';
 import { formatCompact, formatNumber, pluralize } from '@/lib/format/formatters';
 import { categoryColor } from '@/lib/ui/paletteColor';
 import { useActiveClient } from '../workspace/ActiveClientProvider';
+import { useWorkActions } from '../workspace/useWorkActions';
 import { useWorkspace } from '../workspace/WorkspaceProvider';
 import styles from './PagesScreen.module.scss';
 
@@ -96,28 +94,17 @@ export function PagesScreen() {
 
 function PageExplorer({ pages, weeks }: { pages: readonly PageSummary[]; weeks: readonly string[] }) {
   const client = useActiveClient();
-  const { session, permissions } = useWorkspace();
-  const { create } = useContentMutations(client.id, session.user.userId);
-  const { showToast } = useToast();
+  const { permissions } = useWorkspace();
+  const { addContentIdea, isSaving } = useWorkActions();
   const [filter, setFilter] = useState<PageFilter>('all');
   const [selectedPath, setSelectedPath] = useState(pages[0]?.path ?? null);
   const visible = filter === 'all' ? pages : pages.filter((page) => page.status === filter);
   const selected = pages.find((page) => page.path === selectedPath) ?? pages[0];
 
   const planRefresh = (page: PageSummary) =>
-    create.mutate(
-      {
-        title: `Refresh ${page.path}`,
-        targetKeyword: page.topKeyword,
-        topic: page.section,
-        ownerName: firstNameOf(session.user),
-        dueDate: null,
-        source: 'Refresh from Pages',
-      },
-      {
-        onSuccess: () => showToast('Refresh added to Content as an idea — build its brief there.'),
-        onError: () => showToast('We couldn’t add the refresh. Please try again.'),
-      },
+    addContentIdea(
+      { title: `Refresh ${page.path}`, targetKeyword: page.topKeyword, topic: page.section, source: 'Refresh from Pages' },
+      'Refresh added to Content as an idea — build its brief there.',
     );
 
   const columns: DataTableColumn<PageSummary>[] = [
@@ -209,7 +196,7 @@ function PageExplorer({ pages, weeks }: { pages: readonly PageSummary[]; weeks: 
             </ButtonLink>
           ) : null}
           {pageStatusInfo(selected.status).action === 'refresh' && permissions.canEditClientData ? (
-            <Button variant="primary" onClick={() => planRefresh(selected)} isBusy={create.isPending}>
+            <Button variant="primary" onClick={() => planRefresh(selected)} isBusy={isSaving}>
               Refresh this page
             </Button>
           ) : null}

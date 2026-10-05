@@ -1,0 +1,63 @@
+@use 'abstracts' as *;
+
+.scoreRow {
+  @include cluster(space('2xl'));
+  flex-wrap: nowrap;
+}
+
+.headline {
+  @include metric(24px, 1.25);
+}
+
+.crawlers {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.crawler {
+  display: grid;
+  grid-template-columns: 140px minmax(0, 1fr) 80px 110px;
+  gap: space('lg');
+  align-items: center;
+  padding: space('md') 0;
+  border-top: 1px solid $border;
+}
+
+.crawlerName {
+  color: $ink;
+  font-size: font-size('md');
+}
+
+.llms {
+  @include split;
+  @include surface-inset;
+}
+
+.llmsText {
+  color: $ink;
+  font-size: font-size('md');
+}
+
+.tableHeader {
+  padding: space('3xl') space('2xl') space('sm');
+}
+
+.path {
+  @include truncate;
+  display: block;
+  color: $ink;
+}
+
+.score {
+  display: grid;
+  grid-template-columns: 1fr 26px;
+  gap: space('sm');
+  align-items: center;
+  @include text-caption;
+}
+
+.fix {
+  color: $ink;
+  font-size: font-size('md');
+}
