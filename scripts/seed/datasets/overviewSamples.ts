@@ -1,4 +1,4 @@
-import { competitorLandscapeDataset } from '../../../src/domain/datasets/competitorDatasets';
+import { competitorLandscapeDataset, competitorMovesDataset } from '../../../src/domain/datasets/competitorDatasets';
 import {
   overviewEventsDataset,
   overviewGoalsDataset,
@@ -24,7 +24,7 @@ function isoDate(label: string): string {
 
 /** Halcyon Health's Home screen and competitor landscape, from the prototype. */
 export function overviewSamples(): DatasetSample[] {
-  const { VIS, EVENTS, SECTIONS, GOALS, COMP2, YOU2 } = DEMO_CLIENT_DATA;
+  const { VIS, EVENTS, SECTIONS, GOALS, COMP2, YOU2, MOVES } = DEMO_CLIENT_DATA;
   const competitorStrengths = [
     [74, 80, 78, 81, 70, 66],
     [70, 72, 64, 55, 77, 58],
@@ -212,6 +212,10 @@ export function overviewSamples(): DatasetSample[] {
           }),
         ),
       },
+    },
+    {
+      definition: competitorMovesDataset,
+      value: { items: (MOVES as unknown as [string, string, string][]).map(([date, domain, description]) => ({ date: isoDate(date), domain, description })) },
     },
   ];
 }

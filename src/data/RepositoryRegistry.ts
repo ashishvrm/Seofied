@@ -2,6 +2,7 @@ import type { BrowserSupabase } from '@/lib/supabase/browserSupabase';
 import { AgentRepository } from './repositories/AgentRepository';
 import { AlertRepository } from './repositories/AlertRepository';
 import { ClientRepository } from './repositories/ClientRepository';
+import { CompetitorRepository } from './repositories/CompetitorRepository';
 import { ContentRepository } from './repositories/ContentRepository';
 import { DatasetRepository } from './repositories/DatasetRepository';
 import { NotificationRepository } from './repositories/NotificationRepository';
@@ -31,6 +32,7 @@ export class RepositoryRegistry {
   readonly content: ContentRepository;
   readonly siteIssues: SiteIssueRepository;
   readonly trackedKeywords: TrackedKeywordRepository;
+  readonly competitors: CompetitorRepository;
 
   constructor(supabase: BrowserSupabase) {
     this.session = new SessionRepository(supabase);
@@ -46,5 +48,6 @@ export class RepositoryRegistry {
     this.content = new ContentRepository(supabase);
     this.siteIssues = new SiteIssueRepository(supabase);
     this.trackedKeywords = new TrackedKeywordRepository(supabase);
+    this.competitors = new CompetitorRepository(supabase);
   }
 }

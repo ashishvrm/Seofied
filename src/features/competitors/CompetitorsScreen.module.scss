@@ -1,0 +1,75 @@
+@use 'abstracts' as *;
+
+.cards {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
+  gap: space('2xl');
+}
+
+.card {
+  border: 1.5px solid transparent;
+}
+
+.selectable {
+  cursor: pointer;
+  @include hover-lift;
+}
+
+.selected {
+  border-color: $ink;
+}
+
+.stopWatching {
+  align-self: flex-start;
+  margin-top: auto;
+}
+
+.domain {
+  color: $ink;
+  font-size: font-size('xl');
+}
+
+.visibility {
+  @include cluster(space('sm'));
+}
+
+.visibilityValue {
+  @include metric(30px, 1.1);
+}
+
+.note {
+  @include text-caption;
+  margin: 0;
+  line-height: 1.5;
+}
+
+.addForm {
+  @include stack(space('md'));
+  align-items: flex-start;
+}
+
+.movesHeader {
+  padding: space('xl') space('2xl') space('sm');
+}
+
+.move {
+  display: grid;
+  grid-template-columns: 70px 160px 1fr;
+  gap: space('lg');
+  padding: space('lg') space('2xl');
+  border-top: 1px solid $border;
+  color: $ink;
+  font-size: font-size('md');
+
+  @include below('sm') {
+    grid-template-columns: 1fr;
+  }
+}
+
+.moveDate {
+  @include text-caption;
+}
+
+.moveDomain {
+  color: $ink;
+}

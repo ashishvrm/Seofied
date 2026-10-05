@@ -1,0 +1,65 @@
+@use 'abstracts' as *;
+
+.layout {
+  display: grid;
+  grid-template-columns: minmax(280px, 1fr) minmax(320px, 1.3fr);
+  gap: space('5xl');
+
+  @include below('md') {
+    grid-template-columns: 1fr;
+  }
+}
+
+.metrics {
+  @include stack(space('lg'));
+}
+
+.versus {
+  @include metric(24px);
+}
+
+.metric {
+  display: grid;
+  grid-template-columns: 130px 1fr 60px;
+  grid-template-rows: auto auto;
+  column-gap: space('md');
+  row-gap: space('3xs');
+  align-items: center;
+  padding-bottom: space('sm');
+  border-bottom: 1px solid $border;
+}
+
+.metricLabel {
+  grid-row: span 2;
+  color: $ink;
+  font-size: font-size('md');
+}
+
+.bar {
+  width: var(--bar-share);
+  height: 8px;
+  border-radius: radius('pill');
+}
+
+.clientBar {
+  background: $chart-1;
+}
+
+.competitorBar {
+  background: $chart-4;
+}
+
+.value {
+  @include text-caption;
+  text-align: right;
+}
+
+.lead {
+  grid-column: 1 / -1;
+  @include text-caption;
+  color: $success;
+}
+
+.behind {
+  color: $danger;
+}

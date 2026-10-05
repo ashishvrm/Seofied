@@ -334,6 +334,10 @@ insert into public.client_datasets (client_id, key, data, source, refreshed_at) 
 on conflict (client_id, key) do update set data = excluded.data, refreshed_at = excluded.refreshed_at;
 
 insert into public.client_datasets (client_id, key, data, source, refreshed_at) values
+  ('00000000-0000-4000-8000-000000000103', 'competitors.moves', $json${"items":[{"date":"2026-09-09","domain":"carewell.com","description":"New insurance hub · 41 pages · now cited in 41 AI answers"},{"date":"2026-09-02","domain":"vitapath.org","description":"Price drop on UTI visits · $39 → $29"},{"date":"2026-08-20","domain":"mendly.com","description":"60 new psychiatry city pages"},{"date":"2026-08-04","domain":"carewell.com","description":"Joined the Aetna network · 14 press links"}]}$json$::jsonb, 'sample', now())
+on conflict (client_id, key) do update set data = excluded.data, refreshed_at = excluded.refreshed_at;
+
+insert into public.client_datasets (client_id, key, data, source, refreshed_at) values
   ('00000000-0000-4000-8000-000000000103', 'siteHealth.crawl', $json${"crawledOn":"2026-10-03","pagesCrawled":48211,"score":87,"targetScore":94,"weeks":["Jul 11","Jul 18","Jul 25","Aug 1","Aug 8","Aug 15","Aug 22","Aug 29","Sep 5","Sep 12","Sep 19","Sep 26","Oct 3"],"weeklyScores":[84,85,85,86,87,88,89,89,90,89,89,87,87],"events":[{"index":11,"label":"Sep 21 release"}],"trendInsight":"Dropped 3 points after the Sep 21 release."}$json$::jsonb, 'sample', now())
 on conflict (client_id, key) do update set data = excluded.data, refreshed_at = excluded.refreshed_at;
 

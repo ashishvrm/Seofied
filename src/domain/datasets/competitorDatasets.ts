@@ -1,5 +1,6 @@
 import { z } from 'zod';
 import { clientDataset } from './DatasetDefinition';
+import { isoDateSchema } from './datasetSchemas';
 
 const searchFootprintSchema = z.object({
   visibility: z.number(),
@@ -27,4 +28,11 @@ export const competitorLandscapeDataset = clientDataset(
   'competitors.landscape',
   z.object({ client: searchFootprintSchema, competitors: z.array(competitorSchema) }),
   'Rank tracking and backlink index',
+);
+
+/** Notable recent changes on competitor sites (launches, price moves, new links). */
+export const competitorMovesDataset = clientDataset(
+  'competitors.moves',
+  z.object({ items: z.array(z.object({ date: isoDateSchema, domain: z.string(), description: z.string() })) }),
+  'competitor monitoring',
 );
