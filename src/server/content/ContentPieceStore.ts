@@ -1,11 +1,9 @@
 import 'server-only';
-import { z } from 'zod';
-import { ForbiddenError, NotFoundError, UpstreamError } from '@/server/http/ApiError';
+import { pageInventoryDataset } from '@/domain/datasets/pageDatasets';
+import { ClientAccessGuard } from '@/server/clients/ClientAccessGuard';
+import { NotFoundError, UpstreamError } from '@/server/http/ApiError';
 import type { ServerSupabase } from '@/server/supabase/createServerSupabase';
 import type { ContentBrief } from './ContentWritingService';
-
-const PAGE_INVENTORY_DATASET = 'pages.inventory';
-const pageInventorySchema = z.object({ items: z.array(z.object({ path: z.string() })) });
 
 /** A content piece plus what the AI needs to know about the client it's written for. */
 export type ContentPiece = {
@@ -27,7 +25,7 @@ export class ContentPieceStore {
   constructor(private readonly supabase: ServerSupabase) {}
 
   async loadForEditing(clientId: string, contentId: string): Promise<ContentPiece> {
-    await this.requireEditor(clientId);
+    await new ClientAccessGuard(this.supabase).requireEditor(clientId);
     const { data, error } = await this.supabase
       .from('content_items')
       .select('id, title, target_keyword, topic, brief_outline, brief_questions, target_word_count, clients(name, industry, primary_domain)')
@@ -58,14 +56,8 @@ export class ContentPieceStore {
 
   /** Paths of the client's known pages (from the page inventory), for internal links. */
   async knownPagePaths(clientId: string): Promise<string[]> {
-    const { data } = await this.supabase.from('client_datasets').select('data').eq('client_id', clientId).eq('key', PAGE_INVENTORY_DATASET).maybeSingle();
-    const inventory = pageInventorySchema.safeParse(data?.data);
+    const { data } = await this.supabase.from('client_datasets').select('data').eq('client_id', clientId).eq('key', pageInventoryDataset.key).maybeSingle();
+    const inventory = pageInventoryDataset.schema.safeParse(data?.data);
     return inventory.success ? inventory.data.items.map((page) => page.path) : [];
-  }
-
-  private async requireEditor(clientId: string): Promise<void> {
-    const { data: canEdit, error } = await this.supabase.rpc('can_edit_client', { p_client_id: clientId });
-    if (error) throw new UpstreamError('We couldn’t check your access to this client.', error);
-    if (!canEdit) throw new ForbiddenError('You can view this client but not edit its content.');
   }
 }

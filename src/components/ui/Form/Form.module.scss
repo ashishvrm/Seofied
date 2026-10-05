@@ -32,6 +32,16 @@
   font-size: font-size('base');
 }
 
+.area {
+  min-height: 120px;
+  padding: space('lg') space('xl');
+  border-radius: radius('xl');
+  font: inherit;
+  font-size: font-size('base');
+  line-height: 1.5;
+  resize: vertical;
+}
+
 .invalid {
   border-color: $danger;
 }

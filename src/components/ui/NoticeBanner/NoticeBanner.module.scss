@@ -1,0 +1,42 @@
+@use 'abstracts' as *;
+
+.banner {
+  display: flex;
+  align-items: center;
+  gap: space('lg');
+  padding: space('lg') space('2xl');
+  border-radius: radius('xl');
+  font-size: font-size('md');
+}
+
+.warning {
+  background: $danger-soft;
+  color: $ink;
+
+  .marker {
+    background: $danger;
+  }
+}
+
+.info {
+  background: $tint;
+  color: $ink;
+
+  .marker {
+    background: $ink;
+  }
+}
+
+.marker {
+  @include circle(8px);
+  flex-shrink: 0;
+}
+
+.text {
+  flex: 1;
+  min-width: 0;
+}
+
+.lead {
+  font-weight: weight('medium');
+}

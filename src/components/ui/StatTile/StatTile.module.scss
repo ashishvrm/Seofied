@@ -1,0 +1,28 @@
+@use 'abstracts' as *;
+
+.row {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+  gap: space('lg');
+}
+
+.tile {
+  @include surface-card(space('xl') space('3xl'));
+  @include stack(space('xs'));
+}
+
+.label {
+  @include text-caption;
+}
+
+.value {
+  @include metric(26px, 1.1);
+}
+
+.success {
+  color: $success;
+}
+
+.danger {
+  color: $danger;
+}

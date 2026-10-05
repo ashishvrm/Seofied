@@ -1,6 +1,7 @@
 import 'server-only';
 import { z } from 'zod';
 import type { WritingAssist } from '@/domain/content/writingAssist';
+import { parseAiJson } from '@/server/ai/parseAiJson';
 import { AiHtmlFragment } from '@/server/ai/AiHtmlFragment';
 import type { AiTextGenerator } from '@/server/ai/AiTextGenerator';
 import { UpstreamError } from '@/server/http/ApiError';
@@ -40,9 +41,7 @@ export class ContentWritingService {
       responseFormat: 'json',
       temperature: 0.5,
     });
-    const parsed = briefSchema.safeParse(this.parseJson(generation.text));
-    if (!parsed.success) throw new UpstreamError('The AI returned a brief we couldn’t use. Please try again.', parsed.error);
-    return parsed.data;
+    return parseAiJson(generation.text, briefSchema, 'a brief');
   }
 
   async writeFirstDraft(piece: ContentPiece): Promise<AiHtmlFragment> {
@@ -118,13 +117,5 @@ export class ContentWritingService {
       'Never state facts about the client you were not given (prices, insurers, staff names). Where one is needed, write a [bracketed placeholder] for the team to fill in.',
       outputRule,
     ].join('\n');
-  }
-
-  private parseJson(text: string): unknown {
-    try {
-      return JSON.parse(text.replace(/^```(?:json)?\s*|\s*```$/g, ''));
-    } catch (error) {
-      throw new UpstreamError('The AI returned a brief we couldn’t read. Please try again.', error);
-    }
   }
 }

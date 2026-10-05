@@ -1,0 +1,18 @@
+@use 'abstracts' as *;
+
+.usage {
+  @include stack(space('md'));
+  padding: space('xl') space('2xl') space('md');
+}
+
+.usageHeader {
+  @include split;
+}
+
+.keyword {
+  color: $ink;
+}
+
+.tags {
+  @include cluster(space('2xs'));
+}

@@ -1,0 +1,59 @@
+@use 'abstracts' as *;
+
+.movers {
+  @include stack(0);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.mover {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: space('lg');
+  padding: space('md') 0;
+  border-top: 1px solid $border;
+
+  &:first-child {
+    border-top: 0;
+  }
+}
+
+.moverText {
+  @include stack(space('3xs'));
+  min-width: 0;
+}
+
+.keyword {
+  display: block;
+  color: $ink;
+  font-size: font-size('base');
+}
+
+.position {
+  @include metric(18px);
+}
+
+.tableToolbar {
+  @include split;
+  padding: space('xl') space('2xl') space('sm');
+}
+
+.selectedHeader {
+  @include split;
+  align-items: baseline;
+}
+
+.selectedKeyword {
+  color: $ink;
+  font-size: font-size('3xl');
+}
+
+.selectedPosition {
+  @include metric(32px);
+}
+
+.url {
+  color: $ink;
+}

@@ -1,0 +1,116 @@
+@use 'abstracts' as *;
+
+.toolbar {
+  @include split;
+}
+
+.topics {
+  @include stack(space('md'));
+}
+
+.topicLegend,
+.topicRow {
+  display: grid;
+  grid-template-columns: 1fr 130px 1fr;
+  align-items: center;
+  gap: space('md');
+}
+
+.topicLegend {
+  @include text-caption;
+
+  span:first-child {
+    text-align: right;
+  }
+}
+
+.topicName {
+  color: $ink;
+  font-size: font-size('md');
+  text-align: center;
+}
+
+.lostSide,
+.gainedSide {
+  display: flex;
+  align-items: center;
+  gap: space('xs');
+}
+
+.lostSide {
+  justify-content: flex-end;
+}
+
+.bar {
+  width: var(--bar-share);
+  height: 10px;
+  border-radius: radius('pill');
+}
+
+.lostBar {
+  background: $danger;
+}
+
+.gainedBar {
+  background: $success;
+}
+
+.count {
+  @include text-caption;
+  min-width: 22px;
+  text-align: center;
+}
+
+.changes {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.change {
+  @include stack(space('xs'));
+  padding: space('lg') 0;
+  border-top: 1px solid $border;
+}
+
+.changeHeader {
+  @include split(space('sm'));
+}
+
+.keyword {
+  color: $ink;
+  font-size: font-size('base');
+}
+
+.move {
+  padding: 1px space('sm');
+  border-radius: radius('pill');
+  font-size: font-size('sm');
+}
+
+.up {
+  background: $success-soft;
+  color: $success;
+}
+
+.down {
+  background: $danger-soft;
+  color: $danger;
+}
+
+.changeFacts {
+  @include cluster(space('md'));
+  @include text-caption;
+}
+
+.upText {
+  color: $success;
+}
+
+.downText {
+  color: $danger;
+}
+
+.page {
+  @include monospace(font-size('xs'));
+}

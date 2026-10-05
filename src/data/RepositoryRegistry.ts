@@ -10,6 +10,7 @@ import { SettingsRepository } from './repositories/SettingsRepository';
 import { SiteIssueRepository } from './repositories/SiteIssueRepository';
 import { TaskRepository } from './repositories/TaskRepository';
 import { TeamRepository } from './repositories/TeamRepository';
+import { TrackedKeywordRepository } from './repositories/TrackedKeywordRepository';
 import { WorkloadRepository } from './repositories/WorkloadRepository';
 
 /**
@@ -29,6 +30,7 @@ export class RepositoryRegistry {
   readonly alerts: AlertRepository;
   readonly content: ContentRepository;
   readonly siteIssues: SiteIssueRepository;
+  readonly trackedKeywords: TrackedKeywordRepository;
 
   constructor(supabase: BrowserSupabase) {
     this.session = new SessionRepository(supabase);
@@ -43,5 +45,6 @@ export class RepositoryRegistry {
     this.alerts = new AlertRepository(supabase);
     this.content = new ContentRepository(supabase);
     this.siteIssues = new SiteIssueRepository(supabase);
+    this.trackedKeywords = new TrackedKeywordRepository(supabase);
   }
 }

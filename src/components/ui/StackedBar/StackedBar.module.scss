@@ -1,0 +1,39 @@
+@use 'abstracts' as *;
+
+.wrapper {
+  @include stack(space('md'));
+}
+
+.bar {
+  display: flex;
+  gap: 2px;
+  height: 12px;
+  overflow: hidden;
+  border-radius: radius('pill');
+}
+
+.segment {
+  flex: 0 0 var(--segment-share);
+  background: var(--segment-color);
+}
+
+.legend {
+  @include cluster(space('2xl'));
+}
+
+.legendItem {
+  @include cluster(space('xs'));
+  color: $ink;
+  font-size: font-size('md');
+}
+
+.swatch {
+  width: 10px;
+  height: 10px;
+  border-radius: radius('xs');
+  background: var(--segment-color);
+}
+
+.count {
+  color: $text-muted;
+}
