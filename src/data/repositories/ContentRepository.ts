@@ -57,6 +57,22 @@ export class ContentRepository extends SupabaseRepository {
     await this.execute('Move content', this.supabase.from('content_items').update({ stage, published_at: publishedAt }).eq('id', contentId));
   }
 
+  /** Saves a brief written outside the editor (the AI writer) and moves the piece to drafting. */
+  async saveBrief(contentId: string, brief: Pick<ContentItem, 'briefOutline' | 'briefQuestions' | 'targetWordCount'>): Promise<void> {
+    await this.execute(
+      'Save brief',
+      this.supabase
+        .from('content_items')
+        .update({
+          brief_outline: [...brief.briefOutline],
+          brief_questions: [...brief.briefQuestions],
+          target_word_count: brief.targetWordCount,
+          stage: 'drafting',
+        })
+        .eq('id', contentId),
+    );
+  }
+
   async saveDraft(contentId: string, bodyHtml: string, readinessScore: number): Promise<void> {
     await this.execute('Save draft', this.supabase.from('content_items').update({ body_html: bodyHtml, quality_score: readinessScore }).eq('id', contentId));
   }

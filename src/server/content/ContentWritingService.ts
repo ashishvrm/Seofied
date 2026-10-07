@@ -1,6 +1,7 @@
 import 'server-only';
 import { z } from 'zod';
 import type { WritingAssist } from '@/domain/content/writingAssist';
+import { AUDIENCE_LABELS, WRITING_TONE_LABELS, type Audience, type SectionEditMode, type WritingTone } from '@/domain/writer/articlePlan';
 import { parseAiJson } from '@/server/ai/parseAiJson';
 import { AiHtmlFragment } from '@/server/ai/AiHtmlFragment';
 import type { AiTextGenerator } from '@/server/ai/AiTextGenerator';
@@ -10,6 +11,12 @@ import type { ContentPiece } from './ContentPieceStore';
 const DRAFT_TIMEOUT_MS = 90_000;
 const MAX_DRAFT_CONTEXT_CHARACTERS = 8_000;
 const ALLOWED_TAGS = 'h1, h2, h3, p, ul, ol, li, strong, em, a, blockquote';
+
+const REWORK_GOALS: Record<Exclude<SectionEditMode, 'write'>, string> = {
+  rewrite: ' with fresh wording and structure',
+  shorter: ' to be tighter, keeping every key point',
+  longer: ' with more practical depth',
+};
 
 export type ContentBrief = { outline: string[]; questions: string[]; targetWordCount: number };
 
@@ -57,6 +64,37 @@ export class ContentWritingService {
         `Aim for about ${piece.targetWordCount} words.`,
       ].join('\n'),
       maxOutputTokens: 12_000,
+    });
+  }
+
+  /** Writes or reworks one section of an article planned in the AI writer. */
+  async writeSection(
+    piece: ContentPiece,
+    section: { heading: string; targetWords: number; isFirst: boolean; isFaq: boolean },
+    voice: { tone: WritingTone; audience: Audience },
+    edit: { mode: SectionEditMode; currentHtml: string },
+  ): Promise<AiHtmlFragment> {
+    const words =
+      edit.mode === 'shorter' ? Math.round(section.targetWords * 0.6) : edit.mode === 'longer' ? Math.round(section.targetWords * 1.5) : section.targetWords;
+    const shape = section.isFaq
+      ? `Write <h2>${section.heading}</h2>, then for each question an <h3> and a 40–60 word <p> answer: ${piece.briefQuestions.join(' | ') || piece.targetKeyword}.`
+      : section.isFirst
+        ? `Write the opening: no heading, just <p> paragraphs that answer the searcher's question within the first 60 words and use "${piece.targetKeyword}" naturally.`
+        : `Write <h2>${section.heading}</h2> followed by the section body (<p>, and <ul>/<ol> only where a list genuinely helps).`;
+    const rework =
+      edit.mode === 'write' || !edit.currentHtml
+        ? ''
+        : `Rework this existing version${REWORK_GOALS[edit.mode]}:\n"""\n${edit.currentHtml.slice(0, MAX_DRAFT_CONTEXT_CHARACTERS)}\n"""`;
+    return this.generateHtml(piece, {
+      instruction: [
+        `This is one section of "${piece.title}" (search: "${piece.targetKeyword}"). Outline: ${piece.briefOutline.join(' → ')}.`,
+        shape,
+        `About ${words} words. Tone: ${WRITING_TONE_LABELS[voice.tone]}. Written for: ${AUDIENCE_LABELS[voice.audience]}.`,
+        rework,
+      ]
+        .filter(Boolean)
+        .join('\n'),
+      maxOutputTokens: 4_000,
     });
   }
 
