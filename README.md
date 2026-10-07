@@ -32,6 +32,20 @@ Single sign-on starts automatically for email domains with a Supabase SSO provid
 Microsoft buttons work once those providers are enabled in Supabase Auth. If a person has a
 TOTP factor enrolled, the 2-step screen verifies it.
 
+### Sign-in succeeds but you land back on the sign-in page
+
+The server checks every session with Supabase. On networks that inspect HTTPS (Netskope,
+Zscaler and similar), Node rejects the inspecting certificate even though the browser accepts
+it, so every page sees a signed-out visitor. The log then shows "Supabase Auth is unreachable
+from the server". Point Node at the inspector's certificate before starting the dev server:
+
+```bash
+export NODE_EXTRA_CA_CERTS="/Library/Application Support/Netskope/STAgent/data/nscacert.pem"
+npm run dev
+```
+
+Add the `export` line to `~/.zshrc` to make it permanent. Never set `NODE_TLS_REJECT_UNAUTHORIZED=0`.
+
 ## How it's put together
 
 - `src/components/screens/*`, `overlays/*`, `Root.tsx` — the screens, converted one-to-one from the

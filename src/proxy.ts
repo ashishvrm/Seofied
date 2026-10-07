@@ -1,12 +1,15 @@
 import { createServerClient } from '@supabase/ssr';
+import type { AuthError } from '@supabase/supabase-js';
 import { NextResponse, type NextRequest } from 'next/server';
 import { PublicConfig } from '@/lib/config/PublicConfig';
 import { REQUEST_ID_HEADER } from '@/lib/http/ApiEnvelope';
 import { RouteAccessPolicy } from '@/server/auth/RouteAccessPolicy';
+import { logger } from '@/server/logging';
 import { ContentSecurityPolicy, NONCE_HEADER } from '@/server/security/ContentSecurityPolicy';
 import { SECURITY_HEADERS } from '@/server/security/SecurityHeaders';
 
 const CSP_HEADER = 'Content-Security-Policy';
+const log = logger.child('proxy');
 
 /**
  * Runs before every page request: assigns a request id and CSP nonce, refreshes the Supabase
@@ -35,12 +38,22 @@ export async function proxy(request: NextRequest): Promise<NextResponse> {
       },
     });
     // Refreshes the session cookie when needed; must run before any redirect decision.
-    const { data } = await supabase.auth.getUser();
+    const { data, error } = await supabase.auth.getUser();
+    if (error && isAuthServerUnreachable(error)) {
+      // Not a sign-out: the server could not reach Supabase (network, proxy or TLS). Say so loudly
+      // instead of silently treating everyone as signed out.
+      log.error('Supabase Auth is unreachable from the server', error, { path: request.nextUrl.pathname, requestId });
+    }
     const decision = RouteAccessPolicy.decide(request.nextUrl.pathname, Boolean(data.user));
     if (decision.kind === 'redirect') response = redirectTo(request, decision.to, response);
   }
 
   return withSecurityHeaders(response, csp, requestId);
+}
+
+/** Network-level failures (DNS, TLS, timeouts) as opposed to a missing or expired session. */
+function isAuthServerUnreachable(error: AuthError): boolean {
+  return error.name === 'AuthRetryableFetchError';
 }
 
 function redirectTo(request: NextRequest, pathname: string, sessionResponse: NextResponse): NextResponse {
