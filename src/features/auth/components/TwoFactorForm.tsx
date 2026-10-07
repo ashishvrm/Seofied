@@ -1,13 +1,12 @@
 'use client';
 
-import { useQueryClient } from '@tanstack/react-query';
 import { useRouter } from 'next/navigation';
 import { useState } from 'react';
 import { Accent, Button, FormError, Text } from '@/components/ui';
-import { queryKeys } from '@/data/queryKeys';
 import { routes } from '@/domain/navigation/routes';
 import { AuthFlowError } from '../AuthService';
 import { useAuthService } from '../useAuthService';
+import { useEnterWorkspace } from '../useEnterWorkspace';
 import { AuthCard } from './AuthCard';
 import { VERIFICATION_CODE_LENGTH, VerificationCodeInput } from './VerificationCodeInput';
 
@@ -15,7 +14,7 @@ import { VERIFICATION_CODE_LENGTH, VerificationCodeInput } from './VerificationC
 export function TwoFactorForm() {
   const auth = useAuthService();
   const router = useRouter();
-  const queryClient = useQueryClient();
+  const enterWorkspace = useEnterWorkspace();
   const [code, setCode] = useState('');
   const [error, setError] = useState('');
   const [isVerifying, setIsVerifying] = useState(false);
@@ -25,8 +24,7 @@ export function TwoFactorForm() {
     setError('');
     try {
       await auth.verifySecondFactor(completeCode);
-      await queryClient.invalidateQueries({ queryKey: queryKeys.session() });
-      router.replace(routes.portfolio());
+      enterWorkspace();
     } catch (thrown) {
       setCode('');
       setError(thrown instanceof AuthFlowError ? thrown.message : 'We couldn’t check that code. Please try again.');

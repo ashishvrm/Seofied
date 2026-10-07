@@ -16,10 +16,12 @@ export class AuthFlowError extends Error {
   }
 }
 
+const ALREADY_REGISTERED_MESSAGE = 'You already have an account. Sign in with your password instead.';
+
 const FRIENDLY_MESSAGES: Array<[RegExp, string]> = [
   [/invalid login credentials/i, 'That email and password don’t match.'],
   [/email not confirmed/i, 'Confirm your email first — we sent you a link when you signed up.'],
-  [/user already registered/i, 'You already have an account. Sign in with your password instead.'],
+  [/user already registered/i, ALREADY_REGISTERED_MESSAGE],
   [/password should be at least/i, 'Passwords need at least 8 characters.'],
   [/rate limit|too many/i, 'Too many attempts. Wait a minute and try again.'],
   [/auth session missing/i, 'Open the link from your email to continue.'],
@@ -53,6 +55,9 @@ export class AuthService {
       options: { data: { full_name: fullName }, emailRedirectTo: this.callbackUrl(routes.portfolio()) },
     });
     if (error) throw this.toFlowError('Sign-up', error);
+    // Supabase answers a sign-up for an existing email with an identity-less user (so emails
+    // can't be probed) and sends nothing; tell the person to sign in instead of waiting.
+    if (data.user && data.user.identities?.length === 0) throw new AuthFlowError(ALREADY_REGISTERED_MESSAGE);
     return !data.session;
   }
 

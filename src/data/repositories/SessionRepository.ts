@@ -1,4 +1,4 @@
-import type { WorkspaceSession } from '@/domain/workspace/session';
+import type { SessionLookup } from '@/domain/workspace/session';
 import { SupabaseRepository } from './SupabaseRepository';
 
 const ACTIVITY_THROTTLE_MS = 5 * 60 * 1000;
@@ -7,11 +7,10 @@ const ACTIVITY_THROTTLE_MS = 5 * 60 * 1000;
 export class SessionRepository extends SupabaseRepository {
   private lastActivityRecordedAt = 0;
 
-  /** Null when nobody is signed in, or the person has no workspace yet. */
-  async loadCurrent(): Promise<WorkspaceSession | null> {
+  async loadCurrent(): Promise<SessionLookup> {
     const { data: auth } = await this.supabase.auth.getUser();
     const user = auth.user;
-    if (!user) return null;
+    if (!user) return { kind: 'signed_out' };
 
     const [membership, profile] = await Promise.all([
       this.optional(
@@ -26,9 +25,9 @@ export class SessionRepository extends SupabaseRepository {
       ),
       this.optional('Load profile', this.supabase.from('profiles').select('full_name, job_title').eq('user_id', user.id).maybeSingle()),
     ]);
-    if (!membership || !membership.workspaces) return null;
+    if (!membership || !membership.workspaces) return { kind: 'no_workspace' };
 
-    return {
+    const session = {
       user: {
         userId: user.id,
         email: user.email ?? '',
@@ -43,6 +42,7 @@ export class SessionRepository extends SupabaseRepository {
         clientScope: membership.client_scope,
       },
     };
+    return { kind: 'ready', session };
   }
 
   async updateProfile(userId: string, changes: { fullName: string; jobTitle?: string }): Promise<void> {

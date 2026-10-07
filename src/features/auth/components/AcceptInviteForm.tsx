@@ -1,16 +1,15 @@
 'use client';
 
-import { useQueryClient } from '@tanstack/react-query';
 import { useRouter } from 'next/navigation';
 import { useState, type FormEvent } from 'react';
 import { Accent, Button, Cluster, Field, FormError, TextInput } from '@/components/ui';
 import { useClientsQuery, useSessionQuery } from '@/data/hooks/useSessionQueries';
-import { queryKeys } from '@/data/queryKeys';
 import { routes } from '@/domain/navigation/routes';
 import { roleLabel } from '@/domain/workspace/workspaceRole';
 import { AuthFlowError } from '../AuthService';
 import { measurePasswordStrength } from '../passwordStrength';
 import { useAuthService } from '../useAuthService';
+import { useEnterWorkspace } from '../useEnterWorkspace';
 import { AuthCard } from './AuthCard';
 import styles from './AcceptInviteForm.module.scss';
 import { PasswordStrengthMeter } from './PasswordStrengthMeter';
@@ -19,9 +18,10 @@ import { PasswordStrengthMeter } from './PasswordStrengthMeter';
 export function AcceptInviteForm() {
   const auth = useAuthService();
   const router = useRouter();
-  const queryClient = useQueryClient();
-  const session = useSessionQuery();
-  const membership = session.data?.membership;
+  const enterWorkspace = useEnterWorkspace();
+  const sessionQuery = useSessionQuery();
+  const session = sessionQuery.data?.kind === 'ready' ? sessionQuery.data.session : undefined;
+  const membership = session?.membership;
   const clients = useClientsQuery(membership?.workspaceId);
   const [fullName, setFullName] = useState('');
   const [password, setPassword] = useState('');
@@ -34,9 +34,8 @@ export function AcceptInviteForm() {
     setIsBusy(true);
     setError('');
     try {
-      await auth.completeAccount(password, (fullName || session.data?.user.fullName || '').trim());
-      await queryClient.invalidateQueries({ queryKey: queryKeys.session() });
-      router.replace(routes.portfolio());
+      await auth.completeAccount(password, (fullName || session?.user.fullName || '').trim());
+      enterWorkspace();
     } catch (thrown) {
       setError(thrown instanceof AuthFlowError ? thrown.message : 'We couldn’t save your password. Please try again.');
     } finally {
@@ -77,7 +76,7 @@ export function AcceptInviteForm() {
           <TextInput
             value={fullName}
             onChange={(event) => setFullName(event.target.value)}
-            placeholder={session.data?.user.fullName || 'Your full name'}
+            placeholder={session?.user.fullName || 'Your full name'}
             autoComplete="name"
           />
         </Field>

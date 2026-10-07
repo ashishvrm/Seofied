@@ -4,7 +4,7 @@ import { useQuery } from '@tanstack/react-query';
 import { useRepositories } from '../DataProvider';
 import { queryKeys } from '../queryKeys';
 
-/** The signed-in person and their workspace (null when signed out or without a workspace). */
+/** The signed-in person and their workspace, or why there is none (signed out, no workspace). */
 export function useSessionQuery() {
   const repositories = useRepositories();
   return useQuery({ queryKey: queryKeys.session(), queryFn: () => repositories.session.loadCurrent(), staleTime: 5 * 60_000 });

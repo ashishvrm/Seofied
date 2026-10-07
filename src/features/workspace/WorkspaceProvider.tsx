@@ -1,5 +1,6 @@
 'use client';
 
+import { useQueryClient } from '@tanstack/react-query';
 import { useRouter } from 'next/navigation';
 import { createContext, useContext, useEffect, useMemo, type ReactNode } from 'react';
 import { Button, LoadingState, Stack, Text } from '@/components/ui';
@@ -9,6 +10,7 @@ import type { ClientSummary } from '@/domain/clients/client';
 import { routes } from '@/domain/navigation/routes';
 import type { WorkspaceSession } from '@/domain/workspace/session';
 import { RolePermissions } from '@/domain/workspace/workspaceRole';
+import { getBrowserSupabase } from '@/lib/supabase/browserSupabase';
 import styles from './WorkspaceProvider.module.scss';
 
 type WorkspaceContextValue = {
@@ -23,14 +25,28 @@ const WorkspaceContext = createContext<WorkspaceContextValue | null>(null);
 /** Loads the signed-in person and their workspace once, for every screen inside it. */
 export function WorkspaceProvider({ children }: { children: ReactNode }) {
   const router = useRouter();
+  const queryClient = useQueryClient();
   const repositories = useRepositories();
   const sessionQuery = useSessionQuery();
-  const session = sessionQuery.data;
+  const lookup = sessionQuery.data;
+  const session = lookup?.kind === 'ready' ? lookup.session : undefined;
   const clientsQuery = useClientsQuery(session?.membership.workspaceId);
 
   useEffect(() => {
-    if (sessionQuery.isSuccess && !session) router.replace(`${routes.signIn()}?error=no_workspace`);
-  }, [router, session, sessionQuery.isSuccess]);
+    // Only act on a fresh answer: a cached one may predate a sign-in that just happened.
+    if (!lookup || sessionQuery.isFetching || lookup.kind === 'ready') return;
+    queryClient.clear();
+    router.replace(lookup.kind === 'no_workspace' ? `${routes.signIn()}?error=no_workspace` : routes.signIn());
+  }, [lookup, queryClient, router, sessionQuery.isFetching]);
+
+  const { refetch: refetchSession } = sessionQuery;
+  useEffect(() => {
+    // An expired or revoked session (or signing out in another tab) returns the person to sign-in.
+    const { data } = getBrowserSupabase().auth.onAuthStateChange((event) => {
+      if (event === 'SIGNED_OUT') void refetchSession();
+    });
+    return () => data.subscription.unsubscribe();
+  }, [refetchSession]);
 
   useEffect(() => {
     if (session) void repositories.session.recordActivity(session.user.userId).catch(() => undefined);

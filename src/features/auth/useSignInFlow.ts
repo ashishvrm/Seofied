@@ -1,13 +1,12 @@
 'use client';
 
-import { useQueryClient } from '@tanstack/react-query';
 import { useRouter } from 'next/navigation';
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { queryKeys } from '@/data/queryKeys';
 import { routes } from '@/domain/navigation/routes';
 import { AuthFlowError, type OAuthProvider } from './AuthService';
 import { isValidEmail, MINIMUM_PASSWORD_LENGTH } from './passwordStrength';
 import { useAuthService } from './useAuthService';
+import { useEnterWorkspace } from './useEnterWorkspace';
 
 export type SignInStage = 'email' | 'password' | 'singleSignOn' | 'resetRequest' | 'resetSent' | 'signUp' | 'signUpSent';
 
@@ -20,7 +19,7 @@ const SINGLE_SIGN_ON_HANDOFF_MS = 600;
 export function useSignInFlow(initialError: string) {
   const auth = useAuthService();
   const router = useRouter();
-  const queryClient = useQueryClient();
+  const enterWorkspace = useEnterWorkspace();
   const [stage, setStage] = useState<SignInStage>('email');
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
@@ -36,12 +35,6 @@ export function useSignInFlow(initialError: string) {
     setError('');
     setStage(next);
   }, []);
-
-  const finishSignIn = useCallback(async () => {
-    await queryClient.invalidateQueries({ queryKey: queryKeys.session() });
-    router.replace(routes.portfolio());
-    router.refresh();
-  }, [queryClient, router]);
 
   const handOffToSingleSignOn = useCallback(
     (url: string) => {
@@ -87,7 +80,7 @@ export function useSignInFlow(initialError: string) {
           const result = await auth.signInWithPassword(trimmedEmail, password);
           setPassword('');
           if (result.status === 'needs_second_factor') return router.replace(routes.twoFactor());
-          return finishSignIn();
+          return enterWorkspace();
         }
         if (stage === 'resetRequest') {
           await auth.sendPasswordReset(trimmedEmail);
@@ -99,10 +92,10 @@ export function useSignInFlow(initialError: string) {
           const needsConfirmation = await auth.signUp(trimmedEmail, password, fullName.trim());
           setPassword('');
           if (needsConfirmation) return goTo('signUpSent');
-          return finishSignIn();
+          return enterWorkspace();
         }
       }),
-    [auth, email, fullName, finishSignIn, goTo, handOffToSingleSignOn, password, router, runStep, stage],
+    [auth, email, fullName, enterWorkspace, goTo, handOffToSingleSignOn, password, router, runStep, stage],
   );
 
   const signInWithProvider = useCallback((provider: OAuthProvider) => runStep(() => auth.signInWithProvider(provider)), [auth, runStep]);

@@ -21,6 +21,12 @@ export type WorkspaceSession = {
   membership: WorkspaceMembership;
 };
 
+/**
+ * Who is using the app right now. Signed-out visitors and people without a workspace are told
+ * apart so each is sent to the right place.
+ */
+export type SessionLookup = { kind: 'signed_out' } | { kind: 'no_workspace' } | { kind: 'ready'; session: WorkspaceSession };
+
 /** "Maya Reyes" → "MR"; falls back to the email's first letters. */
 export function initialsFor(nameOrEmail: string): string {
   const words = nameOrEmail
