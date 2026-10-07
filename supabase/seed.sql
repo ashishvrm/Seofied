@@ -425,6 +425,22 @@ insert into public.client_datasets (client_id, key, data, source, refreshed_at) 
   ('00000000-0000-4000-8000-000000000103', 'ads.competitorAds', $json${"items":[{"domain":"carewell.com","headline":"Online Therapy — Covered by Most Insurers","description":"Licensed therapists within 48 hours. Check your coverage in 30 seconds.","firstSeen":"2026-09-09","keyword":"online therapy"},{"domain":"mendly.com","headline":"See a Psychiatrist Today — From $49","description":"Same-week appointments in all 50 states. Book online in minutes.","firstSeen":"2026-08-20","keyword":"telehealth psychiatrist"},{"domain":"vitapath.org","headline":"UTI Treatment Online, $29","description":"Prescription sent to your pharmacy in about an hour.","firstSeen":"2026-09-02","keyword":"uti treatment online"}]}$json$::jsonb, 'sample', now())
 on conflict (client_id, key) do update set data = excluded.data, refreshed_at = excluded.refreshed_at;
 
+insert into public.client_datasets (client_id, key, data, source, refreshed_at) values
+  ('00000000-0000-4000-8000-000000000103', 'local.rankGrid', $json${"scans":[{"keyword":"online doctor","scannedAt":"2026-09-29T06:00:00Z","gridSize":7,"spacingMiles":1,"center":{"latitude":40.754,"longitude":-73.984},"ranks":[11,9,9,9,7,11,11,10,7,6,5,7,8,10,8,6,5,2,5,6,8,7,6,2,1,3,4,8,7,8,6,4,4,5,10,8,8,7,5,7,6,8,12,10,9,8,10,8,10]},{"keyword":"urgent care near me","scannedAt":"2026-09-29T06:00:00Z","gridSize":7,"spacingMiles":1,"center":{"latitude":40.754,"longitude":-73.984},"ranks":[14,13,11,13,15,16,19,10,8,8,9,11,13,17,8,7,6,6,10,12,16,9,4,1,6,9,12,16,8,6,5,6,10,11,16,11,9,7,9,13,13,17,14,13,10,14,13,15,17]},{"keyword":"therapist near me","scannedAt":"2026-09-29T06:00:00Z","gridSize":7,"spacingMiles":1,"center":{"latitude":40.754,"longitude":-73.984},"ranks":[20,20,18,15,17,18,null,19,14,13,10,11,16,20,17,12,7,6,7,11,16,15,11,5,1,7,10,14,16,13,8,5,8,13,15,19,16,12,12,11,15,17,null,20,16,15,15,18,null]}]}$json$::jsonb, 'sample', now())
+on conflict (client_id, key) do update set data = excluded.data, refreshed_at = excluded.refreshed_at;
+
+insert into public.client_datasets (client_id, key, data, source, refreshed_at) values
+  ('00000000-0000-4000-8000-000000000103', 'local.markets', $json${"markets":[{"city":"New York","averageRank":2.1,"change":0.4},{"city":"London (UK)","averageRank":3.1,"change":0.9},{"city":"Los Angeles","averageRank":3.8,"change":1.1},{"city":"Chicago","averageRank":4.4,"change":-0.6},{"city":"Houston","averageRank":6.9,"change":-1.8},{"city":"Phoenix","averageRank":8.2,"change":0.2}],"insight":"Houston slipped 1.8 places — Mendly launched a Houston page on Sep 14."}$json$::jsonb, 'sample', now())
+on conflict (client_id, key) do update set data = excluded.data, refreshed_at = excluded.refreshed_at;
+
+insert into public.client_datasets (client_id, key, data, source, refreshed_at) values
+  ('00000000-0000-4000-8000-000000000103', 'local.listingAccuracy', $json${"accurate":41,"inconsistent":9,"missing":4}$json$::jsonb, 'sample', now())
+on conflict (client_id, key) do update set data = excluded.data, refreshed_at = excluded.refreshed_at;
+
+insert into public.client_datasets (client_id, key, data, source, refreshed_at) values
+  ('00000000-0000-4000-8000-000000000103', 'local.reviewRating', $json${"months":["Oct","Nov","Dec","Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep"],"ratings":[4.31,4.33,4.34,4.36,4.38,4.41,4.43,4.46,4.48,4.52,4.55,4.58],"insight":"Ratings rose after you started replying to reviews in March."}$json$::jsonb, 'sample', now())
+on conflict (client_id, key) do update set data = excluded.data, refreshed_at = excluded.refreshed_at;
+
 
 commit;
 
