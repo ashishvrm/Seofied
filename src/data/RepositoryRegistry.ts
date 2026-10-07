@@ -1,6 +1,7 @@
 import type { BrowserSupabase } from '@/lib/supabase/browserSupabase';
 import { AgentRepository } from './repositories/AgentRepository';
 import { AlertRepository } from './repositories/AlertRepository';
+import { CitationRepository } from './repositories/CitationRepository';
 import { ClientRepository } from './repositories/ClientRepository';
 import { CompetitorRepository } from './repositories/CompetitorRepository';
 import { ContentRepository } from './repositories/ContentRepository';
@@ -37,6 +38,7 @@ export class RepositoryRegistry {
   readonly competitors: CompetitorRepository;
   readonly outreach: OutreachRepository;
   readonly integrations: IntegrationRepository;
+  readonly citations: CitationRepository;
 
   constructor(supabase: BrowserSupabase) {
     this.session = new SessionRepository(supabase);
@@ -55,5 +57,6 @@ export class RepositoryRegistry {
     this.competitors = new CompetitorRepository(supabase);
     this.outreach = new OutreachRepository(supabase);
     this.integrations = new IntegrationRepository(supabase);
+    this.citations = new CitationRepository(supabase);
   }
 }

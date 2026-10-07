@@ -1,0 +1,28 @@
+@use 'abstracts' as *;
+
+.header {
+  padding: space('3xl') space('4xl') space('lg');
+}
+
+.name {
+  color: $ink;
+}
+
+.consistency {
+  @include cluster(space('md'));
+  width: 100%;
+}
+
+.score {
+  @include metric(font-size('base'));
+  min-width: 24px;
+}
+
+.bar {
+  flex: 1;
+}
+
+.actions {
+  @include cluster(space('xs'));
+  justify-content: flex-end;
+}

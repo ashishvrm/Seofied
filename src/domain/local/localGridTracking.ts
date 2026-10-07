@@ -45,5 +45,3 @@ export const gridPointLimitSetting = clientSetting('local.gridPointLimit', z.num
 export function monthlyGridPoints(tracking: Pick<GridTracking, 'gridSize' | 'keywords' | 'frequency'>): number {
   return Math.round(tracking.gridSize * tracking.gridSize * tracking.keywords.length * SCANS_PER_MONTH[tracking.frequency]);
 }
-
-

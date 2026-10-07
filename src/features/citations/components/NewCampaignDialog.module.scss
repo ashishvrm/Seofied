@@ -1,0 +1,76 @@
+@use 'abstracts' as *;
+
+.steps {
+  @include cluster(space('xs'));
+  flex-wrap: wrap;
+}
+
+.step {
+  padding: space('2xs') space('lg');
+  border-radius: radius('pill');
+  background: $surface;
+  border: 1px solid $border;
+  color: $text-muted;
+  font-size: font-size('sm');
+}
+
+.currentStep {
+  border-color: $ink;
+  background: $ink;
+  color: $on-ink;
+}
+
+.doneStep {
+  background: $tint;
+  color: $ink;
+}
+
+.locations {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+  gap: space('md');
+}
+
+.option {
+  @include reset-button;
+  @include focus-ring;
+  @include surface-inset(space('lg') space('xl'));
+  @include stack(space('2xs'));
+  border: 1.5px solid transparent;
+  text-align: left;
+  cursor: pointer;
+}
+
+.chosen {
+  border-color: $ink;
+}
+
+.optionTitle {
+  color: $ink;
+  font-size: font-size('lg');
+}
+
+.directories {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+  gap: space('xs');
+  max-height: 300px;
+  overflow-y: auto;
+}
+
+.directory {
+  @include cluster(space('md'));
+  padding: space('xs') space('md');
+  border-radius: radius('md');
+  cursor: pointer;
+
+  &:hover {
+    background: $tint;
+  }
+}
+
+.directoryName {
+  flex: 1;
+  color: $ink;
+  font-size: font-size('base');
+}

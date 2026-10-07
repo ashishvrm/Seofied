@@ -1,4 +1,4 @@
-import { listingAccuracyDataset, marketRanksDataset, rankGridDataset, reviewRatingTrendDataset } from '../../../src/domain/datasets/localDatasets';
+import { marketRanksDataset, rankGridDataset, reviewRatingTrendDataset } from '../../../src/domain/datasets/localDatasets';
 import type { DatasetSample } from './AnalyticsDatasetSeed';
 
 const MONTHS = ['Oct', 'Nov', 'Dec', 'Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep'];
@@ -62,7 +62,6 @@ export function localSamples(): DatasetSample[] {
         insight: 'Houston slipped 1.8 places — Mendly launched a Houston page on Sep 14.',
       },
     },
-    { definition: listingAccuracyDataset, value: { accurate: 41, inconsistent: 9, missing: 4 } },
     {
       definition: reviewRatingTrendDataset,
       value: {

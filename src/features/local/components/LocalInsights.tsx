@@ -1,6 +1,7 @@
 import { BarList, DonutChart, TrendChart } from '@/components/charts';
 import { Accent, ButtonLink, Card, CardHeader, DeltaBadge, Text } from '@/components/ui';
-import type { listingAccuracyDataset, MarketRank, reviewRatingTrendDataset } from '@/domain/datasets/localDatasets';
+import { CITATION_STATUS_INFO, CITATION_STATUSES, countByStatus, needsFix, type DirectoryListing } from '@/domain/citations/citations';
+import type { MarketRank, reviewRatingTrendDataset } from '@/domain/datasets/localDatasets';
 import type { DatasetValue } from '@/domain/datasets/DatasetDefinition';
 import { rankBand } from '@/domain/local/RankGrid';
 import { routes } from '@/domain/navigation/routes';
@@ -30,10 +31,10 @@ export function MarketRanksCard({ markets, insight }: { markets: readonly Market
   );
 }
 
-type ListingAccuracy = DatasetValue<typeof listingAccuracyDataset>;
-
-export function ListingAccuracyCard({ accuracy, clientId }: { accuracy: ListingAccuracy; clientId: string }) {
-  const needAttention = accuracy.inconsistent + accuracy.missing;
+/** How the client's locations are listed across directories, from the latest audit. */
+export function ListingAccuracyCard({ listings, clientId }: { listings: readonly DirectoryListing[]; clientId: string }) {
+  const counts = countByStatus(listings);
+  const needAttention = listings.filter(needsFix).length;
   return (
     <Card grow={1} basis={300}>
       <CardHeader
@@ -50,20 +51,26 @@ export function ListingAccuracyCard({ accuracy, clientId }: { accuracy: ListingA
           )
         }
       />
-      <DonutChart
-        segments={[
-          { label: 'Accurate', value: accuracy.accurate, color: 'success' },
-          { label: 'Inconsistent', value: accuracy.inconsistent, color: 'chart-4' },
-          { label: 'Missing', value: accuracy.missing, color: 'chart-5' },
-        ]}
-        centerLabel="listings"
-        size={150}
-      />
-      {needAttention > 0 ? (
-        <ButtonLink variant="primary" size="sm" href={routes.clientScreen(clientId, 'citations', { tab: 'cleanup' })}>
-          Fix {pluralize(needAttention, 'listing')}
-        </ButtonLink>
-      ) : null}
+      {listings.length ? (
+        <DonutChart
+          segments={CITATION_STATUSES.map((status) => ({
+            label: CITATION_STATUS_INFO[status].label,
+            value: counts[status],
+            color: CITATION_STATUS_INFO[status].color,
+          }))}
+          centerLabel="listings"
+          size={150}
+        />
+      ) : (
+        <Text variant="caption">No locations are being audited yet. Add one in Citations.</Text>
+      )}
+      <ButtonLink
+        variant={needAttention > 0 ? 'primary' : 'secondary'}
+        size="sm"
+        href={routes.clientScreen(clientId, 'citations', { tab: needAttention > 0 ? 'audit' : 'locations' })}
+      >
+        {needAttention > 0 ? `Fix ${pluralize(needAttention, 'listing')}` : 'Open Citations'}
+      </ButtonLink>
     </Card>
   );
 }

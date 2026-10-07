@@ -18,6 +18,14 @@ export class SeedIds {
   teamMemberId(index: number): string {
     return '00000000-0000-4000-8000-0000000003' + String(index).padStart(2, '0');
   }
+
+  locationId(index: number): string {
+    return '00000000-0000-4000-8000-0000000004' + String(index).padStart(2, '0');
+  }
+
+  citationCampaignId(index: number): string {
+    return '00000000-0000-4000-8000-0000000005' + String(index).padStart(2, '0');
+  }
 }
 
 /** Shared tools handed to every seed module. */

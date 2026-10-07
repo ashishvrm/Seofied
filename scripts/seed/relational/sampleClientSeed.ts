@@ -3,6 +3,7 @@ import { prototypeTuples } from '../prototype/prototypeTuples';
 import type { SeedContext, SeedModule } from '../SeedContext';
 import { SqlExpression, type SqlRow } from '../sql/SqlStatementBuilder';
 import { parseCompactNumber } from '../sql/sampleParsing';
+import { CitationSeed } from './citationSeed';
 import { SAMPLE_CONTENT_BRIEFS } from './contentBriefs';
 
 const CONTENT_STAGES = ['idea', 'brief_ready', 'drafting', 'in_review', 'published'] as const;
@@ -21,8 +22,6 @@ const REPLY_ACTION = {
 const REPLY_TONE = { Warm: 'warm', Formal: 'formal', Brief: 'brief' } as const;
 const POST_TYPE = { Update: 'update', Offer: 'offer', Event: 'event' } as const;
 const POST_STATUS = { Draft: 'draft', Scheduled: 'scheduled', Published: 'published' } as const;
-const CAMPAIGN_TYPE = { Build: 'build', 'Clean-up': 'clean_up', Aggregators: 'aggregators' } as const;
-const CAMPAIGN_STATUS = { Draft: 'draft', 'In progress': 'in_progress', Complete: 'complete' } as const;
 const AGENT_MODE = { Act: 'act', 'Ask first': 'ask_first', Suggest: 'suggest' } as const;
 
 /** Replies already posted to the two reviews the prototype marks as answered. */
@@ -55,7 +54,7 @@ export class SampleClientSeed implements SeedModule {
       context.sql.insert('business_listings', rows(this.businessListings)),
       context.sql.insert('review_reply_rules', rows(this.reviewReplyRules)),
       context.sql.insert('business_posts', rows(this.businessPosts)),
-      context.sql.insert('citation_campaigns', rows(this.citationCampaigns)),
+      ...new CitationSeed(client, context).statements(),
       context.sql.insert('outreach_prospects', rows(this.outreachProspects)),
       context.sql.insert('reports', rows(this.reports)),
       context.sql.insert('report_schedules', rows(this.reportSchedules)),
@@ -253,22 +252,6 @@ export class SampleClientSeed implements SeedModule {
         clicks: performance ? Number(performance[2]) : null,
       };
     });
-  }
-
-  private citationCampaigns(clientId: string, context: SeedContext): SqlRow[] {
-    return DEMO_CLIENT_DATA.CAMPS0.map((campaign, position) => ({
-      client_id: clientId,
-      name: campaign.n,
-      location_name: campaign.loc,
-      campaign_type: CAMPAIGN_TYPE[campaign.type as keyof typeof CAMPAIGN_TYPE],
-      live_count: campaign.live,
-      submitted_count: campaign.sub,
-      total_count: campaign.tot,
-      status: CAMPAIGN_STATUS[campaign.s as keyof typeof CAMPAIGN_STATUS],
-      owner_initials: campaign.own,
-      due_date: context.clock.date(campaign.due),
-      position,
-    }));
   }
 
   private outreachProspects(clientId: string, context: SeedContext): SqlRow[] {

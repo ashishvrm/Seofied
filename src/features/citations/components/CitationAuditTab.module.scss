@@ -1,0 +1,47 @@
+@use 'abstracts' as *;
+
+.masterDetails {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+  gap: space('lg');
+  margin: 0;
+}
+
+.masterDetail {
+  @include surface-inset;
+  @include stack(space('2xs'));
+}
+
+.masterValue {
+  margin: 0;
+  color: $ink;
+  font-size: font-size('base');
+}
+
+.toolbar {
+  @include split(space('lg'));
+  flex-wrap: wrap;
+  padding: space('2xl') space('4xl') space('lg');
+}
+
+.directory {
+  @include cluster(space('md'));
+}
+
+.directoryMark {
+  @include circle(30px);
+  @include center-content;
+  flex-shrink: 0;
+  background: $tint;
+  color: $ink;
+  font-size: font-size('xs');
+  font-weight: weight('medium');
+}
+
+.directoryText {
+  @include stack(0);
+}
+
+.directoryName {
+  color: $ink;
+}

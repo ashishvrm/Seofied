@@ -113,11 +113,7 @@ export function GridTrackingForm({ draft, onDraftChange, monthlyPointLimit, isSa
 
         <div className={styles.column}>
           <Field label="Centre of the grid" hint="Click the map to move it.">
-            <TextInput
-              appearance="pill"
-              value={draft.center.label}
-              onChange={(event) => update({ center: { ...draft.center, label: event.target.value } })}
-            />
+            <TextInput appearance="pill" value={draft.center.label} onChange={(event) => update({ center: { ...draft.center, label: event.target.value } })} />
           </Field>
           <Text variant="label">How often</Text>
           <FilterChips

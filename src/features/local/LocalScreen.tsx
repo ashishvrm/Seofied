@@ -2,9 +2,11 @@
 
 import { useMemo, useState } from 'react';
 import { DatasetBoundary } from '@/components/data/DatasetBoundary';
+import { QueryBoundary } from '@/components/data/QueryBoundary';
 import { Accent, Button, Card, CardRow, FilterChips, Page, ScreenHero, Text } from '@/components/ui';
+import { useDirectoryListingsQuery } from '@/data/hooks/useCitationQueries';
 import { useDatasetQuery } from '@/data/hooks/useDatasetQueries';
-import { listingAccuracyDataset, marketRanksDataset, rankGridDataset, reviewRatingTrendDataset } from '@/domain/datasets/localDatasets';
+import { marketRanksDataset, rankGridDataset, reviewRatingTrendDataset } from '@/domain/datasets/localDatasets';
 import type { GridTracking } from '@/domain/local/localGridTracking';
 import { RankGrid } from '@/domain/local/RankGrid';
 import { pluralize } from '@/lib/format/formatters';
@@ -26,6 +28,7 @@ export function LocalScreen() {
   const [chosenKeyword, setChosenKeyword] = useState<string | null>(null);
   const keyword = chosenKeyword && shown.keywords.includes(chosenKeyword) ? chosenKeyword : shown.keywords[0];
   const scans = useDatasetQuery(rankGridDataset, client.id).data?.value.scans;
+  const listingsQuery = useDirectoryListingsQuery(client.id);
   const scan = scans?.find((candidate) => candidate.keyword === keyword);
   const grid = useMemo(() => (scan ? new RankGrid(scan.center, scan.gridSize, scan.spacingMiles, scan.ranks) : null), [scan]);
   const area = gridTracking.tracking.center.label.split(',')[0];
@@ -48,7 +51,12 @@ export function LocalScreen() {
         }
         description={`Each pin is a spot on the map, about ${shown.spacingMiles} mi apart. Green means people searching there see you in the top 3.`}
       >
-        <FilterChips label="Keyword" options={shown.keywords.map((tracked) => ({ value: tracked, label: tracked }))} value={keyword} onChange={setChosenKeyword} />
+        <FilterChips
+          label="Keyword"
+          options={shown.keywords.map((tracked) => ({ value: tracked, label: tracked }))}
+          value={keyword}
+          onChange={setChosenKeyword}
+        />
       </ScreenHero>
 
       <IntegrationBanner providerKey="google_business_profile">
@@ -87,9 +95,9 @@ export function LocalScreen() {
       </CardRow>
 
       <CardRow>
-        <DatasetBoundary definition={listingAccuracyDataset} ownerId={client.id}>
-          {(accuracy) => <ListingAccuracyCard accuracy={accuracy} clientId={client.id} />}
-        </DatasetBoundary>
+        <QueryBoundary query={listingsQuery} loadingMessage="Loading listings…">
+          {(listings) => <ListingAccuracyCard listings={listings} clientId={client.id} />}
+        </QueryBoundary>
         <DatasetBoundary definition={reviewRatingTrendDataset} ownerId={client.id}>
           {(trend) => <ReviewRatingCard trend={trend} clientId={client.id} />}
         </DatasetBoundary>

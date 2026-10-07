@@ -1,5 +1,3 @@
-// Generated from the Supabase schema by scripts/db/write-types.mjs. Do not edit by hand.
-
 export type Json = string | number | boolean | null | { [key: string]: Json | undefined } | Json[];
 
 export type Database = {
@@ -468,6 +466,53 @@ export type Database = {
           },
         ];
       };
+      business_locations: {
+        Row: {
+          address: string;
+          business_name: string;
+          client_id: string;
+          created_at: string;
+          id: string;
+          name: string;
+          phone: string;
+          position: number;
+          updated_at: string;
+          website: string;
+        };
+        Insert: {
+          address: string;
+          business_name: string;
+          client_id: string;
+          created_at?: string;
+          id?: string;
+          name: string;
+          phone: string;
+          position?: number;
+          updated_at?: string;
+          website?: string;
+        };
+        Update: {
+          address?: string;
+          business_name?: string;
+          client_id?: string;
+          created_at?: string;
+          id?: string;
+          name?: string;
+          phone?: string;
+          position?: number;
+          updated_at?: string;
+          website?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: 'business_locations_client_id_fkey';
+            columns: ['client_id'];
+            isOneToOne: false;
+            referencedRelation: 'clients';
+            referencedColumns: ['id'];
+          },
+        ];
+      };
       business_posts: {
         Row: {
           clicks: number | null;
@@ -521,6 +566,51 @@ export type Database = {
           },
         ];
       };
+      citation_campaign_directories: {
+        Row: {
+          campaign_id: string;
+          client_id: string;
+          created_at: string;
+          directory_key: string;
+          id: string;
+          status: Database['public']['Enums']['campaign_directory_status'];
+          updated_at: string;
+        };
+        Insert: {
+          campaign_id: string;
+          client_id: string;
+          created_at?: string;
+          directory_key: string;
+          id?: string;
+          status?: Database['public']['Enums']['campaign_directory_status'];
+          updated_at?: string;
+        };
+        Update: {
+          campaign_id?: string;
+          client_id?: string;
+          created_at?: string;
+          directory_key?: string;
+          id?: string;
+          status?: Database['public']['Enums']['campaign_directory_status'];
+          updated_at?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: 'citation_campaign_directories_campaign_id_fkey';
+            columns: ['campaign_id'];
+            isOneToOne: false;
+            referencedRelation: 'citation_campaigns';
+            referencedColumns: ['id'];
+          },
+          {
+            foreignKeyName: 'citation_campaign_directories_client_id_fkey';
+            columns: ['client_id'];
+            isOneToOne: false;
+            referencedRelation: 'clients';
+            referencedColumns: ['id'];
+          },
+        ];
+      };
       citation_campaigns: {
         Row: {
           campaign_type: Database['public']['Enums']['citation_campaign_type'];
@@ -528,14 +618,12 @@ export type Database = {
           created_at: string;
           due_date: string | null;
           id: string;
-          live_count: number;
+          location_id: string | null;
           location_name: string;
           name: string;
           owner_initials: string;
           position: number;
           status: Database['public']['Enums']['campaign_status'];
-          submitted_count: number;
-          total_count: number;
           updated_at: string;
         };
         Insert: {
@@ -544,14 +632,12 @@ export type Database = {
           created_at?: string;
           due_date?: string | null;
           id?: string;
-          live_count?: number;
+          location_id?: string | null;
           location_name?: string;
           name: string;
           owner_initials?: string;
           position?: number;
           status?: Database['public']['Enums']['campaign_status'];
-          submitted_count?: number;
-          total_count?: number;
           updated_at?: string;
         };
         Update: {
@@ -560,14 +646,12 @@ export type Database = {
           created_at?: string;
           due_date?: string | null;
           id?: string;
-          live_count?: number;
+          location_id?: string | null;
           location_name?: string;
           name?: string;
           owner_initials?: string;
           position?: number;
           status?: Database['public']['Enums']['campaign_status'];
-          submitted_count?: number;
-          total_count?: number;
           updated_at?: string;
         };
         Relationships: [
@@ -576,6 +660,13 @@ export type Database = {
             columns: ['client_id'];
             isOneToOne: false;
             referencedRelation: 'clients';
+            referencedColumns: ['id'];
+          },
+          {
+            foreignKeyName: 'citation_campaigns_location_id_fkey';
+            columns: ['location_id'];
+            isOneToOne: false;
+            referencedRelation: 'business_locations';
             referencedColumns: ['id'];
           },
         ];
@@ -884,6 +975,60 @@ export type Database = {
             columns: ['client_id'];
             isOneToOne: false;
             referencedRelation: 'clients';
+            referencedColumns: ['id'];
+          },
+        ];
+      };
+      directory_listings: {
+        Row: {
+          checked_at: string;
+          client_id: string;
+          created_at: string;
+          directory_key: string;
+          fix_requested_at: string | null;
+          id: string;
+          issue: string;
+          location_id: string;
+          status: Database['public']['Enums']['citation_status'];
+          updated_at: string;
+        };
+        Insert: {
+          checked_at?: string;
+          client_id: string;
+          created_at?: string;
+          directory_key: string;
+          fix_requested_at?: string | null;
+          id?: string;
+          issue?: string;
+          location_id: string;
+          status: Database['public']['Enums']['citation_status'];
+          updated_at?: string;
+        };
+        Update: {
+          checked_at?: string;
+          client_id?: string;
+          created_at?: string;
+          directory_key?: string;
+          fix_requested_at?: string | null;
+          id?: string;
+          issue?: string;
+          location_id?: string;
+          status?: Database['public']['Enums']['citation_status'];
+          updated_at?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: 'directory_listings_client_id_fkey';
+            columns: ['client_id'];
+            isOneToOne: false;
+            referencedRelation: 'clients';
+            referencedColumns: ['id'];
+          },
+          {
+            foreignKeyName: 'directory_listings_location_id_fkey';
+            columns: ['location_id'];
+            isOneToOne: false;
+            referencedRelation: 'business_locations';
             referencedColumns: ['id'];
           },
         ];
@@ -1693,6 +1838,19 @@ export type Database = {
     };
     Functions: {
       can_edit_client: { Args: { p_client_id: string }; Returns: boolean };
+      create_citation_campaign: {
+        Args: {
+          p_campaign_type: Database['public']['Enums']['citation_campaign_type'];
+          p_client_id: string;
+          p_directory_keys: string[];
+          p_due_date?: string;
+          p_location_id: string;
+          p_name: string;
+          p_owner_initials: string;
+          p_status: Database['public']['Enums']['campaign_status'];
+        };
+        Returns: string;
+      };
       decide_agent_approval: {
         Args: { p_approval_id: string; p_approve: boolean };
         Returns: undefined;
@@ -1727,9 +1885,11 @@ export type Database = {
         | 'analytics'
         | 'settings';
       approval_status: 'pending' | 'approved' | 'rejected';
+      campaign_directory_status: 'draft' | 'submitted' | 'live';
       campaign_status: 'draft' | 'in_progress' | 'complete';
       check_frequency: 'daily' | 'weekly' | 'monthly';
       citation_campaign_type: 'build' | 'clean_up' | 'aggregators';
+      citation_status: 'accurate' | 'pending' | 'inconsistent' | 'duplicate' | 'missing';
       client_scope: 'all' | 'selected';
       content_stage: 'idea' | 'brief_ready' | 'drafting' | 'in_review' | 'published';
       issue_severity: 'urgent' | 'high' | 'medium' | 'low';
@@ -1892,9 +2052,11 @@ export const Constants = {
         'settings',
       ],
       approval_status: ['pending', 'approved', 'rejected'],
+      campaign_directory_status: ['draft', 'submitted', 'live'],
       campaign_status: ['draft', 'in_progress', 'complete'],
       check_frequency: ['daily', 'weekly', 'monthly'],
       citation_campaign_type: ['build', 'clean_up', 'aggregators'],
+      citation_status: ['accurate', 'pending', 'inconsistent', 'duplicate', 'missing'],
       client_scope: ['all', 'selected'],
       content_stage: ['idea', 'brief_ready', 'drafting', 'in_review', 'published'],
       issue_severity: ['urgent', 'high', 'medium', 'low'],

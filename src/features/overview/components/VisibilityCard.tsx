@@ -8,7 +8,6 @@ import { overviewVisibilityTrendDataset } from '@/domain/datasets/overviewDatase
 import { competitorColor } from '@/lib/ui/paletteColor';
 import { visibilityHeadline } from '../overviewHeadlines';
 
-
 /** Client and competitor lines over 12 months, plus a dashed 3-month forecast. */
 function toSeries(trend: DatasetValue<typeof overviewVisibilityTrendDataset>): TrendSeries[] {
   const forecastPadding = trend.forecastMonths.map(() => null);

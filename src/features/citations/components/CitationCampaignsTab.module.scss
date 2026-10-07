@@ -1,0 +1,64 @@
+@use 'abstracts' as *;
+
+.layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr);
+  gap: space('2xl');
+  align-items: start;
+
+  @include below('md') {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+.list {
+  @include stack(space('lg'));
+}
+
+.campaign {
+  @include reset-button;
+  @include focus-ring;
+  @include surface-card(space('2xl') space('3xl'));
+  @include stack(space('sm'));
+  @include transition(border-color);
+  border: 1.5px solid transparent;
+  text-align: left;
+  cursor: pointer;
+}
+
+.selected {
+  border-color: $ink;
+}
+
+.campaignHeader {
+  @include split(space('sm'));
+}
+
+.campaignName {
+  color: $ink;
+  font-size: font-size('xl');
+}
+
+.detail {
+  position: sticky;
+  top: space('2xl');
+}
+
+.directories {
+  @include stack(0);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.directory {
+  @include split(space('md'));
+  padding: space('md') 0;
+  border-top: 1px solid $border;
+  color: $text;
+  font-size: font-size('base');
+}
+
+.directoryStatus {
+  @include cluster(space('md'));
+}

@@ -31,18 +31,7 @@ const marketRankSchema = z.object({
 export type MarketRank = z.infer<typeof marketRankSchema>;
 
 /** Average map rank in each city the client serves, with the change since last month. */
-export const marketRanksDataset = clientDataset(
-  'local.markets',
-  z.object({ markets: z.array(marketRankSchema), insight: z.string() }),
-  'Local grid scans',
-);
-
-/** How accurate the client's business details are across directories. */
-export const listingAccuracyDataset = clientDataset(
-  'local.listingAccuracy',
-  z.object({ accurate: z.number().int().nonnegative(), inconsistent: z.number().int().nonnegative(), missing: z.number().int().nonnegative() }),
-  'Directory scan',
-);
+export const marketRanksDataset = clientDataset('local.markets', z.object({ markets: z.array(marketRankSchema), insight: z.string() }), 'Local grid scans');
 
 /** Average star rating over the last year. */
 export const reviewRatingTrendDataset = clientDataset(

@@ -3,12 +3,7 @@
 import { useState } from 'react';
 import { Accent, Button, Checkbox, DialogForm, FormError, Modal, Text, useToast } from '@/components/ui';
 import { useIntegrationMutations } from '@/data/hooks/useIntegrationQueries';
-import {
-  DEFAULT_INTEGRATION_SCOPES,
-  INTEGRATION_SCOPES,
-  integrationDefinition,
-  type IntegrationScope,
-} from '@/domain/integrations/integrationCatalog';
+import { DEFAULT_INTEGRATION_SCOPES, INTEGRATION_SCOPES, integrationDefinition, type IntegrationScope } from '@/domain/integrations/integrationCatalog';
 import { useWorkspace } from '../workspace/WorkspaceProvider';
 import styles from './ConnectIntegrationDialog.module.scss';
 
