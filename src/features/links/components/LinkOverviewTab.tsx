@@ -2,7 +2,7 @@
 
 import { useState } from 'react';
 import { DonutChart, TrendChart } from '@/components/charts';
-import { KpiTile, KpiTileGrid } from '@/components/data/KpiTile/KpiTile';
+import { HeadlineKpiTiles } from '@/components/data/KpiTile/HeadlineKpiTiles';
 import { Accent, Button, Card, CardHeader, CardRow, NoticeBanner, SegmentedControl, Text } from '@/components/ui';
 import type { Backlink, LinkGap, linkProfileDataset } from '@/domain/datasets/linkDatasets';
 import type { DatasetValue } from '@/domain/datasets/DatasetDefinition';
@@ -39,22 +39,7 @@ export function LinkOverviewTab({ profile, gaps, backlinks, toxicDomainCount, pi
 
   return (
     <>
-      <KpiTileGrid>
-        {profile.kpis.map((kpi, index) => (
-          <KpiTile
-            key={kpi.key}
-            label={kpi.label}
-            value={kpi.value}
-            format={kpi.format}
-            change={kpi.change}
-            changeSuffix={kpi.changeSuffix}
-            note={kpi.note}
-            explanation={kpi.explanation}
-            trend={kpi.trend}
-            color={KPI_COLORS[index % KPI_COLORS.length]}
-          />
-        ))}
-      </KpiTileGrid>
+      <HeadlineKpiTiles kpis={profile.kpis} colors={KPI_COLORS} />
 
       <CardRow>
         <Card grow={1.6} basis={420}>

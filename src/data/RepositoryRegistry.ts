@@ -1,5 +1,13 @@
 import type { BrowserSupabase } from '@/lib/supabase/browserSupabase';
 import { AgentRepository } from './repositories/AgentRepository';
+import { BusinessListingRepository } from './repositories/businessProfiles/BusinessListingRepository';
+import { BusinessPostRepository } from './repositories/businessProfiles/BusinessPostRepository';
+import { BusinessQuestionRepository } from './repositories/businessProfiles/BusinessQuestionRepository';
+import { LocationProfileRepository } from './repositories/businessProfiles/LocationProfileRepository';
+import { ReplyRuleRepository } from './repositories/businessProfiles/ReplyRuleRepository';
+import { ReviewRepository } from './repositories/businessProfiles/ReviewRepository';
+import { ReviewRequestRepository } from './repositories/businessProfiles/ReviewRequestRepository';
+
 import { AlertRepository } from './repositories/AlertRepository';
 import { CitationRepository } from './repositories/CitationRepository';
 import { ClientRepository } from './repositories/ClientRepository';
@@ -39,6 +47,13 @@ export class RepositoryRegistry {
   readonly outreach: OutreachRepository;
   readonly integrations: IntegrationRepository;
   readonly citations: CitationRepository;
+  readonly reviews: ReviewRepository;
+  readonly businessListings: BusinessListingRepository;
+  readonly businessPosts: BusinessPostRepository;
+  readonly businessQuestions: BusinessQuestionRepository;
+  readonly reviewRequests: ReviewRequestRepository;
+  readonly replyRules: ReplyRuleRepository;
+  readonly locationProfiles: LocationProfileRepository;
 
   constructor(supabase: BrowserSupabase) {
     this.session = new SessionRepository(supabase);
@@ -58,5 +73,12 @@ export class RepositoryRegistry {
     this.outreach = new OutreachRepository(supabase);
     this.integrations = new IntegrationRepository(supabase);
     this.citations = new CitationRepository(supabase);
+    this.reviews = new ReviewRepository(supabase);
+    this.businessListings = new BusinessListingRepository(supabase);
+    this.businessPosts = new BusinessPostRepository(supabase);
+    this.businessQuestions = new BusinessQuestionRepository(supabase);
+    this.reviewRequests = new ReviewRequestRepository(supabase);
+    this.replyRules = new ReplyRuleRepository(supabase);
+    this.locationProfiles = new LocationProfileRepository(supabase);
   }
 }

@@ -3,6 +3,7 @@ import { prototypeTuples } from '../prototype/prototypeTuples';
 import type { SeedContext, SeedModule } from '../SeedContext';
 import { SqlExpression, type SqlRow } from '../sql/SqlStatementBuilder';
 import { parseCompactNumber } from '../sql/sampleParsing';
+import { BusinessProfileSeed } from './businessProfileSeed';
 import { CitationSeed } from './citationSeed';
 import { SAMPLE_CONTENT_BRIEFS } from './contentBriefs';
 
@@ -20,6 +21,13 @@ const REPLY_ACTION = {
   'Alert + draft for approval': 'alert_and_draft',
 } as const;
 const REPLY_TONE = { Warm: 'warm', Formal: 'formal', Brief: 'brief' } as const;
+const REPLY_DELAY = {
+  Immediately: 'immediately',
+  '1 hour': 'one_hour',
+  '2 hours': 'two_hours',
+  '4 hours': 'four_hours',
+  'Next business morning': 'next_business_morning',
+} as const;
 const POST_TYPE = { Update: 'update', Offer: 'offer', Event: 'event' } as const;
 const POST_STATUS = { Draft: 'draft', Scheduled: 'scheduled', Published: 'published' } as const;
 const AGENT_MODE = { Act: 'act', 'Ask first': 'ask_first', Suggest: 'suggest' } as const;
@@ -32,6 +40,12 @@ const SAMPLE_REPLIES: Record<string, string> = {
 
 /** When each prospect's last activity happened, matching its label. */
 const PROSPECT_ACTIVITY_AT = ['Sep 30', 'Today', 'Oct 2', 'Sep 29', 'Sep 29', 'Sep 12', 'Oct 1', 'Sep 27'];
+
+/** The seeded location with that name, or null for "All locations" and unknown names. */
+function locationIdFor(locationName: string, context: SeedContext): string | null {
+  const index = DEMO_CLIENT_DATA.LOCS.findIndex(([name]) => name === locationName);
+  return index >= 0 ? context.ids.locationId(index) : null;
+}
 
 /** Halcyon Health: every workflow table the screens edit. */
 export class SampleClientSeed implements SeedModule {
@@ -50,11 +64,13 @@ export class SampleClientSeed implements SeedModule {
       context.sql.insert('alert_rules', rows(this.alertRules)),
       context.sql.insert('content_items', rows(this.contentItems)),
       context.sql.insert('site_issues', rows(this.siteIssues)),
+      // Locations first: listings, reviews, posts and questions point at them.
+      ...new CitationSeed(client, context).statements(),
+      ...new BusinessProfileSeed(client, context).statements(),
       context.sql.insert('reviews', rows(this.reviews)),
       context.sql.insert('business_listings', rows(this.businessListings)),
       context.sql.insert('review_reply_rules', rows(this.reviewReplyRules)),
       context.sql.insert('business_posts', rows(this.businessPosts)),
-      ...new CitationSeed(client, context).statements(),
       context.sql.insert('outreach_prospects', rows(this.outreachProspects)),
       context.sql.insert('reports', rows(this.reports)),
       context.sql.insert('report_schedules', rows(this.reportSchedules)),
@@ -195,7 +211,7 @@ export class SampleClientSeed implements SeedModule {
         author_name: review.n,
         rating: review.r,
         platform: review.src,
-        location_name: review.loc,
+        location_id: locationIdFor(review.loc, context),
         body: review.t,
         posted_at: context.clock.ago(review.ago),
         reply_text: reply ?? null,
@@ -204,13 +220,13 @@ export class SampleClientSeed implements SeedModule {
     });
   }
 
-  private businessListings(clientId: string): SqlRow[] {
+  private businessListings(clientId: string, context: SeedContext): SqlRow[] {
     const addressByLocation = Object.fromEntries(DEMO_CLIENT_DATA.LOCS.map(([location, address]) => [location, address]));
     return DEMO_CLIENT_DATA.GBL0.map((listing, position) => ({
       client_id: clientId,
       name: listing.n,
       kind: LISTING_KIND[listing.type as keyof typeof LISTING_KIND],
-      location_name: listing.loc,
+      location_id: locationIdFor(listing.loc, context),
       address: addressByLocation[listing.loc] ?? '',
       status: LISTING_STATUS[listing.s as keyof typeof LISTING_STATUS],
       rating: listing.r,
@@ -226,10 +242,10 @@ export class SampleClientSeed implements SeedModule {
       name: rule.n,
       star_ratings: rule.stars,
       keywords: rule.kw ? rule.kw.split(',').map((keyword) => keyword.trim()) : [],
-      platforms: rule.src,
+      platforms: rule.src === 'All platforms' ? [] : rule.src.split(',').map((platform) => platform.trim()),
       action: REPLY_ACTION[rule.act as keyof typeof REPLY_ACTION],
       tone: REPLY_TONE[rule.tone as keyof typeof REPLY_TONE],
-      delay_label: rule.delay,
+      delay: REPLY_DELAY[rule.delay as keyof typeof REPLY_DELAY],
       enabled: rule.on,
       replies_sent: rule.cnt,
       position,
@@ -243,8 +259,10 @@ export class SampleClientSeed implements SeedModule {
       return {
         client_id: clientId,
         title: post.t,
+        body: post.t,
         post_type: POST_TYPE[post.type as keyof typeof POST_TYPE],
-        location_name: post.loc,
+        call_to_action: post.type === 'Event' ? 'learn_more' : 'book',
+        location_id: locationIdFor(post.loc, context),
         status,
         scheduled_for: status === 'scheduled' ? context.clock.timestamp(post.when) : null,
         published_at: status === 'published' ? context.clock.timestamp(post.when.replace('Published ', '')) : null,

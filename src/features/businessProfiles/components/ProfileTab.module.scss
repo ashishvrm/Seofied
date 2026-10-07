@@ -1,0 +1,119 @@
+@use 'abstracts' as *;
+
+.fields {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  gap: space('lg');
+}
+
+.hours {
+  @include stack(space('xs'));
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.day {
+  display: grid;
+  grid-template-columns: 48px 100px 1fr;
+  gap: space('lg');
+  align-items: center;
+  min-height: control-height('md');
+}
+
+.dayName {
+  color: $ink;
+}
+
+.closed {
+  @include cluster(space('xs'));
+  color: $text-muted;
+  font-size: font-size('md');
+  cursor: pointer;
+}
+
+.times {
+  @include cluster(space('sm'));
+
+  input {
+    max-width: 130px;
+  }
+}
+
+.unset {
+  @include cluster(space('sm'));
+}
+
+.attributes {
+  @include cluster(space('xs'));
+  flex-wrap: wrap;
+}
+
+.attribute {
+  @include reset-button;
+  @include focus-ring;
+  @include transition(background-color, color);
+  padding: space('xs') space('lg');
+  border: 1px solid $border-strong;
+  border-radius: radius('pill');
+  color: $text;
+  font-size: font-size('md');
+  cursor: pointer;
+
+  &:disabled {
+    cursor: default;
+  }
+}
+
+.attributeOn {
+  border-color: $ink;
+  background: $ink;
+  color: $on-ink;
+}
+
+.saveRow {
+  @include cluster(space('sm'));
+  justify-content: flex-end;
+}
+
+.score {
+  @include stack(space('sm'));
+  align-items: center;
+  text-align: center;
+}
+
+.checks {
+  @include stack(space('sm'));
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.check {
+  @include cluster(space('md'));
+  color: $text-muted;
+  font-size: font-size('base');
+}
+
+.checkDone {
+  color: $ink;
+}
+
+.mark {
+  @include circle(18px);
+  @include center-content;
+  flex-shrink: 0;
+  border: 1.5px solid $border-strong;
+  color: $on-ink;
+  font-size: font-size('2xs');
+}
+
+.checkDone .mark {
+  border-color: $success;
+  background: $success;
+}
+
+/** Buttons inside a stacked card keep their natural width. */
+.inlineAction {
+  align-self: flex-start;
+}

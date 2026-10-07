@@ -1,0 +1,47 @@
+@use 'abstracts' as *;
+
+.attention {
+  @include stack(space('xs'));
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.attentionItem {
+  @include reset-button;
+  @include focus-ring;
+  @include split(space('md'));
+  @include surface-inset;
+  @include transition(background-color);
+  width: 100%;
+  color: $ink;
+  font-size: font-size('base');
+  text-align: left;
+  cursor: pointer;
+
+  &:hover {
+    background: $tint-strong;
+  }
+}
+
+.tableHeader {
+  padding: space('3xl') space('4xl') space('md');
+}
+
+.name {
+  color: $ink;
+}
+
+.health {
+  @include cluster(space('md'));
+  width: 100%;
+}
+
+.healthValue {
+  @include metric(font-size('base'));
+  min-width: 24px;
+}
+
+.healthBar {
+  flex: 1;
+}

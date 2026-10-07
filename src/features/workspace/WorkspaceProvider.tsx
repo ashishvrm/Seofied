@@ -10,6 +10,7 @@ import type { ClientSummary } from '@/domain/clients/client';
 import { routes } from '@/domain/navigation/routes';
 import type { WorkspaceSession } from '@/domain/workspace/session';
 import { RolePermissions } from '@/domain/workspace/workspaceRole';
+import { clientLogger } from '@/lib/logging/ClientLogger';
 import { getBrowserSupabase } from '@/lib/supabase/browserSupabase';
 import styles from './WorkspaceProvider.module.scss';
 
@@ -44,6 +45,7 @@ export function WorkspaceProvider({ children }: { children: ReactNode }) {
       void refetchSession();
       return;
     }
+    clientLogger.warn('Leaving the workspace for sign-in', { reason: lookup.kind, path: window.location.pathname });
     queryClient.clear();
     router.replace(lookup.kind === 'no_workspace' ? `${routes.signIn()}?error=no_workspace` : routes.signIn());
   }, [isFetchingSession, lookup, queryClient, refetchSession, router]);

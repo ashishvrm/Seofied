@@ -418,7 +418,7 @@ export type Database = {
           health_score: number;
           id: string;
           kind: Database['public']['Enums']['listing_kind'];
-          location_name: string;
+          location_id: string | null;
           name: string;
           position: number;
           rating: number;
@@ -433,7 +433,7 @@ export type Database = {
           health_score?: number;
           id?: string;
           kind?: Database['public']['Enums']['listing_kind'];
-          location_name?: string;
+          location_id?: string | null;
           name: string;
           position?: number;
           rating?: number;
@@ -448,7 +448,7 @@ export type Database = {
           health_score?: number;
           id?: string;
           kind?: Database['public']['Enums']['listing_kind'];
-          location_name?: string;
+          location_id?: string | null;
           name?: string;
           position?: number;
           rating?: number;
@@ -464,42 +464,61 @@ export type Database = {
             referencedRelation: 'clients';
             referencedColumns: ['id'];
           },
+          {
+            foreignKeyName: 'business_listings_location_id_fkey';
+            columns: ['location_id'];
+            isOneToOne: false;
+            referencedRelation: 'business_locations';
+            referencedColumns: ['id'];
+          },
         ];
       };
       business_locations: {
         Row: {
           address: string;
+          attributes: string[];
           business_name: string;
           client_id: string;
           created_at: string;
+          description: string;
           id: string;
           name: string;
+          opening_hours: Json;
           phone: string;
           position: number;
+          primary_category: string;
           updated_at: string;
           website: string;
         };
         Insert: {
           address: string;
+          attributes?: string[];
           business_name: string;
           client_id: string;
           created_at?: string;
+          description?: string;
           id?: string;
           name: string;
+          opening_hours?: Json;
           phone: string;
           position?: number;
+          primary_category?: string;
           updated_at?: string;
           website?: string;
         };
         Update: {
           address?: string;
+          attributes?: string[];
           business_name?: string;
           client_id?: string;
           created_at?: string;
+          description?: string;
           id?: string;
           name?: string;
+          opening_hours?: Json;
           phone?: string;
           position?: number;
+          primary_category?: string;
           updated_at?: string;
           website?: string;
         };
@@ -515,11 +534,13 @@ export type Database = {
       };
       business_posts: {
         Row: {
+          body: string;
+          call_to_action: Database['public']['Enums']['post_call_to_action'];
           clicks: number | null;
           client_id: string;
           created_at: string;
           id: string;
-          location_name: string;
+          location_id: string | null;
           post_type: Database['public']['Enums']['post_type'];
           published_at: string | null;
           scheduled_for: string | null;
@@ -529,11 +550,13 @@ export type Database = {
           views: number | null;
         };
         Insert: {
+          body?: string;
+          call_to_action?: Database['public']['Enums']['post_call_to_action'];
           clicks?: number | null;
           client_id: string;
           created_at?: string;
           id?: string;
-          location_name?: string;
+          location_id?: string | null;
           post_type?: Database['public']['Enums']['post_type'];
           published_at?: string | null;
           scheduled_for?: string | null;
@@ -543,11 +566,13 @@ export type Database = {
           views?: number | null;
         };
         Update: {
+          body?: string;
+          call_to_action?: Database['public']['Enums']['post_call_to_action'];
           clicks?: number | null;
           client_id?: string;
           created_at?: string;
           id?: string;
-          location_name?: string;
+          location_id?: string | null;
           post_type?: Database['public']['Enums']['post_type'];
           published_at?: string | null;
           scheduled_for?: string | null;
@@ -562,6 +587,67 @@ export type Database = {
             columns: ['client_id'];
             isOneToOne: false;
             referencedRelation: 'clients';
+            referencedColumns: ['id'];
+          },
+          {
+            foreignKeyName: 'business_posts_location_id_fkey';
+            columns: ['location_id'];
+            isOneToOne: false;
+            referencedRelation: 'business_locations';
+            referencedColumns: ['id'];
+          },
+        ];
+      };
+      business_questions: {
+        Row: {
+          answer: string | null;
+          answered_at: string | null;
+          asked_at: string;
+          client_id: string;
+          created_at: string;
+          id: string;
+          is_owner_question: boolean;
+          location_id: string | null;
+          question: string;
+          updated_at: string;
+        };
+        Insert: {
+          answer?: string | null;
+          answered_at?: string | null;
+          asked_at?: string;
+          client_id: string;
+          created_at?: string;
+          id?: string;
+          is_owner_question?: boolean;
+          location_id?: string | null;
+          question: string;
+          updated_at?: string;
+        };
+        Update: {
+          answer?: string | null;
+          answered_at?: string | null;
+          asked_at?: string;
+          client_id?: string;
+          created_at?: string;
+          id?: string;
+          is_owner_question?: boolean;
+          location_id?: string | null;
+          question?: string;
+          updated_at?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: 'business_questions_client_id_fkey';
+            columns: ['client_id'];
+            isOneToOne: false;
+            referencedRelation: 'clients';
+            referencedColumns: ['id'];
+          },
+          {
+            foreignKeyName: 'business_questions_location_id_fkey';
+            columns: ['location_id'];
+            isOneToOne: false;
+            referencedRelation: 'business_locations';
             referencedColumns: ['id'];
           },
         ];
@@ -1324,12 +1410,12 @@ export type Database = {
           action: Database['public']['Enums']['reply_action'];
           client_id: string;
           created_at: string;
-          delay_label: string;
+          delay: Database['public']['Enums']['reply_delay'];
           enabled: boolean;
           id: string;
           keywords: string[];
           name: string;
-          platforms: string;
+          platforms: string[];
           position: number;
           replies_sent: number;
           star_ratings: number[];
@@ -1340,12 +1426,12 @@ export type Database = {
           action?: Database['public']['Enums']['reply_action'];
           client_id: string;
           created_at?: string;
-          delay_label?: string;
+          delay?: Database['public']['Enums']['reply_delay'];
           enabled?: boolean;
           id?: string;
           keywords?: string[];
           name: string;
-          platforms?: string;
+          platforms?: string[];
           position?: number;
           replies_sent?: number;
           star_ratings?: number[];
@@ -1356,12 +1442,12 @@ export type Database = {
           action?: Database['public']['Enums']['reply_action'];
           client_id?: string;
           created_at?: string;
-          delay_label?: string;
+          delay?: Database['public']['Enums']['reply_delay'];
           enabled?: boolean;
           id?: string;
           keywords?: string[];
           name?: string;
-          platforms?: string;
+          platforms?: string[];
           position?: number;
           replies_sent?: number;
           star_ratings?: number[];
@@ -1378,14 +1464,72 @@ export type Database = {
           },
         ];
       };
+      review_request_campaigns: {
+        Row: {
+          channel: Database['public']['Enums']['review_request_channel'];
+          clicked_count: number;
+          client_id: string;
+          created_at: string;
+          id: string;
+          message: string;
+          name: string;
+          opened_count: number;
+          reviews_gained: number;
+          send_timing: Database['public']['Enums']['review_request_timing'];
+          sent_count: number;
+          status: Database['public']['Enums']['review_request_status'];
+          updated_at: string;
+        };
+        Insert: {
+          channel?: Database['public']['Enums']['review_request_channel'];
+          clicked_count?: number;
+          client_id: string;
+          created_at?: string;
+          id?: string;
+          message: string;
+          name: string;
+          opened_count?: number;
+          reviews_gained?: number;
+          send_timing?: Database['public']['Enums']['review_request_timing'];
+          sent_count?: number;
+          status?: Database['public']['Enums']['review_request_status'];
+          updated_at?: string;
+        };
+        Update: {
+          channel?: Database['public']['Enums']['review_request_channel'];
+          clicked_count?: number;
+          client_id?: string;
+          created_at?: string;
+          id?: string;
+          message?: string;
+          name?: string;
+          opened_count?: number;
+          reviews_gained?: number;
+          send_timing?: Database['public']['Enums']['review_request_timing'];
+          sent_count?: number;
+          status?: Database['public']['Enums']['review_request_status'];
+          updated_at?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: 'review_request_campaigns_client_id_fkey';
+            columns: ['client_id'];
+            isOneToOne: false;
+            referencedRelation: 'clients';
+            referencedColumns: ['id'];
+          },
+        ];
+      };
       reviews: {
         Row: {
           author_name: string;
           body: string;
           client_id: string;
           created_at: string;
+          draft_reply: string | null;
+          draft_submitted_at: string | null;
           id: string;
-          location_name: string;
+          location_id: string | null;
           platform: string;
           posted_at: string;
           rating: number;
@@ -1398,8 +1542,10 @@ export type Database = {
           body?: string;
           client_id: string;
           created_at?: string;
+          draft_reply?: string | null;
+          draft_submitted_at?: string | null;
           id?: string;
-          location_name?: string;
+          location_id?: string | null;
           platform?: string;
           posted_at: string;
           rating: number;
@@ -1412,8 +1558,10 @@ export type Database = {
           body?: string;
           client_id?: string;
           created_at?: string;
+          draft_reply?: string | null;
+          draft_submitted_at?: string | null;
           id?: string;
-          location_name?: string;
+          location_id?: string | null;
           platform?: string;
           posted_at?: string;
           rating?: number;
@@ -1427,6 +1575,13 @@ export type Database = {
             columns: ['client_id'];
             isOneToOne: false;
             referencedRelation: 'clients';
+            referencedColumns: ['id'];
+          },
+          {
+            foreignKeyName: 'reviews_location_id_fkey';
+            columns: ['location_id'];
+            isOneToOne: false;
+            referencedRelation: 'business_locations';
             referencedColumns: ['id'];
           },
         ];
@@ -1897,13 +2052,18 @@ export type Database = {
       listing_kind: 'clinic' | 'department' | 'practitioner';
       listing_status: 'verified' | 'pending_verification' | 'suspended';
       outreach_stage: 'prospect' | 'contacted' | 'replied' | 'negotiating' | 'won';
+      post_call_to_action: 'book' | 'call' | 'learn_more';
       post_status: 'draft' | 'scheduled' | 'published';
       post_type: 'update' | 'offer' | 'event';
       reply_action: 'post_automatically' | 'draft_for_approval' | 'alert_and_draft';
+      reply_delay: 'immediately' | 'one_hour' | 'two_hours' | 'four_hours' | 'next_business_morning';
       reply_tone: 'warm' | 'formal' | 'brief';
       report_cadence: 'weekly' | 'monthly' | 'quarterly';
       report_format: 'pdf' | 'live_link' | 'slides';
       report_status: 'draft' | 'scheduled' | 'sent';
+      review_request_channel: 'email' | 'sms';
+      review_request_status: 'draft' | 'active' | 'paused';
+      review_request_timing: 'two_hours_after_visit' | 'next_morning' | 'three_days_after_visit';
       task_priority: 'urgent' | 'high' | 'medium' | 'low';
       team_member_status: 'invited' | 'active' | 'suspended';
       tracking_device: 'desktop' | 'mobile' | 'both';
@@ -2064,13 +2224,18 @@ export const Constants = {
       listing_kind: ['clinic', 'department', 'practitioner'],
       listing_status: ['verified', 'pending_verification', 'suspended'],
       outreach_stage: ['prospect', 'contacted', 'replied', 'negotiating', 'won'],
+      post_call_to_action: ['book', 'call', 'learn_more'],
       post_status: ['draft', 'scheduled', 'published'],
       post_type: ['update', 'offer', 'event'],
       reply_action: ['post_automatically', 'draft_for_approval', 'alert_and_draft'],
+      reply_delay: ['immediately', 'one_hour', 'two_hours', 'four_hours', 'next_business_morning'],
       reply_tone: ['warm', 'formal', 'brief'],
       report_cadence: ['weekly', 'monthly', 'quarterly'],
       report_format: ['pdf', 'live_link', 'slides'],
       report_status: ['draft', 'scheduled', 'sent'],
+      review_request_channel: ['email', 'sms'],
+      review_request_status: ['draft', 'active', 'paused'],
+      review_request_timing: ['two_hours_after_visit', 'next_morning', 'three_days_after_visit'],
       task_priority: ['urgent', 'high', 'medium', 'low'],
       team_member_status: ['invited', 'active', 'suspended'],
       tracking_device: ['desktop', 'mobile', 'both'],

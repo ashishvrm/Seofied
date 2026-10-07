@@ -1,0 +1,14 @@
+@use 'abstracts' as *;
+
+.header {
+  padding: space('3xl') space('4xl') space('md');
+}
+
+.listing {
+  @include cluster(space('sm'));
+  flex-wrap: wrap;
+}
+
+.name {
+  color: $ink;
+}

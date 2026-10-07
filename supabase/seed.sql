@@ -190,40 +190,11 @@ insert into public.site_issues (client_id, issue_key, title, technical_name, sev
   ('00000000-0000-4000-8000-000000000103', 'dup', 'Location pages share the same title', 'Duplicate title tags', 'low', 1022, 600, 0, '~15 min', 'care.halcyonhealth.com/locations', 'Every location page is titled “Online Doctor | Halcyon Health”, so Google can’t tell them apart.', array['Use the city and state in each title']::text[], array['care.halcyonhealth.com/locations/austin']::text[], 'Online Doctor in {{ city }}, {{ state }} — Same-Day Visits | Halcyon', 5),
   ('00000000-0000-4000-8000-000000000103', 'sd', 'Clinical pages don’t say who reviewed them', 'Missing MedicalWebPage markup', 'low', 2410, 0, 0, '~1 hour', 'halcyonhealth.com', 'Google and AI assistants look for who reviewed medical content. Your pages show it visually but not in code.', array['Add reviewer and review date markup to clinical templates']::text[], array['halcyonhealth.com/therapy/anxiety']::text[], '{"@type":"MedicalWebPage","reviewedBy":{"@type":"Physician","name":"{{ reviewer }}"}}', 6);
 
-insert into public.reviews (client_id, author_name, rating, platform, location_name, body, posted_at, reply_text, replied_at) values
-  ('00000000-0000-4000-8000-000000000103', 'Danielle R.', 5, 'Google', 'Midtown Manhattan', 'Booked a therapist the same day and the session was genuinely helpful. The app is easy to use.', now() - interval '2 hours', null, null),
-  ('00000000-0000-4000-8000-000000000103', 'Marcus T.', 2, 'Google', 'Brooklyn Heights', 'Waited 3 weeks for a psychiatry appointment. Once I got in, the doctor was great, but the wait was frustrating.', now() - interval '1 day', null, null),
-  ('00000000-0000-4000-8000-000000000103', 'Aisha K.', 4, 'Yelp', 'Midtown Manhattan', 'Clear pricing and friendly staff. Insurance billing took a while to sort out.', now() - interval '2 days', null, null),
-  ('00000000-0000-4000-8000-000000000103', 'Priyanka S.', 1, 'Google', 'London', 'Couldn’t get through on the phone and my appointment was moved twice.', now() - interval '4 days', null, null),
-  ('00000000-0000-4000-8000-000000000103', 'Tom W.', 5, 'Healthgrades', 'Austin', 'Dr. Ruiz listened and explained everything. Prescription was at my pharmacy within the hour.', now() - interval '3 days', 'Thank you, Tom — we’ll pass your kind words on to Dr. Ruiz. We’re glad your prescription was ready so quickly.', now() - interval '1 day'),
-  ('00000000-0000-4000-8000-000000000103', 'Leo M.', 5, 'Google', 'Brooklyn Heights', 'Best telehealth experience I’ve had. Quick, kind, and covered by my insurance.', now() - interval '5 days', 'Thanks so much, Leo! We’re delighted the visit was quick and covered by your insurance. See you next time.', now() - interval '1 day');
-
-insert into public.business_listings (client_id, name, kind, location_name, address, status, rating, review_count, health_score, position) values
-  ('00000000-0000-4000-8000-000000000103', 'Halcyon Health — Midtown', 'clinic', 'Midtown Manhattan', '350 5th Ave, Suite 400, New York, NY 10118', 'verified', 4.7, 812, 92, 0),
-  ('00000000-0000-4000-8000-000000000103', 'Halcyon Psychiatry — Midtown', 'department', 'Midtown Manhattan', '350 5th Ave, Suite 400, New York, NY 10118', 'verified', 4.5, 211, 84, 1),
-  ('00000000-0000-4000-8000-000000000103', 'Dr. Ana Ruiz, MD', 'practitioner', 'Midtown Manhattan', '350 5th Ave, Suite 400, New York, NY 10118', 'verified', 4.9, 96, 88, 2),
-  ('00000000-0000-4000-8000-000000000103', 'Halcyon Health — Brooklyn Heights', 'clinic', 'Brooklyn Heights', '75 Court St, Brooklyn, NY 11201', 'verified', 4.4, 344, 78, 3),
-  ('00000000-0000-4000-8000-000000000103', 'Halcyon Health — Austin', 'clinic', 'Austin', '600 Congress Ave, Austin, TX 78701', 'verified', 4.8, 290, 95, 4),
-  ('00000000-0000-4000-8000-000000000103', 'Halcyon Health — London', 'clinic', 'London', '10 Finsbury Sq, London EC2A 1AF', 'pending_verification', 4.1, 121, 70, 5);
-
-insert into public.review_reply_rules (client_id, name, star_ratings, keywords, platforms, action, tone, delay_label, enabled, replies_sent, position) values
-  ('00000000-0000-4000-8000-000000000103', 'Thank 5-star reviews', array[5]::int[], '{}', 'All platforms', 'post_automatically', 'warm', '2 hours', true, 118, 0),
-  ('00000000-0000-4000-8000-000000000103', '4 stars: thank and invite back', array[4]::int[], '{}', 'Google, Yelp', 'post_automatically', 'warm', '4 hours', true, 41, 1),
-  ('00000000-0000-4000-8000-000000000103', 'Mentions waiting or appointments', array[1, 2, 3]::int[], array['wait', 'appointment']::text[], 'All platforms', 'draft_for_approval', 'formal', 'Immediately', true, 12, 2),
-  ('00000000-0000-4000-8000-000000000103', '1–2 stars: alert the care team', array[1, 2]::int[], '{}', 'All platforms', 'alert_and_draft', 'formal', 'Immediately', true, 7, 3),
-  ('00000000-0000-4000-8000-000000000103', 'Healthgrades reviews', array[1, 2, 3, 4, 5]::int[], '{}', 'Healthgrades', 'draft_for_approval', 'brief', 'Next business morning', false, 0, 4);
-
-insert into public.business_posts (client_id, title, post_type, location_name, status, scheduled_for, published_at, views, clicks) values
-  ('00000000-0000-4000-8000-000000000103', 'Same-day therapy appointments now open in Brooklyn', 'update', 'Brooklyn Heights', 'published', null, ((current_date - 7 + time '09:00') at time zone 'America/New_York'), 2400, 86),
-  ('00000000-0000-4000-8000-000000000103', '$0 first visit for new Aetna members', 'offer', 'All locations', 'scheduled', ((current_date + 3 + time '09:00') at time zone 'America/New_York'), null, null, null),
-  ('00000000-0000-4000-8000-000000000103', 'Free webinar: back-to-school anxiety', 'event', 'Midtown Manhattan', 'scheduled', ((current_date + 11 + time '18:00') at time zone 'America/New_York'), null, null, null),
-  ('00000000-0000-4000-8000-000000000103', 'Flu shots — walk in, no appointment', 'update', 'Austin', 'draft', null, null, null, null);
-
-insert into public.business_locations (id, client_id, name, business_name, address, phone, website, position) values
-  ('00000000-0000-4000-8000-000000000400', '00000000-0000-4000-8000-000000000103', 'Midtown Manhattan', 'Halcyon Health', '350 5th Ave, Suite 400, New York, NY 10118', '(212) 555-0142', 'halcyonhealth.com', 0),
-  ('00000000-0000-4000-8000-000000000401', '00000000-0000-4000-8000-000000000103', 'Brooklyn Heights', 'Halcyon Health', '75 Court St, Brooklyn, NY 11201', '(718) 555-0190', 'halcyonhealth.com', 1),
-  ('00000000-0000-4000-8000-000000000402', '00000000-0000-4000-8000-000000000103', 'Austin', 'Halcyon Health', '600 Congress Ave, Austin, TX 78701', '(512) 555-0117', 'halcyonhealth.com', 2),
-  ('00000000-0000-4000-8000-000000000403', '00000000-0000-4000-8000-000000000103', 'London', 'Halcyon Health', '10 Finsbury Sq, London EC2A 1AF', '+44 20 7946 0321', 'halcyonhealth.com', 3);
+insert into public.business_locations (id, client_id, name, business_name, address, phone, website, position, primary_category, description, opening_hours, attributes) values
+  ('00000000-0000-4000-8000-000000000400', '00000000-0000-4000-8000-000000000103', 'Midtown Manhattan', 'Halcyon Health', '350 5th Ave, Suite 400, New York, NY 10118', '(212) 555-0142', 'halcyonhealth.com', 0, 'Telehealth service', 'Halcyon Health offers same-day online therapy, psychiatry and primary care, plus in-person visits at our Midtown clinic. In network with Aetna, Cigna and UnitedHealthcare.', $json$[{"day":"mon","opens":"08:00","closes":"20:00"},{"day":"tue","opens":"08:00","closes":"20:00"},{"day":"wed","opens":"08:00","closes":"20:00"},{"day":"thu","opens":"08:00","closes":"20:00"},{"day":"fri","opens":"08:00","closes":"18:00"},{"day":"sat","opens":"09:00","closes":"14:00"},{"day":"sun","closed":true}]$json$::jsonb, array['Online appointments', 'Accepts new patients', 'LGBTQ+ friendly', 'Language: Spanish', 'Telehealth']::text[]),
+  ('00000000-0000-4000-8000-000000000401', '00000000-0000-4000-8000-000000000103', 'Brooklyn Heights', 'Halcyon Health', '75 Court St, Brooklyn, NY 11201', '(718) 555-0190', 'halcyonhealth.com', 1, 'Telehealth service', '', $json$[{"day":"mon","opens":"08:00","closes":"20:00"},{"day":"tue","opens":"08:00","closes":"20:00"},{"day":"wed","opens":"08:00","closes":"20:00"},{"day":"thu","opens":"08:00","closes":"20:00"},{"day":"fri","opens":"08:00","closes":"18:00"}]$json$::jsonb, array['Online appointments', 'Telehealth']::text[]),
+  ('00000000-0000-4000-8000-000000000402', '00000000-0000-4000-8000-000000000103', 'Austin', 'Halcyon Health', '600 Congress Ave, Austin, TX 78701', '(512) 555-0117', 'halcyonhealth.com', 2, 'Telehealth service', '', $json$[{"day":"mon","opens":"08:00","closes":"20:00"},{"day":"tue","opens":"08:00","closes":"20:00"},{"day":"wed","opens":"08:00","closes":"20:00"},{"day":"thu","opens":"08:00","closes":"20:00"},{"day":"fri","opens":"08:00","closes":"18:00"}]$json$::jsonb, array['Online appointments', 'Telehealth']::text[]),
+  ('00000000-0000-4000-8000-000000000403', '00000000-0000-4000-8000-000000000103', 'London', 'Halcyon Health', '10 Finsbury Sq, London EC2A 1AF', '+44 20 7946 0321', 'halcyonhealth.com', 3, 'Telehealth service', '', $json$[]$json$::jsonb, array['Online appointments', 'Telehealth']::text[]);
 
 insert into public.directory_listings (client_id, location_id, directory_key, status, issue, fix_requested_at, checked_at) values
   ('00000000-0000-4000-8000-000000000103', '00000000-0000-4000-8000-000000000400', 'google_business_profile', 'accurate', '', null, ((current_date + time '09:00') at time zone 'America/New_York')),
@@ -368,6 +339,45 @@ insert into public.citation_campaign_directories (client_id, campaign_id, direct
   ('00000000-0000-4000-8000-000000000103', '00000000-0000-4000-8000-000000000503', 'mapquest', 'draft'),
   ('00000000-0000-4000-8000-000000000103', '00000000-0000-4000-8000-000000000503', 'hotfrog', 'draft'),
   ('00000000-0000-4000-8000-000000000103', '00000000-0000-4000-8000-000000000503', 'manta', 'draft');
+
+insert into public.business_questions (client_id, location_id, question, asked_at, answer, answered_at) values
+  ('00000000-0000-4000-8000-000000000103', '00000000-0000-4000-8000-000000000401', 'Do you accept Medicaid?', now() - interval '3 days', null, null),
+  ('00000000-0000-4000-8000-000000000103', '00000000-0000-4000-8000-000000000400', 'Can I see a therapist in Spanish?', now() - interval '1 weeks', 'Yes — 14 of our therapists offer sessions in Spanish. Choose “Spanish” when you book.', now() - interval '3 days'),
+  ('00000000-0000-4000-8000-000000000103', '00000000-0000-4000-8000-000000000402', 'Is there parking?', now() - interval '2 weeks', null, null);
+
+insert into public.review_request_campaigns (client_id, name, channel, message, send_timing, status, sent_count, opened_count, clicked_count, reviews_gained) values
+  ('00000000-0000-4000-8000-000000000103', 'After-visit email · New York', 'email', 'Hi {first name}, thanks for visiting Halcyon Health. Would you take 30 seconds to share how it went? {review link}', 'two_hours_after_visit', 'active', 1840, 1122, 405, 212),
+  ('00000000-0000-4000-8000-000000000103', 'SMS follow-up · Austin', 'sms', 'Hi {first name}, thanks for visiting Halcyon Health. Would you take 30 seconds to share how it went? {review link}', 'next_morning', 'active', 620, 484, 192, 88),
+  ('00000000-0000-4000-8000-000000000103', 'Win-back · lapsed patients', 'email', 'Hi {first name}, thanks for visiting Halcyon Health. Would you take 30 seconds to share how it went? {review link}', 'three_days_after_visit', 'paused', 940, 414, 85, 31);
+
+insert into public.reviews (client_id, author_name, rating, platform, location_id, body, posted_at, reply_text, replied_at) values
+  ('00000000-0000-4000-8000-000000000103', 'Danielle R.', 5, 'Google', '00000000-0000-4000-8000-000000000400', 'Booked a therapist the same day and the session was genuinely helpful. The app is easy to use.', now() - interval '2 hours', null, null),
+  ('00000000-0000-4000-8000-000000000103', 'Marcus T.', 2, 'Google', '00000000-0000-4000-8000-000000000401', 'Waited 3 weeks for a psychiatry appointment. Once I got in, the doctor was great, but the wait was frustrating.', now() - interval '1 day', null, null),
+  ('00000000-0000-4000-8000-000000000103', 'Aisha K.', 4, 'Yelp', '00000000-0000-4000-8000-000000000400', 'Clear pricing and friendly staff. Insurance billing took a while to sort out.', now() - interval '2 days', null, null),
+  ('00000000-0000-4000-8000-000000000103', 'Priyanka S.', 1, 'Google', '00000000-0000-4000-8000-000000000403', 'Couldn’t get through on the phone and my appointment was moved twice.', now() - interval '4 days', null, null),
+  ('00000000-0000-4000-8000-000000000103', 'Tom W.', 5, 'Healthgrades', '00000000-0000-4000-8000-000000000402', 'Dr. Ruiz listened and explained everything. Prescription was at my pharmacy within the hour.', now() - interval '3 days', 'Thank you, Tom — we’ll pass your kind words on to Dr. Ruiz. We’re glad your prescription was ready so quickly.', now() - interval '1 day'),
+  ('00000000-0000-4000-8000-000000000103', 'Leo M.', 5, 'Google', '00000000-0000-4000-8000-000000000401', 'Best telehealth experience I’ve had. Quick, kind, and covered by my insurance.', now() - interval '5 days', 'Thanks so much, Leo! We’re delighted the visit was quick and covered by your insurance. See you next time.', now() - interval '1 day');
+
+insert into public.business_listings (client_id, name, kind, location_id, address, status, rating, review_count, health_score, position) values
+  ('00000000-0000-4000-8000-000000000103', 'Halcyon Health — Midtown', 'clinic', '00000000-0000-4000-8000-000000000400', '350 5th Ave, Suite 400, New York, NY 10118', 'verified', 4.7, 812, 92, 0),
+  ('00000000-0000-4000-8000-000000000103', 'Halcyon Psychiatry — Midtown', 'department', '00000000-0000-4000-8000-000000000400', '350 5th Ave, Suite 400, New York, NY 10118', 'verified', 4.5, 211, 84, 1),
+  ('00000000-0000-4000-8000-000000000103', 'Dr. Ana Ruiz, MD', 'practitioner', '00000000-0000-4000-8000-000000000400', '350 5th Ave, Suite 400, New York, NY 10118', 'verified', 4.9, 96, 88, 2),
+  ('00000000-0000-4000-8000-000000000103', 'Halcyon Health — Brooklyn Heights', 'clinic', '00000000-0000-4000-8000-000000000401', '75 Court St, Brooklyn, NY 11201', 'verified', 4.4, 344, 78, 3),
+  ('00000000-0000-4000-8000-000000000103', 'Halcyon Health — Austin', 'clinic', '00000000-0000-4000-8000-000000000402', '600 Congress Ave, Austin, TX 78701', 'verified', 4.8, 290, 95, 4),
+  ('00000000-0000-4000-8000-000000000103', 'Halcyon Health — London', 'clinic', '00000000-0000-4000-8000-000000000403', '10 Finsbury Sq, London EC2A 1AF', 'pending_verification', 4.1, 121, 70, 5);
+
+insert into public.review_reply_rules (client_id, name, star_ratings, keywords, platforms, action, tone, delay, enabled, replies_sent, position) values
+  ('00000000-0000-4000-8000-000000000103', 'Thank 5-star reviews', array[5]::int[], '{}', '{}', 'post_automatically', 'warm', 'two_hours', true, 118, 0),
+  ('00000000-0000-4000-8000-000000000103', '4 stars: thank and invite back', array[4]::int[], '{}', array['Google', 'Yelp']::text[], 'post_automatically', 'warm', 'four_hours', true, 41, 1),
+  ('00000000-0000-4000-8000-000000000103', 'Mentions waiting or appointments', array[1, 2, 3]::int[], array['wait', 'appointment']::text[], '{}', 'draft_for_approval', 'formal', 'immediately', true, 12, 2),
+  ('00000000-0000-4000-8000-000000000103', '1–2 stars: alert the care team', array[1, 2]::int[], '{}', '{}', 'alert_and_draft', 'formal', 'immediately', true, 7, 3),
+  ('00000000-0000-4000-8000-000000000103', 'Healthgrades reviews', array[1, 2, 3, 4, 5]::int[], '{}', array['Healthgrades']::text[], 'draft_for_approval', 'brief', 'next_business_morning', false, 0, 4);
+
+insert into public.business_posts (client_id, title, body, post_type, call_to_action, location_id, status, scheduled_for, published_at, views, clicks) values
+  ('00000000-0000-4000-8000-000000000103', 'Same-day therapy appointments now open in Brooklyn', 'Same-day therapy appointments now open in Brooklyn', 'update', 'book', '00000000-0000-4000-8000-000000000401', 'published', null, ((current_date - 7 + time '09:00') at time zone 'America/New_York'), 2400, 86),
+  ('00000000-0000-4000-8000-000000000103', '$0 first visit for new Aetna members', '$0 first visit for new Aetna members', 'offer', 'book', null, 'scheduled', ((current_date + 3 + time '09:00') at time zone 'America/New_York'), null, null, null),
+  ('00000000-0000-4000-8000-000000000103', 'Free webinar: back-to-school anxiety', 'Free webinar: back-to-school anxiety', 'event', 'learn_more', '00000000-0000-4000-8000-000000000400', 'scheduled', ((current_date + 11 + time '18:00') at time zone 'America/New_York'), null, null, null),
+  ('00000000-0000-4000-8000-000000000103', 'Flu shots — walk in, no appointment', 'Flu shots — walk in, no appointment', 'update', 'book', '00000000-0000-4000-8000-000000000402', 'draft', null, null, null, null);
 
 insert into public.outreach_prospects (client_id, domain, contact, authority, stage, campaign_name, last_activity, last_activity_at, position) values
   ('00000000-0000-4000-8000-000000000103', 'nerdwallet.com', 'Jamie Fox · Health editor', 92, 'contacted', 'Insurance hub links', 'Sent Sep 30', ((current_date - 3 + time '09:00') at time zone 'America/New_York'), 0),
@@ -583,6 +593,10 @@ on conflict (client_id, key) do update set data = excluded.data, refreshed_at = 
 
 insert into public.client_datasets (client_id, key, data, source, refreshed_at) values
   ('00000000-0000-4000-8000-000000000103', 'citations.consistencyHistory', $json${"months":["Nov","Dec","Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep"],"scores":[38,40,43,45,47,50,52,54,56,59,61]}$json$::jsonb, 'sample', now())
+on conflict (client_id, key) do update set data = excluded.data, refreshed_at = excluded.refreshed_at;
+
+insert into public.client_datasets (client_id, key, data, source, refreshed_at) values
+  ('00000000-0000-4000-8000-000000000103', 'gbp.performance', $json${"kpis":[{"key":"views","label":"Profile views","value":48200,"format":"compact","change":12,"changeSuffix":"%","note":"All locations","explanation":"Times a profile was shown on Search or Maps.","trend":[36000,38000,39000,41000,42000,44000,45000,46000,47000,48200]},{"key":"calls","label":"Calls","value":3140,"format":"count","change":8,"changeSuffix":"%","note":"From the call button","explanation":"Taps on the call button on any profile.","trend":[2600,2700,2700,2800,2900,2900,3000,3000,3100,3140]},{"key":"directions","label":"Directions","value":1980,"format":"count","change":4,"changeSuffix":"%","note":"Route requests","explanation":"Requests for driving or walking directions.","trend":[1700,1750,1800,1820,1850,1880,1900,1920,1950,1980]},{"key":"websiteClicks","label":"Website clicks","value":6420,"format":"count","change":15,"changeSuffix":"%","note":"To halcyonhealth.com","explanation":"Clicks from a profile to the website.","trend":[4600,4800,5000,5200,5400,5600,5800,6000,6200,6420]}],"months":["Oct","Nov","Dec","Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep"],"viewsFromSearch":[22000,23000,25000,24000,27000,28000,30000,31000,33000,32000,35000,36000],"viewsFromMaps":[8000,8000,9000,9000,10000,10000,11000,11000,12000,12000,12000,13000],"actions":{"websiteClicks":6420,"calls":3140,"directions":1980,"bookings":1210}}$json$::jsonb, 'sample', now())
 on conflict (client_id, key) do update set data = excluded.data, refreshed_at = excluded.refreshed_at;
 
 

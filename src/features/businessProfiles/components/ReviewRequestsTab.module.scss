@@ -1,0 +1,27 @@
+@use 'abstracts' as *;
+
+.header {
+  padding: space('3xl') space('4xl') space('md');
+}
+
+.name {
+  color: $ink;
+}
+
+.composerActions {
+  @include split(space('lg'));
+  flex-wrap: wrap;
+}
+
+.buttons {
+  @include cluster(space('sm'));
+}
+
+.preview {
+  @include surface-card(space('xl') space('2xl'));
+  margin: 0;
+  color: $text;
+  font-size: font-size('base');
+  line-height: 1.55;
+  white-space: pre-wrap;
+}

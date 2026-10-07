@@ -2,7 +2,7 @@ import type { CampaignDirectoryStatus, CitationStatus } from '../../../src/domai
 import { DIRECTORY_CATALOG, directoryOf } from '../../../src/domain/citations/directoryCatalog';
 import { DEMO_CLIENT_DATA } from '../prototype/prototypeSampleData';
 import type { SeedContext } from '../SeedContext';
-import type { SqlRow } from '../sql/SqlStatementBuilder';
+import { SqlJson, type SqlRow } from '../sql/SqlStatementBuilder';
 
 const CITATION_STATUS = { Accurate: 'accurate', Pending: 'pending', Inconsistent: 'inconsistent', Duplicate: 'duplicate', Missing: 'missing' } as const;
 const CAMPAIGN_TYPE = { Build: 'build', 'Clean-up': 'clean_up', Aggregators: 'aggregators' } as const;
@@ -28,6 +28,31 @@ const CAMPAIGN_STATUS_FOR: Record<CitationStatus, CampaignDirectoryStatus> = {
 };
 
 export type SampleListing = { locationIndex: number; directoryKey: string; status: CitationStatus; issue: string };
+
+const PRIMARY_CATEGORY = 'Telehealth service';
+const DESCRIPTION =
+  'Halcyon Health offers same-day online therapy, psychiatry and primary care, plus in-person visits at our Midtown clinic. In network with Aetna, Cigna and UnitedHealthcare.';
+/** The prototype's Midtown hours: Mon–Thu 8–20, Fri 8–18, Sat 9–14, closed Sunday. */
+const WEEK_HOURS = [
+  ...['mon', 'tue', 'wed', 'thu'].map((day) => ({ day, opens: '08:00', closes: '20:00' })),
+  { day: 'fri', opens: '08:00', closes: '18:00' },
+  { day: 'sat', opens: '09:00', closes: '14:00' },
+  { day: 'sun', closed: true },
+];
+const MIDTOWN_ATTRIBUTES = ['Online appointments', 'Accepts new patients', 'LGBTQ+ friendly', 'Language: Spanish', 'Telehealth'];
+
+/** Midtown has the prototype's full profile; the other locations are partly filled in, as a real account would be. */
+function sampleProfile(position: number): SqlRow {
+  if (position === 0) {
+    return { primary_category: PRIMARY_CATEGORY, description: DESCRIPTION, opening_hours: new SqlJson(WEEK_HOURS), attributes: MIDTOWN_ATTRIBUTES };
+  }
+  return {
+    primary_category: PRIMARY_CATEGORY,
+    description: '',
+    opening_hours: new SqlJson(position === 3 ? [] : WEEK_HOURS.slice(0, 5)),
+    attributes: ['Online appointments', 'Telehealth'],
+  };
+}
 
 /** Deterministic pseudo-random sequence so every seed run produces the same listings. */
 function seededRandom(seed: number): () => number {
@@ -64,6 +89,7 @@ export class CitationSeed {
       phone,
       website: WEBSITE,
       position,
+      ...sampleProfile(position),
     }));
   }
 

@@ -1,0 +1,29 @@
+@use 'abstracts' as *;
+
+.setting {
+  @include stack(space('sm'));
+}
+
+.preview {
+  width: 100%;
+  height: 280px;
+  border: 1px dashed $border-strong;
+  border-radius: radius('xl');
+  background: $surface-muted;
+}
+
+.code {
+  @include monospace;
+  @include surface-inset;
+  max-height: 160px;
+  margin: 0;
+  overflow: auto;
+  color: $text;
+  white-space: pre-wrap;
+  word-break: break-all;
+}
+
+.footer {
+  @include split(space('lg'));
+  flex-wrap: wrap;
+}

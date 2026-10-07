@@ -1,34 +1,14 @@
 'use client';
 
 import { DatasetBoundary } from '@/components/data/DatasetBoundary';
-import { KpiTile, KpiTileGrid } from '@/components/data/KpiTile/KpiTile';
+import { HeadlineKpiTiles } from '@/components/data/KpiTile/HeadlineKpiTiles';
 import { overviewKpisDataset } from '@/domain/datasets/overviewDatasets';
-import type { PaletteColor } from '@/lib/ui/paletteColor';
-
-const KPI_COLORS: readonly PaletteColor[] = ['chart-1', 'chart-2', 'chart-3', 'chart-6'];
 
 /** The four headline numbers with their trends. */
 export function HeadlineKpis({ clientId }: { clientId: string }) {
   return (
     <DatasetBoundary definition={overviewKpisDataset} ownerId={clientId}>
-      {({ items }) => (
-        <KpiTileGrid>
-          {items.map((kpi, index) => (
-            <KpiTile
-              key={kpi.key}
-              label={kpi.label}
-              value={kpi.value}
-              format={kpi.format}
-              change={kpi.change}
-              changeSuffix={kpi.changeSuffix}
-              note={kpi.note}
-              explanation={kpi.explanation}
-              trend={kpi.trend}
-              color={KPI_COLORS[index % KPI_COLORS.length]}
-            />
-          ))}
-        </KpiTileGrid>
-      )}
+      {({ items }) => <HeadlineKpiTiles kpis={items} />}
     </DatasetBoundary>
   );
 }

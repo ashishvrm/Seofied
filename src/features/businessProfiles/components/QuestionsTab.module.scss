@@ -1,0 +1,47 @@
+@use 'abstracts' as *;
+
+.questions,
+.drafts {
+  @include stack(0);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.question {
+  @include stack(space('sm'));
+  padding: space('xl') 0;
+  border-top: 1px solid $border;
+}
+
+.questionHeader {
+  @include split(space('md'));
+}
+
+.questionText {
+  color: $ink;
+  font-size: font-size('lg');
+}
+
+.answer {
+  margin: 0;
+  color: $text;
+  font-size: font-size('base');
+  line-height: 1.55;
+}
+
+.actions {
+  @include cluster(space('sm'));
+  justify-content: flex-end;
+}
+
+.draft {
+  @include cluster(space('lg'), flex-start);
+  padding: space('lg') 0;
+  border-top: 1px solid $border;
+  cursor: pointer;
+}
+
+.draftText {
+  @include stack(space('2xs'));
+}

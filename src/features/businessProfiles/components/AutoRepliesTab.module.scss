@@ -1,0 +1,45 @@
+@use 'abstracts' as *;
+
+.rules {
+  @include stack(0);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.rule {
+  @include cluster(space('xl'));
+  padding: space('xl') 0;
+  border-top: 1px solid $border;
+}
+
+.paused {
+  opacity: 0.55;
+}
+
+.ruleText {
+  @include stack(space('2xs'));
+  flex: 1;
+  min-width: 0;
+}
+
+.ruleName {
+  color: $ink;
+  font-size: font-size('lg');
+}
+
+.formSection {
+  @include stack(space('sm'));
+}
+
+.checks {
+  @include cluster(space('lg'));
+  flex-wrap: wrap;
+}
+
+.check {
+  @include cluster(space('xs'));
+  color: $text;
+  font-size: font-size('base');
+  cursor: pointer;
+}

@@ -33,3 +33,5 @@ export const headlineKpiSchema = z.object({
   explanation: z.string(),
   trend: z.array(z.number()).min(2),
 });
+
+export type HeadlineKpi = z.infer<typeof headlineKpiSchema>;

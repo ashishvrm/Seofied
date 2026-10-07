@@ -17,6 +17,7 @@ export { TextArea } from './Form/TextArea';
 export { TextInput } from './Form/TextInput';
 export { Cluster, Page, Split, Stack, type Gap } from './Layout/Layout';
 export { LoadingState } from './LoadingState/LoadingState';
+export { ConfirmDialog } from './Modal/ConfirmDialog';
 export { DialogForm, DialogFormColumns } from './Modal/DialogForm';
 export { Modal } from './Modal/Modal';
 export { NoticeBanner } from './NoticeBanner/NoticeBanner';

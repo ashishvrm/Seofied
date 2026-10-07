@@ -35,4 +35,9 @@ export class RolePermissions {
   get canApproveAgentActions(): boolean {
     return this.role === 'strategist' || this.role === 'admin';
   }
+
+  /** Replies to low-star reviews are sensitive: strategists and admins post them, others send them for sign-off. */
+  get canApproveReviewReplies(): boolean {
+    return this.role === 'strategist' || this.role === 'admin';
+  }
 }

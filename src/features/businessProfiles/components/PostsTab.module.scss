@@ -1,0 +1,43 @@
+@use 'abstracts' as *;
+
+.posts {
+  @include stack(0);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.post {
+  @include stack(space('xs'));
+  padding: space('lg') 0;
+  border-top: 1px solid $border;
+}
+
+.badges {
+  @include cluster(space('xs'));
+}
+
+.postTitle {
+  color: $ink;
+  font-size: font-size('lg');
+}
+
+.postFooter {
+  @include split(space('sm'));
+}
+
+.fields {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+  gap: space('lg');
+}
+
+.actions {
+  @include cluster(space('sm'));
+  justify-content: flex-end;
+}
+
+/** Buttons inside a stacked card keep their natural width. */
+.inlineAction {
+  align-self: flex-start;
+}
