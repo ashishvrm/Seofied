@@ -1,0 +1,73 @@
+@use 'abstracts' as *;
+
+.map {
+  height: 420px;
+  overflow: hidden;
+  border-radius: radius('xl');
+  background: $surface-muted;
+  font-family: $font-sans;
+
+  :global(.leaflet-tile-pane) {
+    filter: saturate(0.3) brightness(1.04);
+  }
+
+  :global(.leaflet-tooltip) {
+    border: 0;
+    border-radius: radius('md');
+    box-shadow: $shadow-raised;
+    color: $ink;
+    font-family: inherit;
+    font-size: font-size('sm');
+  }
+
+  :global(.leaflet-control-attribution) {
+    font-size: font-size('2xs');
+  }
+
+  @include below('sm') {
+    height: 320px;
+  }
+}
+
+:global([data-theme='dark']) .map :global(.leaflet-tile-pane) {
+  filter: invert(1) hue-rotate(180deg) brightness(0.8) contrast(0.9) saturate(0.5);
+}
+
+.picking {
+  cursor: crosshair;
+}
+
+.pin {
+  @include center-content;
+  box-sizing: border-box;
+  width: var(--pin-size);
+  height: var(--pin-size);
+  border: 2px solid #{$surface};
+  border-radius: radius('round');
+  box-shadow: $shadow-raised;
+  color: $on-ink;
+  font-size: font-size('sm');
+  font-weight: weight('medium');
+}
+
+.top-three {
+  background: $success;
+}
+
+.first-page {
+  background: $chart-4;
+}
+
+.second-page {
+  background: $chart-5;
+}
+
+.not-ranking {
+  background: $border-strong;
+  color: $ink;
+}
+
+.centre {
+  fill: $surface;
+  stroke: $ink;
+}

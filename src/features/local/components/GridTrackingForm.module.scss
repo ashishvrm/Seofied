@@ -1,0 +1,70 @@
+@use 'abstracts' as *;
+
+.form {
+  @include stack(space('2xl'));
+}
+
+.columns {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+  gap: space('4xl');
+}
+
+.column {
+  @include stack(space('md'));
+  align-content: start;
+}
+
+.keywords {
+  @include cluster(space('xs'));
+  flex-wrap: wrap;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.keyword {
+  @include cluster(space('2xs'));
+  padding: space('2xs') space('xs') space('2xs') space('lg');
+  border-radius: radius('pill');
+  background: $tint;
+  color: $ink;
+  font-size: font-size('md');
+}
+
+.remove {
+  @include reset-button;
+  @include focus-ring;
+  @include circle(20px);
+  color: $text-muted;
+  font-size: font-size('lg');
+  line-height: 1;
+
+  &:hover {
+    background: $tint-strong;
+    color: $ink;
+  }
+}
+
+.addKeyword {
+  @include cluster(space('sm'));
+}
+
+.footer {
+  @include split(space('lg'));
+  flex-wrap: wrap;
+  padding-top: space('lg');
+  border-top: 1px solid $border;
+}
+
+.cost {
+  @include text-caption;
+}
+
+.overQuota {
+  color: $danger;
+}
+
+.actions {
+  @include cluster(space('sm'));
+}

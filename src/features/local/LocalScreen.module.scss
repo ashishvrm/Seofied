@@ -1,0 +1,9 @@
+@use 'abstracts' as *;
+
+.trackingHeader {
+  @include split(space('lg'));
+}
+
+.trackingSummary {
+  @include stack(space('2xs'));
+}

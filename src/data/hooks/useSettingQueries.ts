@@ -32,7 +32,7 @@ export function useSetting<TDefinition extends SettingDefinition>(definition: TD
   return {
     value: (query.data ?? definition.defaultValue) as SettingValue<TDefinition>,
     isLoading: query.isPending,
-    save: (value: SettingValue<TDefinition>) => mutation.mutate(value),
+    save: (value: SettingValue<TDefinition>, callbacks?: { onSuccess?: () => void; onError?: () => void }) => mutation.mutate(value, callbacks),
     isSaving: mutation.isPending,
   };
 }

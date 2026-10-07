@@ -1,0 +1,30 @@
+@use 'abstracts' as *;
+
+.section {
+  @include stack(space('lg'));
+}
+
+.grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+  gap: space('2xl');
+}
+
+.meta {
+  @include split(space('sm'));
+}
+
+.headline {
+  margin: 0;
+  color: $chart-2;
+  font-size: font-size('xl');
+  font-weight: weight('regular');
+  line-height: 1.35;
+}
+
+.description {
+  margin: 0;
+  color: $text;
+  font-size: font-size('base');
+  line-height: 1.5;
+}

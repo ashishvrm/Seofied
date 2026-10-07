@@ -1,0 +1,14 @@
+@use 'abstracts' as *;
+
+.legend {
+  @include cluster(space('2xl'));
+  flex-wrap: wrap;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.legendItem {
+  @include cluster(space('xs'));
+  @include text-caption;
+}

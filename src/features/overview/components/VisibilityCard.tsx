@@ -5,10 +5,9 @@ import { DatasetBoundary } from '@/components/data/DatasetBoundary';
 import { AccentedText, Card, CardHeader } from '@/components/ui';
 import type { DatasetValue } from '@/domain/datasets/DatasetDefinition';
 import { overviewVisibilityTrendDataset } from '@/domain/datasets/overviewDatasets';
-import type { PaletteColor } from '@/lib/ui/paletteColor';
+import { competitorColor } from '@/lib/ui/paletteColor';
 import { visibilityHeadline } from '../overviewHeadlines';
 
-const COMPETITOR_COLORS: readonly PaletteColor[] = ['chart-4', 'chart-3', 'chart-6', 'chart-5'];
 
 /** Client and competitor lines over 12 months, plus a dashed 3-month forecast. */
 function toSeries(trend: DatasetValue<typeof overviewVisibilityTrendDataset>): TrendSeries[] {
@@ -19,7 +18,7 @@ function toSeries(trend: DatasetValue<typeof overviewVisibilityTrendDataset>): T
     { name: 'Forecast', color: 'chart-1', values: [...actualPadding, ...trend.forecastValues], style: 'dashed' },
     ...trend.competitors.map((competitor, index) => ({
       name: competitor.domain,
-      color: COMPETITOR_COLORS[index % COMPETITOR_COLORS.length],
+      color: competitorColor(index),
       values: [...competitor.values, ...forecastPadding],
       weight: 'thin' as const,
     })),

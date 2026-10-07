@@ -42,3 +42,26 @@ export const INTEGRATION_CATALOG: readonly IntegrationDefinition[] = [
 export function findIntegration(key: string): IntegrationDefinition | undefined {
   return INTEGRATION_CATALOG.find((integration) => integration.key === key);
 }
+
+export function integrationDefinition(key: string): IntegrationDefinition {
+  const integration = findIntegration(key);
+  if (!integration) throw new Error(`Unknown integration "${key}"`);
+  return integration;
+}
+
+/** The permissions a connection asks for; the last one lets Seofied change things in the connected tool. */
+export const INTEGRATION_SCOPES = ['Read reports and metrics', 'Read the list of properties and accounts', 'Write access (publish, create tickets)'] as const;
+export type IntegrationScope = (typeof INTEGRATION_SCOPES)[number];
+export const DEFAULT_INTEGRATION_SCOPES: readonly IntegrationScope[] = INTEGRATION_SCOPES.slice(0, 2);
+
+/** A workspace's connection to one service. */
+export type IntegrationConnection = {
+  providerKey: string;
+  isConnected: boolean;
+  statusDetail: string;
+  connectedAt: string | null;
+};
+
+export function isConnected(connections: readonly IntegrationConnection[], providerKey: string): boolean {
+  return connections.some((connection) => connection.providerKey === providerKey && connection.isConnected);
+}

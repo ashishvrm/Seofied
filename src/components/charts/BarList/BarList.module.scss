@@ -1,0 +1,55 @@
+@use 'abstracts' as *;
+
+.list {
+  @include stack(space('md'));
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.row {
+  display: grid;
+  grid-template-columns: minmax(90px, 0.9fr) 1.4fr auto;
+  gap: space('lg');
+  align-items: center;
+  font-size: font-size('md');
+}
+
+.withTrailing .row {
+  grid-template-columns: minmax(90px, 0.9fr) 1.4fr auto 56px;
+}
+
+.trailing {
+  text-align: right;
+}
+
+.label {
+  @include truncate;
+  color: $text-muted;
+}
+
+.track {
+  height: 8px;
+  border-radius: radius('pill');
+  background: $tint;
+}
+
+.bar {
+  display: block;
+  width: var(--bar-share);
+  height: 100%;
+  border-radius: inherit;
+  background: var(--bar-color, #{$ink-soft});
+}
+
+.value {
+  @include metric(font-size('md'));
+  min-width: 44px;
+  text-align: right;
+}
+
+.highlighted .label,
+.highlighted .value {
+  color: $ink;
+  font-weight: weight('medium');
+}

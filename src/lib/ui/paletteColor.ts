@@ -30,3 +30,10 @@ export const CATEGORY_COLORS: readonly PaletteColor[] = ['chart-2', 'chart-3', '
 export function categoryColor(index: number): PaletteColor {
   return CATEGORY_COLORS[index % CATEGORY_COLORS.length];
 }
+
+/** Colors for competitors next to the client, who is always chart-1, so the client never shares a color. */
+const COMPETITOR_COLORS: readonly PaletteColor[] = ['chart-4', 'chart-3', 'chart-6', 'chart-5', 'chart-2'];
+
+export function competitorColor(index: number): PaletteColor {
+  return COMPETITOR_COLORS[index % COMPETITOR_COLORS.length];
+}

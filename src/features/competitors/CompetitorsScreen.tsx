@@ -13,12 +13,11 @@ import { competitorLandscapeDataset, competitorMovesDataset } from '@/domain/dat
 import { overviewStrengthsDataset, overviewVisibilityTrendDataset } from '@/domain/datasets/overviewDatasets';
 import { formatNumber, formatShortDate, pluralize } from '@/lib/format/formatters';
 import { classNames } from '@/lib/ui/classNames';
+import { competitorColor } from '@/lib/ui/paletteColor';
 import { useActiveClient } from '../workspace/ActiveClientProvider';
 import { useWorkspace } from '../workspace/WorkspaceProvider';
 import { HeadToHead } from './components/HeadToHead';
 import styles from './CompetitorsScreen.module.scss';
-
-const COMPETITOR_COLORS = ['chart-4', 'chart-3', 'chart-6', 'chart-5', 'chart-2'] as const;
 
 /** The competitors the client watches: who leads, who's growing, head-to-head and their latest moves. */
 export function CompetitorsScreen() {
@@ -96,7 +95,7 @@ function CompetitorOverview({ landscape }: { landscape: CompetitorLandscape }) {
                   { name: 'You', color: 'chart-1', values: trend.clientValues, filled: true },
                   ...trend.competitors.map((competitor, index) => ({
                     name: competitor.domain,
-                    color: COMPETITOR_COLORS[index % COMPETITOR_COLORS.length],
+                    color: competitorColor(index),
                     values: competitor.values,
                     weight: 'thin' as const,
                   })),

@@ -1,0 +1,23 @@
+@use 'abstracts' as *;
+
+.header {
+  padding: space('3xl') space('4xl') space('lg');
+}
+
+.keyword {
+  color: $ink;
+}
+
+.bidders {
+  @include cluster(space('xs'));
+}
+
+.you {
+  @include text-meta;
+  margin-left: space('2xs');
+}
+
+.advice {
+  @include cluster(space('sm'));
+  flex-wrap: wrap;
+}
