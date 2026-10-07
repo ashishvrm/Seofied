@@ -2,7 +2,7 @@
 
 import { useQueryClient } from '@tanstack/react-query';
 import { useRouter } from 'next/navigation';
-import { createContext, useContext, useEffect, useMemo, type ReactNode } from 'react';
+import { createContext, useContext, useEffect, useMemo, useRef, type ReactNode } from 'react';
 import { Button, LoadingState, Stack, Text } from '@/components/ui';
 import { useRepositories } from '@/data/DataProvider';
 import { useClientsQuery, useSessionQuery } from '@/data/hooks/useSessionQueries';
@@ -32,14 +32,22 @@ export function WorkspaceProvider({ children }: { children: ReactNode }) {
   const session = lookup?.kind === 'ready' ? lookup.session : undefined;
   const clientsQuery = useClientsQuery(session?.membership.workspaceId);
 
+  // Sending someone away is disruptive, so "no workspace" must be seen twice in a row before acting
+  // (a single empty answer can come from a request that briefly lacked the session token).
+  const hasRecheckedMissingWorkspace = useRef(false);
+  const { isFetching: isFetchingSession, refetch: refetchSession } = sessionQuery;
   useEffect(() => {
     // Only act on a fresh answer: a cached one may predate a sign-in that just happened.
-    if (!lookup || sessionQuery.isFetching || lookup.kind === 'ready') return;
+    if (!lookup || isFetchingSession || lookup.kind === 'ready') return;
+    if (lookup.kind === 'no_workspace' && !hasRecheckedMissingWorkspace.current) {
+      hasRecheckedMissingWorkspace.current = true;
+      void refetchSession();
+      return;
+    }
     queryClient.clear();
     router.replace(lookup.kind === 'no_workspace' ? `${routes.signIn()}?error=no_workspace` : routes.signIn());
-  }, [lookup, queryClient, router, sessionQuery.isFetching]);
+  }, [isFetchingSession, lookup, queryClient, refetchSession, router]);
 
-  const { refetch: refetchSession } = sessionQuery;
   useEffect(() => {
     // An expired or revoked session (or signing out in another tab) returns the person to sign-in.
     const { data } = getBrowserSupabase().auth.onAuthStateChange((event) => {

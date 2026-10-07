@@ -56,7 +56,8 @@ export class ServerConfig {
   }
 
   static get logDirectory(): string {
-    return path.resolve(process.cwd(), ServerConfig.environment.LOG_DIR || 'logs');
+    // The log folder is chosen at runtime; tell the bundler not to trace the project for it.
+    return path.resolve(/* turbopackIgnore: true */ process.cwd(), ServerConfig.environment.LOG_DIR || 'logs');
   }
 
   static get logRetentionDays(): number {
