@@ -1,11 +1,5 @@
 /** Helpers that turn the prototype's display strings back into raw values. */
 
-/** "$412" → 41200 (cents). Anything without a number ("—", "Included") → 0. */
-export function parseDollarsToCents(label: string): number {
-  const match = /\$([\d,.]+)/.exec(label);
-  return match ? Math.round(Number(match[1].replace(/,/g, '')) * 100) : 0;
-}
-
 /** "Mental health" → "mental_health". */
 export function toSnakeCase(text: string): string {
   return text

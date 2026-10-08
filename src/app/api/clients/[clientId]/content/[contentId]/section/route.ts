@@ -1,5 +1,5 @@
 import { isFaqHeading, sectionRequestSchema } from '@/domain/writer/articlePlan';
-import { createAiTextGenerator } from '@/server/ai/createAiTextGenerator';
+import { AiProviderResolver } from '@/server/ai/AiProviderResolver';
 import { ContentPieceStore } from '@/server/content/ContentPieceStore';
 import { ContentWritingService } from '@/server/content/ContentWritingService';
 import { parseContentRouteParams, type ContentRouteParams } from '@/server/content/contentRouteParams';
@@ -19,7 +19,7 @@ export const POST = new ApiRoute({
   const piece = await new ContentPieceStore(supabase).loadForEditing(clientId, contentId);
   const heading = piece.briefOutline[body.sectionIndex];
   if (!heading) throw new NotFoundError('That section isn’t in the outline any more.');
-  const section = await new ContentWritingService(createAiTextGenerator()).writeSection(
+  const section = await new ContentWritingService(await new AiProviderResolver(supabase).forClient(clientId, 'writing')).writeSection(
     piece,
     { heading, targetWords: body.targetWords, isFirst: body.sectionIndex === 0, isFaq: isFaqHeading(heading) },
     { tone: body.tone, audience: body.audience },

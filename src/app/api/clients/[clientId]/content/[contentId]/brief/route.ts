@@ -1,4 +1,4 @@
-import { createAiTextGenerator } from '@/server/ai/createAiTextGenerator';
+import { AiProviderResolver } from '@/server/ai/AiProviderResolver';
 import { ContentPieceStore } from '@/server/content/ContentPieceStore';
 import { ContentWritingService } from '@/server/content/ContentWritingService';
 import { parseContentRouteParams, type ContentRouteParams } from '@/server/content/contentRouteParams';
@@ -13,7 +13,7 @@ export const POST = new ApiRoute({
   const { clientId, contentId } = parseContentRouteParams(params);
   const store = new ContentPieceStore(supabase);
   const piece = await store.loadForEditing(clientId, contentId);
-  const brief = await new ContentWritingService(createAiTextGenerator()).buildBrief(piece);
+  const brief = await new ContentWritingService(await new AiProviderResolver(supabase).forClient(clientId, 'writing')).buildBrief(piece);
   await store.saveBrief(contentId, brief);
   log.info('Content brief built', { clientId, contentId, sections: brief.outline.length });
   return brief;

@@ -4,7 +4,7 @@ begin;
 
 -- workspace
 insert into public.workspaces (id, name, plan) values
-  ('00000000-0000-4000-8000-000000000001', 'Northwind Agency', 'Enterprise');
+  ('00000000-0000-4000-8000-000000000001', 'Northwind Agency', 'enterprise');
 
 insert into public.clients (id, workspace_id, name, industry, primary_domain, markets, status_note, attention_level, sites_count, visibility_score, visibility_change, page_one_keywords, health_score, ai_share, position) values
   ('00000000-0000-4000-8000-000000000100', '00000000-0000-4000-8000-000000000001', 'Meridian Hotels', 'Travel & hospitality', null, array['United States']::text[], 'A template release removed page headings on 1,900 hotel pages.', 3, 4, 25.1, -3.8, 1775, 69, 12, 0),
@@ -72,22 +72,22 @@ insert into public.integrations (workspace_id, provider_key, connected, status_d
   ('00000000-0000-4000-8000-000000000001', 'hubspot', false, '', null),
   ('00000000-0000-4000-8000-000000000001', 'salesforce', false, '', null);
 
-insert into public.ai_provider_settings (workspace_id, provider, enabled, key_hint, monthly_spend_cents) values
-  ('00000000-0000-4000-8000-000000000001', 'seofied', true, '', 0),
-  ('00000000-0000-4000-8000-000000000001', 'claude', true, '3f9a', 41200),
-  ('00000000-0000-4000-8000-000000000001', 'openai', true, 'a12c', 18600),
-  ('00000000-0000-4000-8000-000000000001', 'perplexity', true, '77d0', 9400),
-  ('00000000-0000-4000-8000-000000000001', 'gemini', false, '', 0),
-  ('00000000-0000-4000-8000-000000000001', 'azure', false, '', 0),
-  ('00000000-0000-4000-8000-000000000001', 'bedrock', false, '', 0),
-  ('00000000-0000-4000-8000-000000000001', 'mistral', false, '', 0);
+insert into public.ai_provider_settings (workspace_id, provider, enabled, key_hint) values
+  ('00000000-0000-4000-8000-000000000001', 'seofied', true, ''),
+  ('00000000-0000-4000-8000-000000000001', 'claude', false, ''),
+  ('00000000-0000-4000-8000-000000000001', 'openai', false, ''),
+  ('00000000-0000-4000-8000-000000000001', 'perplexity', false, ''),
+  ('00000000-0000-4000-8000-000000000001', 'gemini', false, ''),
+  ('00000000-0000-4000-8000-000000000001', 'azure', false, ''),
+  ('00000000-0000-4000-8000-000000000001', 'bedrock', false, ''),
+  ('00000000-0000-4000-8000-000000000001', 'mistral', false, '');
 
 insert into public.ai_job_routing (workspace_id, job, provider) values
-  ('00000000-0000-4000-8000-000000000001', 'copilot', 'claude'),
-  ('00000000-0000-4000-8000-000000000001', 'research', 'perplexity'),
-  ('00000000-0000-4000-8000-000000000001', 'writing', 'claude'),
-  ('00000000-0000-4000-8000-000000000001', 'replies', 'openai'),
-  ('00000000-0000-4000-8000-000000000001', 'narratives', 'claude'),
+  ('00000000-0000-4000-8000-000000000001', 'copilot', 'seofied'),
+  ('00000000-0000-4000-8000-000000000001', 'research', 'seofied'),
+  ('00000000-0000-4000-8000-000000000001', 'writing', 'seofied'),
+  ('00000000-0000-4000-8000-000000000001', 'replies', 'seofied'),
+  ('00000000-0000-4000-8000-000000000001', 'narratives', 'seofied'),
   ('00000000-0000-4000-8000-000000000001', 'agents', 'seofied');
 
 insert into public.api_keys (workspace_id, name, key_prefix, key_hash, last_used_at, created_at) values

@@ -1,5 +1,5 @@
 import { z } from 'zod';
-import { createAiTextGenerator } from '@/server/ai/createAiTextGenerator';
+import { AiProviderResolver } from '@/server/ai/AiProviderResolver';
 import { ClientAccessGuard } from '@/server/clients/ClientAccessGuard';
 import { ApiRoute } from '@/server/http/ApiRoute';
 import { OpportunityQueryInterpreter } from '@/server/opportunities/OpportunityQueryInterpreter';
@@ -16,6 +16,7 @@ export const POST = new ApiRoute({
   body: interpretRequestSchema,
   rateLimit: { limit: 20, windowMs: 60_000 },
 }).handle<{ clientId: string }>(async ({ params, body, supabase }) => {
-  await new ClientAccessGuard(supabase).requireMember(ClientAccessGuard.parseClientId(params.clientId));
-  return new OpportunityQueryInterpreter(createAiTextGenerator()).interpret(body.request, body.topics);
+  const clientId = ClientAccessGuard.parseClientId(params.clientId);
+  await new ClientAccessGuard(supabase).requireMember(clientId);
+  return new OpportunityQueryInterpreter(await new AiProviderResolver(supabase).forClient(clientId, 'research')).interpret(body.request, body.topics);
 });

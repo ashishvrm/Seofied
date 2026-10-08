@@ -1,5 +1,5 @@
 import { z } from 'zod';
-import { createAiTextGenerator } from '@/server/ai/createAiTextGenerator';
+import { AiProviderResolver } from '@/server/ai/AiProviderResolver';
 import { ClientAccessGuard } from '@/server/clients/ClientAccessGuard';
 import { NotFoundError } from '@/server/http/ApiError';
 import { ApiRoute } from '@/server/http/ApiRoute';
@@ -15,7 +15,11 @@ export const POST = new ApiRoute({
   const prospectId = z.uuid().safeParse(params.prospectId);
   if (!prospectId.success) throw new NotFoundError('That prospect no longer exists.');
   await new ClientAccessGuard(supabase).requireEditor(clientId);
-  const draft = await new OutreachWritingService(createAiTextGenerator(), supabase).draftFollowUp(clientId, prospectId.data, user.id);
+  const draft = await new OutreachWritingService(await new AiProviderResolver(supabase).forClient(clientId, 'replies'), supabase).draftFollowUp(
+    clientId,
+    prospectId.data,
+    user.id,
+  );
   log.info('Outreach follow-up drafted', { clientId, prospectId: prospectId.data, characters: draft.length });
   return { draft };
 });

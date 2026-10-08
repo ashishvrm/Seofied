@@ -1,5 +1,5 @@
 import { outlineRequestSchema } from '@/domain/writer/articlePlan';
-import { createAiTextGenerator } from '@/server/ai/createAiTextGenerator';
+import { AiProviderResolver } from '@/server/ai/AiProviderResolver';
 import { ClientAccessGuard } from '@/server/clients/ClientAccessGuard';
 import { ArticleResearchService } from '@/server/content/ArticleResearchService';
 import { WritingClientStore } from '@/server/content/WritingClientStore';
@@ -16,7 +16,7 @@ export const POST = new ApiRoute({
 }).handle<{ clientId: string }>(async ({ params, body, supabase, log }) => {
   const clientId = ClientAccessGuard.parseClientId(params.clientId);
   const client = await new WritingClientStore(supabase).loadForEditing(clientId);
-  const sections = await new ArticleResearchService(createAiTextGenerator()).outline(client, body);
+  const sections = await new ArticleResearchService(await new AiProviderResolver(supabase).forClient(clientId, 'writing')).outline(client, body);
   log.info('Article outlined', { clientId, sections: sections.length });
   return { sections };
 });

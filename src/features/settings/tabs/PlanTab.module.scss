@@ -1,0 +1,31 @@
+@use 'abstracts' as *;
+
+.plans {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  gap: space('2xl');
+}
+
+.plan {
+  @include stack(space('sm'));
+}
+
+.planHeader {
+  @include split(space('sm'));
+}
+
+.planName {
+  @include text-label;
+  color: $ink;
+}
+
+.price {
+  @include metric(26px);
+}
+
+.features {
+  @include stack(space('xs'));
+  margin: space('sm') 0 0;
+  padding-left: space('3xl');
+  color: $text-muted;
+}

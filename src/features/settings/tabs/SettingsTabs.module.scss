@@ -1,0 +1,85 @@
+@use 'abstracts' as *;
+
+// Shared layout for the settings tabs: labelled forms, rows of items with actions, and notes.
+
+.form {
+  @include stack(space('lg'));
+  max-width: 520px;
+}
+
+.formActions {
+  @include cluster(space('sm'));
+}
+
+.list {
+  @include stack(0);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.row {
+  @include split(space('lg'));
+  flex-wrap: wrap;
+  padding: space('lg') 0;
+  border-top: 1px solid $border;
+
+  &:first-child {
+    border-top: 0;
+  }
+}
+
+.rowText {
+  @include stack(space('3xs'));
+  flex: 1;
+  min-width: 200px;
+}
+
+.rowTitle {
+  @include cluster(space('sm'));
+  color: $ink;
+}
+
+.rowActions {
+  @include cluster(space('sm'));
+  flex-wrap: wrap;
+}
+
+.secret {
+  @include monospace;
+  @include surface-inset(space('lg'));
+  overflow-wrap: anywhere;
+  color: $ink;
+}
+
+.qrCode {
+  width: 180px;
+  height: 180px;
+  border-radius: radius('md');
+  // Scanners need dark modules on white, in either theme.
+  background: #fff;
+}
+
+.code {
+  @include monospace;
+  @include surface-inset(space('lg'));
+  margin: 0;
+  overflow-x: auto;
+  font-size: font-size('sm');
+  white-space: pre;
+}
+
+.grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
+  gap: space('lg');
+}
+
+.strong {
+  color: $ink;
+}
+
+// Compact selects in rows still show their longest option ("Anthropic Claude", "Client viewer").
+.rowSelect {
+  min-width: 170px;
+}

@@ -3,7 +3,6 @@ import { DEMO_CLIENT_DATA, DEMO_CLIENT_ROWS, DEMO_WORKSPACE_DATA } from '../prot
 import { prototypeTuples } from '../prototype/prototypeTuples';
 import type { SeedContext, SeedModule } from '../SeedContext';
 import { SqlExpression, type SqlRow } from '../sql/SqlStatementBuilder';
-import { parseDollarsToCents } from '../sql/sampleParsing';
 import { INTEGRATION_CATALOG } from '../../../src/domain/integrations/integrationCatalog';
 
 type WorkspaceRole = 'client_viewer' | 'analyst' | 'strategist' | 'admin';
@@ -25,7 +24,7 @@ export class WorkspaceSeed implements SeedModule {
 
   statements(context: SeedContext): string[] {
     return [
-      context.sql.insert('workspaces', [{ id: context.ids.workspaceId, name: 'Northwind Agency', plan: 'Enterprise' }]),
+      context.sql.insert('workspaces', [{ id: context.ids.workspaceId, name: 'Northwind Agency', plan: 'enterprise' }]),
       context.sql.insert('clients', this.clients(context)),
       context.sql.insert('team_members', this.teamMembers(context)),
       this.ownerStatement(context),
@@ -125,18 +124,21 @@ where coalesce(current_setting('seed.owner_email', true), '') <> '';\n`;
     });
   }
 
+  /**
+   * Providers start without keys (keys are encrypted with the server's secret, so a seed can't hold
+   * one): only the built-in Seofied AI is on, and every job uses it until an admin adds a key.
+   */
   private aiProviders(context: SeedContext): SqlRow[] {
-    return prototypeTuples.aiProviders.map(([provider, , , maskedKey, enabled]) => ({
+    return prototypeTuples.aiProviders.map(([provider]) => ({
       workspace_id: context.ids.workspaceId,
       provider,
-      enabled: Boolean(enabled),
-      key_hint: maskedKey.includes('••••') ? maskedKey.split('••••')[1] : '',
-      monthly_spend_cents: parseDollarsToCents(DEMO_WORKSPACE_DATA.AIP_SPEND[provider as keyof typeof DEMO_WORKSPACE_DATA.AIP_SPEND]),
+      enabled: provider === 'seofied',
+      key_hint: '',
     }));
   }
 
   private aiJobRouting(context: SeedContext): SqlRow[] {
-    return DEMO_WORKSPACE_DATA.AIP_JOBS.map(([job, , provider]) => ({ workspace_id: context.ids.workspaceId, job, provider }));
+    return DEMO_WORKSPACE_DATA.AIP_JOBS.map(([job]) => ({ workspace_id: context.ids.workspaceId, job, provider: 'seofied' }));
   }
 
   /** Sample keys are not usable: only a hash of a random value is stored, exactly like real keys. */

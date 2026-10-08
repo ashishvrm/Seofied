@@ -1,5 +1,5 @@
 import { z } from 'zod';
-import { createAiTextGenerator } from '@/server/ai/createAiTextGenerator';
+import { AiProviderResolver } from '@/server/ai/AiProviderResolver';
 import { CopilotContextLoader } from '@/server/copilot/CopilotContextLoader';
 import { CopilotService } from '@/server/copilot/CopilotService';
 import { ApiRoute } from '@/server/http/ApiRoute';
@@ -20,8 +20,10 @@ export const POST = new ApiRoute({
   auth: 'user',
   body: askCopilotSchema,
   rateLimit: { limit: 20, windowMs: 60_000 },
-}).handle(async ({ body, supabase }) => {
-  const copilot = new CopilotService(createAiTextGenerator(), new CopilotContextLoader(supabase));
+}).handle(async ({ body, user, supabase }) => {
+  const resolver = new AiProviderResolver(supabase);
+  const generator = body.clientId ? await resolver.forClient(body.clientId, 'copilot') : await resolver.forUser(user.id, 'copilot');
+  const copilot = new CopilotService(generator, new CopilotContextLoader(supabase));
   return copilot.answer({
     question: body.question,
     clientId: body.clientId,

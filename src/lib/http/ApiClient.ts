@@ -20,6 +20,10 @@ export class ApiClient {
     return this.request<TResponse>(path, { method: 'POST', body: JSON.stringify(body) });
   }
 
+  async put<TResponse>(path: string, body: unknown): Promise<TResponse> {
+    return this.request<TResponse>(path, { method: 'PUT', body: JSON.stringify(body) });
+  }
+
   async delete<TResponse>(path: string): Promise<TResponse> {
     return this.request<TResponse>(path, { method: 'DELETE' });
   }

@@ -191,6 +191,7 @@ export type Database = {
           enabled: boolean;
           encrypted_key: string | null;
           key_hint: string;
+          model: string;
           monthly_spend_cents: number;
           provider: Database['public']['Enums']['ai_provider'];
           updated_at: string;
@@ -200,6 +201,7 @@ export type Database = {
           enabled?: boolean;
           encrypted_key?: string | null;
           key_hint?: string;
+          model?: string;
           monthly_spend_cents?: number;
           provider: Database['public']['Enums']['ai_provider'];
           updated_at?: string;
@@ -209,6 +211,7 @@ export type Database = {
           enabled?: boolean;
           encrypted_key?: string | null;
           key_hint?: string;
+          model?: string;
           monthly_spend_cents?: number;
           provider?: Database['public']['Enums']['ai_provider'];
           updated_at?: string;
@@ -2082,6 +2085,11 @@ export type Database = {
       [_ in never]: never;
     };
     Functions: {
+      api_client_keywords: {
+        Args: { p_client_id: string; p_key_hash: string };
+        Returns: Json;
+      };
+      api_clients: { Args: { p_key_hash: string }; Returns: Json };
       can_edit_client: { Args: { p_client_id: string }; Returns: boolean };
       create_citation_campaign: {
         Args: {

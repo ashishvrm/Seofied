@@ -1,6 +1,6 @@
 'use client';
 
-import { useQuery } from '@tanstack/react-query';
+import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useRepositories } from '../DataProvider';
 import { queryKeys } from '../queryKeys';
 
@@ -17,5 +17,16 @@ export function useClientsQuery(workspaceId: string | undefined) {
     queryKey: queryKeys.clients(workspaceId ?? 'none'),
     queryFn: () => repositories.clients.listForWorkspace(workspaceId as string),
     enabled: Boolean(workspaceId),
+  });
+}
+
+/** Saves the person's name and job title, then refreshes the session that shows them. */
+export function useUpdateProfile(userId: string) {
+  const repositories = useRepositories();
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationKey: ['profile', 'update'],
+    mutationFn: (changes: { fullName: string; jobTitle: string }) => repositories.session.updateProfile(userId, changes),
+    onSettled: () => queryClient.invalidateQueries({ queryKey: queryKeys.session() }),
   });
 }

@@ -18,6 +18,8 @@ const serverEnvironmentSchema = z.object({
     .or(z.literal('').transform(() => undefined)),
   LOG_DIR: z.string().trim().optional(),
   LOG_RETENTION_DAYS: z.coerce.number().int().positive().optional(),
+  /** 32 random bytes, base64: encrypts workspace secrets such as AI provider keys. */
+  SECRETS_ENCRYPTION_KEY: z.string().trim().optional(),
 });
 
 type ServerEnvironment = z.infer<typeof serverEnvironmentSchema>;
@@ -49,6 +51,12 @@ export class ServerConfig {
   /** Used when the main model stays overloaded after retries. */
   static get geminiFallbackModel(): string {
     return ServerConfig.environment.GEMINI_FALLBACK_MODEL || DEFAULT_GEMINI_FALLBACK_MODEL;
+  }
+
+  /** The key that seals stored secrets, or null when none is configured. */
+  static get secretsEncryptionKey(): Buffer | null {
+    const encoded = ServerConfig.environment.SECRETS_ENCRYPTION_KEY;
+    return encoded ? Buffer.from(encoded, 'base64') : null;
   }
 
   static get logLevel(): LogLevel {

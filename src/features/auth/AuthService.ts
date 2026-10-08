@@ -88,6 +88,44 @@ export class AuthService {
     if (error) throw new AuthFlowError('That code didn’t work. Try the newest one from your app.');
   }
 
+  /** The person's verified authenticator apps (Settings → Profile). */
+  async listAuthenticators(): Promise<{ id: string; name: string; createdAt: string }[]> {
+    const { data, error } = await this.supabase.auth.mfa.listFactors();
+    if (error) throw this.toFlowError('List second factors', error);
+    return data.totp.map((factor) => ({ id: factor.id, name: factor.friendly_name || 'Authenticator app', createdAt: factor.created_at }));
+  }
+
+  /** Starts adding an authenticator app: returns the QR code to scan and the setup key to type instead. */
+  async enrollAuthenticator(): Promise<{ factorId: string; qrCode: string; secret: string }> {
+    await this.removeUnverifiedAuthenticators();
+    const { data, error } = await this.supabase.auth.mfa.enroll({ factorType: 'totp', friendlyName: `Authenticator ${new Date().toISOString().slice(0, 10)}` });
+    if (error) throw this.toFlowError('Enroll second factor', error);
+    return { factorId: data.id, qrCode: data.totp.qr_code, secret: data.totp.secret };
+  }
+
+  /** Finishes adding the app with the first code it shows. */
+  async confirmAuthenticator(factorId: string, code: string): Promise<void> {
+    const { error } = await this.supabase.auth.mfa.challengeAndVerify({ factorId, code });
+    if (error) throw new AuthFlowError('That code didn’t work. Try the newest one from your app.');
+  }
+
+  async removeAuthenticator(factorId: string): Promise<void> {
+    const { error } = await this.supabase.auth.mfa.unenroll({ factorId });
+    if (error) throw this.toFlowError('Remove second factor', error);
+  }
+
+  async changePassword(password: string): Promise<void> {
+    const { error } = await this.supabase.auth.updateUser({ password });
+    if (error) throw this.toFlowError('Change password', error);
+  }
+
+  /** An abandoned setup leaves an unverified factor behind, which would block starting a new one. */
+  private async removeUnverifiedAuthenticators(): Promise<void> {
+    const { data } = await this.supabase.auth.mfa.listFactors();
+    const unverified = (data?.all ?? []).filter((factor) => factor.factor_type === 'totp' && factor.status === 'unverified');
+    await Promise.all(unverified.map((factor) => this.supabase.auth.mfa.unenroll({ factorId: factor.id })));
+  }
+
   /** Sets the password (and name) for someone arriving from an invite or reset link. */
   async completeAccount(password: string, fullName: string): Promise<void> {
     const { data, error } = await this.supabase.auth.updateUser({ password, data: fullName ? { full_name: fullName } : undefined });

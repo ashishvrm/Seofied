@@ -1,4 +1,4 @@
-import { createAiTextGenerator } from '@/server/ai/createAiTextGenerator';
+import { AiProviderResolver } from '@/server/ai/AiProviderResolver';
 import { ContentPieceStore } from '@/server/content/ContentPieceStore';
 import { ContentWritingService } from '@/server/content/ContentWritingService';
 import { parseContentRouteParams, type ContentRouteParams } from '@/server/content/contentRouteParams';
@@ -14,7 +14,7 @@ export const POST = new ApiRoute({
 }).handle<ContentRouteParams>(async ({ params, supabase, log }) => {
   const { clientId, contentId } = parseContentRouteParams(params);
   const piece = await new ContentPieceStore(supabase).loadForEditing(clientId, contentId);
-  const draft = await new ContentWritingService(createAiTextGenerator()).writeFirstDraft(piece);
+  const draft = await new ContentWritingService(await new AiProviderResolver(supabase).forClient(clientId, 'writing')).writeFirstDraft(piece);
   log.info('First draft written', { clientId, contentId, characters: draft.html.length });
   return { html: draft.html };
 });

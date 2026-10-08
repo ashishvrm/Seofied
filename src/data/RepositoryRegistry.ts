@@ -25,6 +25,7 @@ import { TaskRepository } from './repositories/TaskRepository';
 import { TeamRepository } from './repositories/TeamRepository';
 import { TrackedKeywordRepository } from './repositories/TrackedKeywordRepository';
 import { WorkloadRepository } from './repositories/WorkloadRepository';
+import { WorkspaceAdminRepository } from './repositories/WorkspaceAdminRepository';
 
 /**
  * Every repository, built once around the signed-in person's Supabase client. Components get
@@ -56,6 +57,7 @@ export class RepositoryRegistry {
   readonly replyRules: ReplyRuleRepository;
   readonly locationProfiles: LocationProfileRepository;
   readonly reports: ReportRepository;
+  readonly workspaceAdmin: WorkspaceAdminRepository;
 
   constructor(supabase: BrowserSupabase) {
     this.session = new SessionRepository(supabase);
@@ -83,5 +85,6 @@ export class RepositoryRegistry {
     this.replyRules = new ReplyRuleRepository(supabase);
     this.locationProfiles = new LocationProfileRepository(supabase);
     this.reports = new ReportRepository(supabase);
+    this.workspaceAdmin = new WorkspaceAdminRepository(supabase);
   }
 }

@@ -1,0 +1,57 @@
+@use 'abstracts' as *;
+
+.picker {
+  @include stack(space('md'));
+}
+
+.clientList {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+  gap: space('sm') space('lg');
+  max-height: 260px;
+  overflow-y: auto;
+}
+
+.clientOption {
+  @include cluster(space('sm'));
+  cursor: pointer;
+}
+
+.member {
+  @include cluster(space('lg'));
+  flex: 1;
+  min-width: 220px;
+}
+
+.memberText {
+  @include stack(space('3xs'));
+  min-width: 0;
+}
+
+.memberName {
+  @include cluster(space('sm'));
+  color: $ink;
+}
+
+.capabilities {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: font-size('sm');
+
+  th,
+  td {
+    padding: space('sm') space('md');
+    border-top: 1px solid $border;
+    text-align: left;
+  }
+
+  thead th {
+    border-top: 0;
+    color: $text-muted;
+    font-weight: 500;
+  }
+}
+
+.tableScroll {
+  overflow-x: auto;
+}

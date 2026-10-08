@@ -3,7 +3,9 @@
 import { useRouter } from 'next/navigation';
 import { useState } from 'react';
 import { Popover, StatusDot } from '@/components/ui';
+import { useSetting } from '@/data/hooks/useSettingQueries';
 import { useMarkNotificationsRead, useNotificationsQuery } from '@/data/hooks/useShellQueries';
+import { notificationPreferencesSetting } from '@/domain/settings/workspacePreferences';
 import { routes } from '@/domain/navigation/routes';
 import type { WorkspaceNotification } from '@/domain/notifications/notification';
 import { formatRelativeTime } from '@/lib/format/formatters';
@@ -16,7 +18,10 @@ export function NotificationsMenu() {
   const router = useRouter();
   const { session } = useWorkspace();
   const { workspaceId } = session.membership;
-  const notifications = useNotificationsQuery(workspaceId, session.user.userId).data ?? [];
+  const { mutedSources } = useSetting(notificationPreferencesSetting, session.user.userId).value;
+  const notifications = (useNotificationsQuery(workspaceId, session.user.userId).data ?? []).filter(
+    (notification) => !mutedSources.includes(notification.sourceLabel),
+  );
   const markRead = useMarkNotificationsRead(workspaceId, session.user.userId);
   const [isOpen, setIsOpen] = useState(false);
   const unread = notifications.filter((notification) => !notification.isRead);

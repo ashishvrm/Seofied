@@ -1,6 +1,6 @@
 import { z } from 'zod';
 import { reportSummaryRequestSchema } from '@/domain/reports/reportSummary';
-import { createAiTextGenerator } from '@/server/ai/createAiTextGenerator';
+import { AiProviderResolver } from '@/server/ai/AiProviderResolver';
 import { ClientAccessGuard } from '@/server/clients/ClientAccessGuard';
 import { WritingClientStore } from '@/server/content/WritingClientStore';
 import { NotFoundError, UpstreamError } from '@/server/http/ApiError';
@@ -20,7 +20,11 @@ export const POST = new ApiRoute({
   const reportId = z.uuid().safeParse(params.reportId);
   if (!reportId.success) throw new NotFoundError('That report doesn’t exist.');
   const client = await new WritingClientStore(supabase).loadForEditing(clientId);
-  const summary = await new ReportWritingService(createAiTextGenerator()).writeSummary(client, body.style, body.data);
+  const summary = await new ReportWritingService(await new AiProviderResolver(supabase).forClient(clientId, 'narratives')).writeSummary(
+    client,
+    body.style,
+    body.data,
+  );
   const { error, count } = await supabase
     .from('reports')
     .update({ narrative: summary.summary, next_steps: summary.nextSteps }, { count: 'exact' })

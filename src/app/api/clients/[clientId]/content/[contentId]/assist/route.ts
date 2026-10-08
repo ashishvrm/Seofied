@@ -1,6 +1,6 @@
 import { z } from 'zod';
 import { WRITING_ASSISTS } from '@/domain/content/writingAssist';
-import { createAiTextGenerator } from '@/server/ai/createAiTextGenerator';
+import { AiProviderResolver } from '@/server/ai/AiProviderResolver';
 import { ContentPieceStore } from '@/server/content/ContentPieceStore';
 import { ContentWritingService } from '@/server/content/ContentWritingService';
 import { parseContentRouteParams, type ContentRouteParams } from '@/server/content/contentRouteParams';
@@ -23,7 +23,12 @@ export const POST = new ApiRoute({
   const { clientId, contentId } = parseContentRouteParams(params);
   const store = new ContentPieceStore(supabase);
   const [piece, knownPagePaths] = await Promise.all([store.loadForEditing(clientId, contentId), store.knownPagePaths(clientId)]);
-  const addition = await new ContentWritingService(createAiTextGenerator()).assist(piece, body.assist, body.draftText, knownPagePaths);
+  const addition = await new ContentWritingService(await new AiProviderResolver(supabase).forClient(clientId, 'writing')).assist(
+    piece,
+    body.assist,
+    body.draftText,
+    knownPagePaths,
+  );
   log.info('Writing assist completed', { clientId, contentId, assist: body.assist });
   return { html: addition.html };
 });

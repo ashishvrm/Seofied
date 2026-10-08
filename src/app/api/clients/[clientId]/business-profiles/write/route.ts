@@ -1,5 +1,5 @@
 import { profileWritingRequestSchema } from '@/domain/businessProfiles/writingRequests';
-import { createAiTextGenerator } from '@/server/ai/createAiTextGenerator';
+import { AiProviderResolver } from '@/server/ai/AiProviderResolver';
 import { BusinessProfileWritingService } from '@/server/businessProfiles/BusinessProfileWritingService';
 import { ClientAccessGuard } from '@/server/clients/ClientAccessGuard';
 import { ApiRoute } from '@/server/http/ApiRoute';
@@ -15,7 +15,7 @@ export const POST = new ApiRoute({
 }).handle<{ clientId: string }>(async ({ params, body, supabase, log }) => {
   const clientId = ClientAccessGuard.parseClientId(params.clientId);
   await new ClientAccessGuard(supabase).requireEditor(clientId);
-  const result = await new BusinessProfileWritingService(createAiTextGenerator(), supabase).write(clientId, body);
+  const result = await new BusinessProfileWritingService(await new AiProviderResolver(supabase).forClient(clientId, 'replies'), supabase).write(clientId, body);
   log.info('Business profile text written', { clientId, kind: body.kind });
   return result;
 });

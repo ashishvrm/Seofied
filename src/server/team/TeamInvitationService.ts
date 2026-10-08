@@ -1,11 +1,21 @@
 import 'server-only';
 import type { SupabaseClient, User } from '@supabase/supabase-js';
-import { roleLabel, type WorkspaceRole } from '@/domain/workspace/workspaceRole';
-import { ForbiddenError, NotFoundError, UpstreamError } from '@/server/http/ApiError';
+import type { ClientScope, WorkspaceRole } from '@/domain/workspace/workspaceRole';
+import { ConflictError, ForbiddenError, NotFoundError, UpstreamError } from '@/server/http/ApiError';
 import type { Logger } from '@/server/logging';
 import type { ServerSupabase } from '@/server/supabase/createServerSupabase';
 
 export type ClientInvitation = { clientId: string; email: string; fullName?: string; role: WorkspaceRole };
+
+export type WorkspaceInvitation = {
+  workspaceId: string;
+  email: string;
+  fullName?: string;
+  role: WorkspaceRole;
+  clientScope: ClientScope;
+  /** The clients they may open when the scope is "selected". */
+  clientIds: string[];
+};
 
 export type InvitationResult = {
   teamMemberId: string;
@@ -15,9 +25,9 @@ export type InvitationResult = {
 };
 
 /**
- * Shares a client with a person: adds them to the team directory (or extends an existing
- * member's access), emails them a sign-in link, and records the change in the audit trail.
- * All writes run as the inviter, so row level security enforces who may invite whom.
+ * Invites people: adds them to the team directory (or extends an existing member's access) and
+ * emails them a sign-in link. All writes run as the inviter, so row level security enforces who
+ * may invite whom; the database records each change in the audit trail.
  */
 export class TeamInvitationService {
   constructor(
@@ -47,9 +57,36 @@ export class TeamInvitationService {
     }
 
     const emailSent = outcome === 'already_has_access' ? false : await this.sendSignInLink(email, invitation.fullName, appOrigin);
-    await this.recordAudit(client, inviter, `Shared ${client.name} with ${email} as ${roleLabel(existing?.role ?? invitation.role)}`);
     this.log.info('Client shared', { clientId: client.id, outcome, emailSent });
     return { teamMemberId, outcome, emailSent };
+  }
+
+  /** Settings → Team: adds someone to the workspace with a role and the clients they may open. */
+  async inviteToWorkspace(invitation: WorkspaceInvitation, inviter: User, appOrigin: string): Promise<InvitationResult> {
+    const email = invitation.email.trim().toLowerCase();
+    const inviterRole = await this.loadInviterRole(invitation.workspaceId, inviter.id);
+    if (inviterRole !== 'admin') throw new ForbiddenError('Only admins can invite people to the workspace.');
+    if (await this.findTeamMember(invitation.workspaceId, email)) throw new ConflictError(`${email} is already on the team.`);
+    if (invitation.clientScope === 'selected' && invitation.clientIds.length === 0) throw new ConflictError('Pick at least one client they can open.');
+
+    const teamMemberId = await this.createTeamMember(invitation.workspaceId, email, invitation, invitation.clientScope);
+    if (invitation.clientScope === 'selected') {
+      for (const clientId of new Set(invitation.clientIds)) await this.grantClient(teamMemberId, clientId);
+    }
+    const emailSent = await this.sendSignInLink(email, invitation.fullName, appOrigin);
+    this.log.info('Workspace invitation sent', { workspaceId: invitation.workspaceId, role: invitation.role, emailSent });
+    return { teamMemberId, outcome: 'invited', emailSent };
+  }
+
+  /** Sends a pending invitation's sign-in link again. */
+  async resendInvitation(teamMemberId: string, inviter: User, appOrigin: string): Promise<{ emailSent: boolean }> {
+    const { data: member } = await this.supabase.from('team_members').select('workspace_id, email, full_name, status').eq('id', teamMemberId).maybeSingle();
+    if (!member) throw new NotFoundError('That person isn’t on the team.');
+    if ((await this.loadInviterRole(member.workspace_id, inviter.id)) !== 'admin') throw new ForbiddenError('Only admins can resend invitations.');
+    if (member.status !== 'invited') throw new ConflictError(`${member.full_name} has already joined.`);
+    const emailSent = await this.sendSignInLink(member.email, member.full_name, appOrigin);
+    this.log.info('Invitation resent', { teamMemberId, emailSent });
+    return { emailSent };
   }
 
   private async loadClient(clientId: string) {
@@ -84,7 +121,12 @@ export class TeamInvitationService {
     return 'granted';
   }
 
-  private async createTeamMember(workspaceId: string, email: string, invitation: ClientInvitation): Promise<string> {
+  private async createTeamMember(
+    workspaceId: string,
+    email: string,
+    invitation: { fullName?: string; role: WorkspaceRole },
+    clientScope: ClientScope = 'selected',
+  ): Promise<string> {
     const { data, error } = await this.supabase
       .from('team_members')
       .insert({
@@ -92,7 +134,7 @@ export class TeamInvitationService {
         email,
         full_name: invitation.fullName?.trim() || email.split('@')[0],
         role: invitation.role,
-        client_scope: 'selected',
+        client_scope: clientScope,
         status: 'invited',
       })
       .select('id')
@@ -117,13 +159,5 @@ export class TeamInvitationService {
       return false;
     }
     return true;
-  }
-
-  private async recordAudit(client: { id: string; workspace_id: string }, inviter: User, action: string): Promise<void> {
-    const actorLabel = (inviter.user_metadata?.full_name as string | undefined) || inviter.email || 'Someone';
-    const { error } = await this.supabase
-      .from('audit_events')
-      .insert({ workspace_id: client.workspace_id, client_id: client.id, actor_user_id: inviter.id, actor_label: actorLabel, action });
-    if (error) this.log.warn('Audit event not recorded', { reason: error.message });
   }
 }
