@@ -1,0 +1,49 @@
+@use 'abstracts' as *;
+
+.steps {
+  @include cluster(space('xs'));
+  flex-wrap: wrap;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.step {
+  @include reset-button;
+  @include focus-ring;
+  @include cluster(space('sm'));
+  padding: space('xs') space('xl') space('xs') space('xs');
+  border: 1px solid $border;
+  border-radius: radius('pill');
+  background: $surface;
+  color: $ink;
+  font-size: font-size('md');
+  cursor: pointer;
+
+  &:disabled {
+    color: $text-muted;
+    cursor: default;
+  }
+}
+
+.current {
+  border-color: $ink;
+  background: $ink;
+  color: $on-ink;
+
+  &:disabled {
+    color: $on-ink;
+  }
+}
+
+.stepNumber {
+  @include circle(24px);
+  @include center-content;
+  background: $tint;
+  color: $ink;
+  font-size: font-size('sm');
+}
+
+.controls {
+  @include split(space('lg'));
+}

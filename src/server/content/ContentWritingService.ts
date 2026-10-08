@@ -152,7 +152,7 @@ export class ContentWritingService {
     return [
       `You are a senior SEO and answer-engine content writer for ${piece.client.name}, a ${piece.client.industry} business${piece.client.primaryDomain ? ` (${piece.client.primaryDomain})` : ''}.`,
       'Write clear, warm, expert prose for ordinary readers: short sentences, concrete detail, no hype.',
-      'Never state facts about the client you were not given (prices, insurers, staff names). Where one is needed, write a [bracketed placeholder] for the team to fill in.',
+      `Use the business name "${piece.client.name}" freely. Never state other facts about the client you were not given (prices, insurers, staff names, phone numbers); where one is needed, write a [bracketed placeholder] for the team to fill in.`,
       outputRule,
     ].join('\n');
   }

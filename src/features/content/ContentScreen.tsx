@@ -1,5 +1,6 @@
 'use client';
 
+import { usePathname, useRouter, useSearchParams } from 'next/navigation';
 import { useState } from 'react';
 import { QueryBoundary } from '@/components/data/QueryBoundary';
 import { Accent, Button, Cluster, Page, ScreenHero, SegmentedControl, useToast } from '@/components/ui';
@@ -43,6 +44,16 @@ export function ContentScreen() {
   const [isCreating, setIsCreating] = useState(false);
   const [runningStep, setRunningStep] = useState<'brief' | 'draft' | null>(null);
   const canEdit = permissions.canEditClientData;
+  const router = useRouter();
+  const pathname = usePathname();
+  // ?open=<id> (from the AI writer) opens that piece in the editor until it's closed.
+  const linkedId = useSearchParams().get('open');
+  const linkedItem = linkedId ? contentQuery.data?.find((item) => item.id === linkedId) : undefined;
+  const activeSession = editorSession ?? (linkedItem ? { item: linkedItem } : null);
+  const closeEditor = () => {
+    setEditorSession(null);
+    if (linkedId) router.replace(pathname, { scroll: false });
+  };
 
   const buildBrief = async (item: ContentItem) => {
     setRunningStep('brief');
@@ -167,17 +178,17 @@ export function ContentScreen() {
         }}
       </QueryBoundary>
 
-      {editorSession ? (
+      {activeSession ? (
         <ContentEditor
-          key={editorSession.item.id}
-          session={{ ...editorSession, item: contentQuery.data?.find((item) => item.id === editorSession.item.id) ?? editorSession.item }}
+          key={activeSession.item.id}
+          session={{ ...activeSession, item: contentQuery.data?.find((item) => item.id === activeSession.item.id) ?? activeSession.item }}
           clientId={client.id}
           clientName={client.name}
           userId={session.user.userId}
           canEdit={canEdit}
-          onClose={() => setEditorSession(null)}
+          onClose={closeEditor}
           onSendForReview={(item) => {
-            setEditorSession(null);
+            closeEditor();
             setReviewItem(item);
           }}
         />

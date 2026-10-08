@@ -32,7 +32,7 @@ export class ArticleResearchService {
             'Return {"questions": string[], "gaps": string[], "terms": string[], "sources": string[], "angles": [{"title","summary","tag"}], "targetWordCount": number}.',
             'questions: 4–6 questions people ask search engines and AI assistants about it.',
             'gaps: 3–4 things typical articles on this miss that this business could cover well.',
-            'terms: 6–10 terms and entities a thorough article should cover.',
+            'terms: 6–10 short terms and entities (1–4 words each) a thorough article should cover.',
             'sources: 3–5 kinds of authoritative source to cite (named organizations or bodies, never invented URLs).',
             'angles: 3 distinct ways to frame the article, each with a short tag explaining why it could win.',
             'targetWordCount: a length that would fully answer the searcher.',

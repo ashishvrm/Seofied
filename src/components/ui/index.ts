@@ -24,6 +24,7 @@ export { NoticeBanner } from './NoticeBanner/NoticeBanner';
 export { Popover } from './Popover/Popover';
 export { ProgressBar } from './ProgressBar/ProgressBar';
 export { ScoreRing } from './ScoreRing/ScoreRing';
+export { SafeHtml } from './SafeHtml/SafeHtml';
 export { ScreenHero } from './ScreenHero/ScreenHero';
 export { SegmentedControl } from './SegmentedControl/SegmentedControl';
 export { StackedBar, type StackedBarSegment } from './StackedBar/StackedBar';

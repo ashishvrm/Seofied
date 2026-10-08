@@ -45,6 +45,13 @@ export function useContentMutations(clientId: string, userId: string) {
     onSuccess: (_, { contentId, bodyHtml, readinessScore }) => updateCachedItem(contentId, { bodyHtml, readinessScore }),
   });
 
+  const saveBrief = useMutation({
+    mutationKey: ['content', 'saveBrief'],
+    mutationFn: ({ contentId, brief }: { contentId: string; brief: Pick<ContentItem, 'briefOutline' | 'briefQuestions' | 'targetWordCount'> }) =>
+      repositories.content.saveBrief(contentId, brief),
+    onSuccess: (_, { contentId, brief }) => updateCachedItem(contentId, { ...brief, stage: 'drafting' }),
+  });
+
   /** Moves the piece to "In review" and gives the reviewer a task for it. */
   const sendForReview = useMutation({
     mutationKey: ['content', 'sendForReview'],
@@ -58,5 +65,5 @@ export function useContentMutations(clientId: string, userId: string) {
 
   const refresh = () => queryClient.invalidateQueries({ queryKey: key });
 
-  return { create, moveToStage, saveDraft, sendForReview, updateCachedItem, refresh };
+  return { create, moveToStage, saveBrief, saveDraft, sendForReview, updateCachedItem, refresh };
 }

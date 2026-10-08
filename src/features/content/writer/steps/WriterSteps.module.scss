@@ -1,0 +1,155 @@
+@use 'abstracts' as *;
+
+.options,
+.researchList,
+.outline,
+.draftSections,
+.dimensions {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.options {
+  @include stack(0);
+}
+
+.option {
+  @include reset-button;
+  @include focus-ring;
+  @include split(space('lg'));
+  @include transition(background-color);
+  width: 100%;
+  padding: space('lg') space('md');
+  border-top: 1px solid $border;
+  border-radius: radius('sm');
+  text-align: left;
+  cursor: pointer;
+
+  &:hover {
+    background: $tint;
+  }
+}
+
+.optionTitle {
+  color: $ink;
+  font-size: font-size('lg');
+}
+
+.optionMeta {
+  @include cluster(space('md'));
+  flex-wrap: wrap;
+  justify-content: flex-end;
+}
+
+.researchList {
+  @include stack(space('sm'));
+
+  li {
+    @include surface-inset;
+    color: $text;
+    font-size: font-size('base');
+    line-height: 1.5;
+  }
+}
+
+.terms {
+  @include cluster(space('xs'));
+  flex-wrap: wrap;
+}
+
+.term {
+  padding: space('2xs') space('lg');
+  border-radius: radius('pill');
+  background: $tint;
+  color: $ink;
+  font-size: font-size('md');
+}
+
+.angles {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+  gap: space('lg');
+}
+
+.angle {
+  @include reset-button;
+  @include focus-ring;
+  @include surface-inset(space('xl'));
+  @include stack(space('xs'));
+  border: 1.5px solid transparent;
+  text-align: left;
+  cursor: pointer;
+}
+
+.chosen {
+  border-color: $ink;
+}
+
+.outline {
+  @include stack(space('sm'));
+}
+
+.outlineRow {
+  display: grid;
+  grid-template-columns: 24px minmax(0, 1fr) 96px auto;
+  gap: space('md');
+  align-items: center;
+}
+
+.outlineNumber {
+  @include text-caption;
+  text-align: center;
+}
+
+.wordsInput {
+  text-align: right;
+}
+
+.outlineActions {
+  @include cluster(space('2xs'));
+}
+
+.addSection {
+  @include cluster(space('sm'));
+}
+
+.draftSections {
+  @include stack(space('2xl'));
+}
+
+.draftSection {
+  @include stack(space('sm'));
+  padding-top: space('xl');
+  border-top: 1px solid $border;
+}
+
+.draftSectionHeader {
+  @include split(space('md'));
+  flex-wrap: wrap;
+}
+
+.score {
+  @include stack(space('sm'));
+  align-items: center;
+  text-align: center;
+}
+
+.dimensions {
+  @include stack(space('xs'));
+}
+
+.dimension {
+  @include split(space('md'));
+  color: $text;
+  font-size: font-size('base');
+}
+
+.dimensionScore {
+  @include metric(font-size('base'));
+}
+
+.reviewActions {
+  @include cluster(space('sm'));
+  justify-content: flex-end;
+}

@@ -1,0 +1,50 @@
+@use 'abstracts' as *;
+
+.prose {
+  color: $text;
+  font-size: font-size('lg');
+  line-height: 1.65;
+
+  h1,
+  h2,
+  h3,
+  h4 {
+    margin: space('2xl') 0 space('sm');
+    color: $ink;
+    font-weight: weight('regular');
+    line-height: 1.3;
+  }
+
+  h1 {
+    font-size: 28px;
+  }
+
+  h2 {
+    font-size: 22px;
+  }
+
+  h3 {
+    font-size: font-size('3xl');
+  }
+
+  p,
+  ul,
+  ol,
+  blockquote {
+    margin: 0 0 space('lg');
+  }
+
+  blockquote {
+    padding-left: space('xl');
+    border-left: 3px solid $border-strong;
+    color: $text-muted;
+  }
+
+  a {
+    color: $chart-2;
+  }
+
+  > :first-child {
+    margin-top: 0;
+  }
+}
