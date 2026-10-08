@@ -1,5 +1,6 @@
 'use client';
 
+import { usePathname } from 'next/navigation';
 import { createContext, useCallback, useContext, useEffect, useMemo, useState, type ReactNode } from 'react';
 
 export type DateRange = '7D' | '30D' | '90D' | '12M';
@@ -18,6 +19,9 @@ type ShellContextValue = {
   setCopilotOpen: (open: boolean) => void;
   isPaletteOpen: boolean;
   setPaletteOpen: (open: boolean) => void;
+  /** The navigation drawer on small screens, where the sidebar is hidden. */
+  isNavigationOpen: boolean;
+  setNavigationOpen: (open: boolean) => void;
   dateRange: DateRange;
   setDateRange: (range: DateRange) => void;
   /** The client the person last worked on, used for client links from workspace pages. */
@@ -39,6 +43,11 @@ function readStoredClientId(): string | null {
 export function ShellProvider({ children }: { children: ReactNode }) {
   const [isCopilotOpen, setCopilotOpen] = useState(false);
   const [isPaletteOpen, setPaletteOpen] = useState(false);
+  // The drawer remembers the page it was opened on, so going anywhere else closes it.
+  const pathname = usePathname();
+  const [navigationOpenedOn, setNavigationOpenedOn] = useState<string | null>(null);
+  const isNavigationOpen = navigationOpenedOn === pathname;
+  const setNavigationOpen = useCallback((open: boolean) => setNavigationOpenedOn(open ? window.location.pathname : null), []);
   const [dateRange, setDateRange] = useState<DateRange>('90D');
   // The shell only renders in the browser (after the session loads), so storage is available here.
   const [lastClientId, setLastClientId] = useState<string | null>(readStoredClientId);
@@ -69,12 +78,14 @@ export function ShellProvider({ children }: { children: ReactNode }) {
       setCopilotOpen,
       isPaletteOpen,
       setPaletteOpen,
+      isNavigationOpen,
+      setNavigationOpen,
       dateRange,
       setDateRange,
       lastClientId,
       rememberClient,
     }),
-    [dateRange, isCopilotOpen, isPaletteOpen, lastClientId, rememberClient],
+    [dateRange, isCopilotOpen, isNavigationOpen, isPaletteOpen, lastClientId, rememberClient, setNavigationOpen],
   );
   return <ShellContext.Provider value={value}>{children}</ShellContext.Provider>;
 }

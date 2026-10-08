@@ -7,10 +7,16 @@
   border: 1px solid $border;
   border-radius: radius('pill');
   background: $surface;
+  // Many options scroll sideways on narrow screens rather than overflowing the page.
+  max-width: 100%;
+  overflow-x: auto;
+  scrollbar-width: none;
 }
 
 .option {
   @include reset-button;
+  flex: none;
+  white-space: nowrap;
   @include focus-ring;
   @include transition(background-color, color);
   padding: space('xs') space('lg');

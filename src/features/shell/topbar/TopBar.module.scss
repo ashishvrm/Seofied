@@ -8,6 +8,22 @@
   padding: space('2xs') space('sm') space('xl');
 }
 
+.menu {
+  @include reset-button;
+  @include focus-ring;
+  @include circle(42px);
+  @include center-content;
+  display: none;
+  border: 1px solid $border;
+  background: $surface;
+  color: $ink;
+  cursor: pointer;
+
+  @include below('md') {
+    display: flex;
+  }
+}
+
 .search {
   @include reset-button;
   @include focus-ring;

@@ -2,6 +2,7 @@
 
 import { useParams } from 'next/navigation';
 import { useEffect, useRef, type ReactNode } from 'react';
+import { Modal } from '@/components/ui';
 import { screenDefinition } from '@/domain/navigation/screens';
 import { CopilotPanel } from '@/features/copilot/CopilotPanel';
 import { CopilotProvider } from '@/features/copilot/CopilotProvider';
@@ -19,7 +20,7 @@ export function AppShell({ children }: { children: ReactNode }) {
   const params = useParams<{ clientId?: string }>();
   const currentScreen = useCurrentScreen();
   const { session, clients } = useWorkspace();
-  const { lastClientId } = useShell();
+  const { lastClientId, isNavigationOpen, setNavigationOpen } = useShell();
   const mainRef = useRef<HTMLElement>(null);
 
   const activeClient = clients.find((client) => client.id === params.clientId) ?? null;
@@ -50,6 +51,9 @@ export function AppShell({ children }: { children: ReactNode }) {
           contextLabel={`${subjectName} · ${screenDefinition(currentScreen).title}`}
         />
       </div>
+      <Modal isOpen={isNavigationOpen} onClose={() => setNavigationOpen(false)} label="Navigation" placement="drawer">
+        <Sidebar activeClient={activeClient} navigationClientId={navigationClientId} currentScreen={currentScreen} variant="drawer" />
+      </Modal>
       <CommandPalette clientId={navigationClientId} />
     </CopilotProvider>
   );

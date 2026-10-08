@@ -3,6 +3,8 @@
 .chart {
   @include stack(space('lg'));
   width: 100%;
+  // Event labels near the right edge stay inside the card instead of widening the page.
+  overflow-x: clip;
 }
 
 .frame {

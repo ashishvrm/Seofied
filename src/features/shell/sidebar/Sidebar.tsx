@@ -16,10 +16,16 @@ import { ClientSwitcher } from './ClientSwitcher';
 import { NavigationMenu } from './NavigationMenu';
 import styles from './Sidebar.module.scss';
 
-type SidebarProps = { activeClient: ClientSummary | null; navigationClientId: string | null; currentScreen: AppScreen };
+type SidebarProps = {
+  activeClient: ClientSummary | null;
+  navigationClientId: string | null;
+  currentScreen: AppScreen;
+  /** `drawer`: shown inside the mobile navigation drawer instead of as the page's left column. */
+  variant?: 'column' | 'drawer';
+};
 
 /** The left column: brand, client switcher, screen navigation, settings and the signed-in person. */
-export function Sidebar({ activeClient, navigationClientId, currentScreen }: SidebarProps) {
+export function Sidebar({ activeClient, navigationClientId, currentScreen, variant = 'column' }: SidebarProps) {
   const router = useRouter();
   const queryClient = useQueryClient();
   const auth = useAuthService();
@@ -35,7 +41,7 @@ export function Sidebar({ activeClient, navigationClientId, currentScreen }: Sid
   };
 
   return (
-    <aside className={styles.sidebar}>
+    <aside className={classNames(styles.sidebar, variant === 'drawer' && styles.drawer)}>
       <Link href={routes.portfolio()} className={styles.brand}>
         <BrandMark />
         <span className={styles.wordmark}>seofied</span>
