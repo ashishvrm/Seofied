@@ -8,7 +8,7 @@ import { Accent, Button, Card, CardHeader, DeltaBadge, FormError, Page, ScreenHe
 import { useCompetitorMutations, useWatchedCompetitorsQuery } from '@/data/hooks/useCompetitorQueries';
 import { useDatasetQuery } from '@/data/hooks/useDatasetQueries';
 import { CompetitorLandscape, type CompetitorCard } from '@/domain/competitors/CompetitorLandscape';
-import { normalizeDomain } from '@/domain/competitors/watchedCompetitor';
+import { normalizeDomain } from '@/domain/web/domainName';
 import { competitorLandscapeDataset, competitorMovesDataset } from '@/domain/datasets/competitorDatasets';
 import { overviewStrengthsDataset, overviewVisibilityTrendDataset } from '@/domain/datasets/overviewDatasets';
 import { formatNumber, formatShortDate, pluralize } from '@/lib/format/formatters';

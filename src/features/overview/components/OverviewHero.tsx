@@ -2,7 +2,7 @@
 
 import { Accent, Button, ButtonLink } from '@/components/ui';
 import { useDatasetQuery } from '@/data/hooks/useDatasetQueries';
-import { describeMarkets, type ClientSummary } from '@/domain/clients/client';
+import { describeMarkets, hasMeasurements, type ClientSummary } from '@/domain/clients/client';
 import { overviewSummaryDataset } from '@/domain/datasets/overviewDatasets';
 import { routes } from '@/domain/navigation/routes';
 import { formatRelativeTimeInline } from '@/lib/format/formatters';
@@ -28,7 +28,15 @@ export function OverviewHero({ client, onShare }: { client: ClientSummary; onSha
         </div>
       </div>
       <h1 className={styles.headline}>
-        {client.name} is <Accent>{describeVisibilityChange(client.visibilityChange)}</Accent> this quarter.
+        {hasMeasurements(client) ? (
+          <>
+            {client.name} is <Accent>{describeVisibilityChange(client.visibilityChange)}</Accent> this quarter.
+          </>
+        ) : (
+          <>
+            {client.name} is <Accent>getting set up</Accent>.
+          </>
+        )}
       </h1>
       {summary ? <p className={styles.narrative}>{summary.value.narrative}</p> : <p className={styles.narrative}>{client.statusNote}</p>}
     </section>

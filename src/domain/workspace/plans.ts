@@ -4,7 +4,7 @@ export type PlanDefinition = {
   key: PlanKey;
   label: string;
   priceLabel: string;
-  /** null = no limit. */
+  /** null = no limit. The database enforces it too (create_client_project); keep the two in step. */
   clientLimit: number | null;
   seatLimit: number | null;
   features: readonly string[];

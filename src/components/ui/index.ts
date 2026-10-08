@@ -14,6 +14,7 @@ export { Checkbox } from './Form/Checkbox';
 export { Field, FormError } from './Form/Field';
 export { Select, type SelectOption } from './Form/Select';
 export { TextArea } from './Form/TextArea';
+export { TagInput } from './Form/TagInput';
 export { TextInput } from './Form/TextInput';
 export { Cluster, Page, Split, Stack, type Gap } from './Layout/Layout';
 export { LoadingState } from './LoadingState/LoadingState';

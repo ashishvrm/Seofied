@@ -2104,6 +2104,19 @@ export type Database = {
         };
         Returns: string;
       };
+      create_client_project: {
+        Args: {
+          p_competitors: Json;
+          p_industry: string;
+          p_markets: string[];
+          p_name: string;
+          p_primary_domain: string;
+          p_sites: Json;
+          p_topics: Json;
+          p_workspace_id: string;
+        };
+        Returns: string;
+      };
       create_report_share: {
         Args: {
           p_expires_at?: string;

@@ -1,6 +1,7 @@
 'use client';
 
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
+import type { NewClientProject } from '@/domain/clients/client';
 import { useRepositories } from '../DataProvider';
 import { queryKeys } from '../queryKeys';
 
@@ -28,5 +29,16 @@ export function useUpdateProfile(userId: string) {
     mutationKey: ['profile', 'update'],
     mutationFn: (changes: { fullName: string; jobTitle: string }) => repositories.session.updateProfile(userId, changes),
     onSettled: () => queryClient.invalidateQueries({ queryKey: queryKeys.session() }),
+  });
+}
+
+/** Onboarding: creates a client (with its sites, competitors and topics) and refreshes the client list. */
+export function useCreateClient(workspaceId: string) {
+  const repositories = useRepositories();
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationKey: ['clients', 'create'],
+    mutationFn: (project: NewClientProject) => repositories.clients.create(workspaceId, project),
+    onSettled: () => queryClient.invalidateQueries({ queryKey: queryKeys.clients(workspaceId) }),
   });
 }

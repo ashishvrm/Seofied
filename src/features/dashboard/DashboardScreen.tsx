@@ -129,7 +129,7 @@ export function DashboardScreen() {
       {shows('kpis') && kpis.length ? <HeadlineKpiTiles kpis={kpis} colors={kpis.map((kpi) => SOURCE_COLORS[kpi.note] ?? 'chart-3')} /> : null}
       {shows('ga4') && ga4 ? <TrafficSection clientId={client.id} source={ga4} range={range} comparison={comparison} /> : null}
       {shows('searchConsole') && searchConsole ? <SearchSection clientId={client.id} source={searchConsole} range={range} comparison={comparison} /> : null}
-      {shows('local') ? (
+      {shows('local') && (performance || reviews.length || listings.length || directoryListings.length) ? (
         <LocalSection clientId={client.id} performance={performance} reviews={reviews} listings={listings} directoryListings={directoryListings} />
       ) : null}
       {shows('campaigns') ? <CampaignsSection clientId={client.id} campaigns={activeCampaigns({ citationCampaigns, reviewRequests, prospects })} /> : null}

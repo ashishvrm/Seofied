@@ -1,0 +1,87 @@
+@use 'abstracts' as *;
+
+.frame {
+  min-height: 100vh;
+  background: $background;
+}
+
+.header {
+  @include split(space('lg'));
+  padding: space('3xl') space('6xl');
+
+  @include below('md') {
+    padding: space('2xl');
+  }
+}
+
+.back {
+  @include focus-ring;
+  color: $text-muted;
+  text-decoration: none;
+
+  &:hover {
+    color: $ink;
+  }
+}
+
+.main {
+  @include stack(space('3xl'));
+  max-width: 720px;
+  margin: 0 auto;
+  padding: space('2xl') space('2xl') space('7xl');
+}
+
+.steps {
+  @include cluster(space('sm'));
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  color: $text-muted;
+  font-size: font-size('sm');
+}
+
+.stepCurrent {
+  color: $ink;
+  font-weight: 500;
+}
+
+.form {
+  @include stack(space('2xl'));
+}
+
+.actions {
+  @include split(space('sm'));
+}
+
+.suggest {
+  @include split(space('lg'));
+  flex-wrap: wrap;
+}
+
+.checklist {
+  @include stack(0);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.checkItem {
+  @include split(space('lg'));
+  flex-wrap: wrap;
+  padding: space('lg') 0;
+  border-top: 1px solid $border;
+
+  &:first-child {
+    border-top: 0;
+  }
+}
+
+.checkText {
+  @include stack(space('3xs'));
+  flex: 1;
+  min-width: 220px;
+}
+
+.checkTitle {
+  color: $ink;
+}

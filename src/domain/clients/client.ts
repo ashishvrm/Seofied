@@ -22,14 +22,22 @@ export type ClientSummary = {
 
 export type ClientSite = { id: string; domain: string; label: string };
 
+/** What onboarding collects to create a client. Domains are bare hostnames ("halcyonhealth.com"). */
 export type NewClientProject = {
   name: string;
   primaryDomain: string;
+  industry: string;
   markets: string[];
+  /** Other sites the client runs (a blog, a country site). */
   sites: { domain: string; label: string }[];
-  competitors: { domain: string; keywordOverlapPercent: number | null }[];
-  topics: { name: string; keywordCount: number }[];
+  competitors: string[];
+  topics: string[];
 };
+
+/** False for a client still being set up: nothing measured yet, so there's no trend to describe. */
+export function hasMeasurements(client: Pick<ClientSummary, 'visibilityScore' | 'pageOneKeywords' | 'healthScore'>): boolean {
+  return client.visibilityScore > 0 || client.pageOneKeywords > 0 || client.healthScore > 0;
+}
 
 export type AttentionSummary = { label: string; level: 'needs_you' | 'one_thing' | 'all_good' };
 

@@ -1,0 +1,41 @@
+@use 'abstracts' as *;
+
+.tagInput {
+  @include stack(space('sm'));
+}
+
+.tags {
+  @include cluster(space('xs'));
+  flex-wrap: wrap;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.tag {
+  @include cluster(space('2xs'));
+  padding: space('2xs') space('xs') space('2xs') space('md');
+  border-radius: radius('pill');
+  background: $tint;
+  color: $ink;
+  font-size: font-size('sm');
+}
+
+.remove {
+  @include reset-button;
+  @include focus-ring;
+  @include circle(20px);
+  @include center-content;
+  color: $text-muted;
+  cursor: pointer;
+
+  &:hover {
+    background: $tint-strong;
+    color: $ink;
+  }
+}
+
+.error {
+  color: $danger;
+  font-size: font-size('sm');
+}

@@ -178,46 +178,50 @@ export function LocalSection({ clientId, performance, reviews, listings, directo
           />
         </Card>
       ) : null}
-      <Card grow={1} basis={260}>
-        <CardHeader
-          title="Reviews"
-          action={
-            <ButtonLink size="sm" variant="ghost" href={routes.clientScreen(clientId, 'gbp', { tab: 'reviews' })}>
-              Open →
-            </ButtonLink>
-          }
-        />
-        <p className={styles.bigNumber}>{rating === null ? '—' : `${rating.toFixed(1)} ★`}</p>
-        <ul className={styles.distribution}>
-          {ratingDistribution(reviews).map(({ stars, share }) => (
-            <li key={stars} className={styles.distributionRow}>
-              <span>{stars} ★</span>
-              <ProgressBar value={share} color={stars > 3 ? 'chart-4' : 'chart-5'} thickness="thin" label={`${stars} star share`} />
-              <span>{share}%</span>
-            </li>
-          ))}
-        </ul>
-        <Text variant="caption">From the {reviews.length} most recent reviews</Text>
-      </Card>
-      <Card grow={1} basis={260}>
-        <CardHeader
-          title="Citations"
-          action={
-            <ButtonLink size="sm" variant="ghost" href={routes.clientScreen(clientId, 'citations')}>
-              Open →
-            </ButtonLink>
-          }
-        />
-        <DonutChart
-          segments={CITATION_STATUSES.map((status) => ({
-            label: CITATION_STATUS_INFO[status].label,
-            value: counts[status],
-            color: CITATION_STATUS_INFO[status].color,
-          }))}
-          centerLabel="listings"
-          size={130}
-        />
-      </Card>
+      {reviews.length || rating !== null ? (
+        <Card grow={1} basis={260}>
+          <CardHeader
+            title="Reviews"
+            action={
+              <ButtonLink size="sm" variant="ghost" href={routes.clientScreen(clientId, 'gbp', { tab: 'reviews' })}>
+                Open →
+              </ButtonLink>
+            }
+          />
+          <p className={styles.bigNumber}>{rating === null ? '—' : `${rating.toFixed(1)} ★`}</p>
+          <ul className={styles.distribution}>
+            {ratingDistribution(reviews).map(({ stars, share }) => (
+              <li key={stars} className={styles.distributionRow}>
+                <span>{stars} ★</span>
+                <ProgressBar value={share} color={stars > 3 ? 'chart-4' : 'chart-5'} thickness="thin" label={`${stars} star share`} />
+                <span>{share}%</span>
+              </li>
+            ))}
+          </ul>
+          <Text variant="caption">From the {reviews.length} most recent reviews</Text>
+        </Card>
+      ) : null}
+      {directoryListings.length ? (
+        <Card grow={1} basis={260}>
+          <CardHeader
+            title="Citations"
+            action={
+              <ButtonLink size="sm" variant="ghost" href={routes.clientScreen(clientId, 'citations')}>
+                Open →
+              </ButtonLink>
+            }
+          />
+          <DonutChart
+            segments={CITATION_STATUSES.map((status) => ({
+              label: CITATION_STATUS_INFO[status].label,
+              value: counts[status],
+              color: CITATION_STATUS_INFO[status].color,
+            }))}
+            centerLabel="listings"
+            size={130}
+          />
+        </Card>
+      ) : null}
     </CardRow>
   );
 }

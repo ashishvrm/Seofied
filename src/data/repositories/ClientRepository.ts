@@ -37,52 +37,24 @@ export class ClientRepository extends SupabaseRepository {
     return rows;
   }
 
-  /** Creates a client from onboarding with its sites, competitors and topics. Returns the new id. */
-  async create(workspaceId: string, project: NewClientProject, position: number): Promise<string> {
-    const created = await this.required(
+  /**
+   * Creates a client from onboarding with its extra sites, competitors and topics in one database
+   * transaction (which also enforces the plan's client limit). Returns the new id.
+   */
+  async create(workspaceId: string, project: NewClientProject): Promise<string> {
+    return this.required(
       'Create client',
-      this.supabase
-        .from('clients')
-        .insert({
-          workspace_id: workspaceId,
-          name: project.name,
-          primary_domain: project.primaryDomain,
-          markets: project.markets,
-          sites_count: Math.max(1, project.sites.length),
-          status_note: 'Setting up — first data arriving.',
-          position,
-        })
-        .select('id')
-        .single(),
+      this.supabase.rpc('create_client_project', {
+        p_workspace_id: workspaceId,
+        p_name: project.name,
+        p_primary_domain: project.primaryDomain,
+        p_industry: project.industry,
+        p_markets: project.markets,
+        p_sites: project.sites,
+        p_competitors: project.competitors.map((domain) => ({ domain })),
+        p_topics: project.topics.map((name) => ({ name })),
+      }),
     );
-    const clientId = created.id;
-    await Promise.all([
-      project.sites.length &&
-        this.execute(
-          'Add client sites',
-          this.supabase.from('client_sites').insert(project.sites.map((site, index) => ({ client_id: clientId, ...site, position: index }))),
-        ),
-      project.competitors.length &&
-        this.execute(
-          'Add client competitors',
-          this.supabase.from('client_competitors').insert(
-            project.competitors.map((competitor, index) => ({
-              client_id: clientId,
-              domain: competitor.domain,
-              keyword_overlap_percent: competitor.keywordOverlapPercent,
-              position: index,
-            })),
-          ),
-        ),
-      project.topics.length &&
-        this.execute(
-          'Add client topics',
-          this.supabase
-            .from('client_topics')
-            .insert(project.topics.map((topic, index) => ({ client_id: clientId, name: topic.name, keyword_count: topic.keywordCount, position: index }))),
-        ),
-    ]);
-    return clientId;
   }
 
   private static toSummary(row: ClientRow): ClientSummary {
