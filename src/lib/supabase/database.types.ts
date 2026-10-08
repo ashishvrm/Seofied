@@ -1349,51 +1349,141 @@ export type Database = {
           },
         ];
       };
-      reports: {
+      report_shares: {
         Row: {
           client_id: string;
           created_at: string;
+          created_by: string | null;
+          expires_at: string | null;
+          has_password: boolean | null;
           id: string;
-          narrative: string | null;
-          open_count: number;
-          period: string;
-          scheduled_for: string | null;
-          sections: string[];
-          sent_at: string | null;
-          status: Database['public']['Enums']['report_status'];
-          template: string;
-          title: string;
+          last_viewed_at: string | null;
+          password_hash: string | null;
+          report_id: string;
+          revoked_at: string | null;
+          token_hash: string;
+          token_hint: string;
           updated_at: string;
+          view_count: number;
         };
         Insert: {
           client_id: string;
           created_at?: string;
+          created_by?: string | null;
+          expires_at?: string | null;
+          has_password?: boolean | null;
           id?: string;
-          narrative?: string | null;
-          open_count?: number;
-          period?: string;
-          scheduled_for?: string | null;
-          sections?: string[];
-          sent_at?: string | null;
-          status?: Database['public']['Enums']['report_status'];
-          template?: string;
-          title: string;
+          last_viewed_at?: string | null;
+          password_hash?: string | null;
+          report_id: string;
+          revoked_at?: string | null;
+          token_hash: string;
+          token_hint: string;
           updated_at?: string;
+          view_count?: number;
         };
         Update: {
           client_id?: string;
           created_at?: string;
+          created_by?: string | null;
+          expires_at?: string | null;
+          has_password?: boolean | null;
+          id?: string;
+          last_viewed_at?: string | null;
+          password_hash?: string | null;
+          report_id?: string;
+          revoked_at?: string | null;
+          token_hash?: string;
+          token_hint?: string;
+          updated_at?: string;
+          view_count?: number;
+        };
+        Relationships: [
+          {
+            foreignKeyName: 'report_shares_client_id_fkey';
+            columns: ['client_id'];
+            isOneToOne: false;
+            referencedRelation: 'clients';
+            referencedColumns: ['id'];
+          },
+          {
+            foreignKeyName: 'report_shares_report_id_fkey';
+            columns: ['report_id'];
+            isOneToOne: false;
+            referencedRelation: 'reports';
+            referencedColumns: ['id'];
+          },
+        ];
+      };
+      reports: {
+        Row: {
+          approved_at: string | null;
+          approved_by: string | null;
+          client_id: string;
+          comparison: Database['public']['Enums']['report_comparison'];
+          created_at: string;
+          id: string;
+          narrative: string | null;
+          next_steps: string[];
+          open_count: number;
+          period: string;
+          period_end: string | null;
+          period_start: string | null;
+          scheduled_for: string | null;
+          sections: string[];
+          sent_at: string | null;
+          snapshot: Json | null;
+          status: Database['public']['Enums']['report_status'];
+          title: string;
+          updated_at: string;
+          white_label: boolean;
+          writing_style: Database['public']['Enums']['report_writing_style'];
+        };
+        Insert: {
+          approved_at?: string | null;
+          approved_by?: string | null;
+          client_id: string;
+          comparison?: Database['public']['Enums']['report_comparison'];
+          created_at?: string;
           id?: string;
           narrative?: string | null;
+          next_steps?: string[];
           open_count?: number;
           period?: string;
+          period_end?: string | null;
+          period_start?: string | null;
           scheduled_for?: string | null;
           sections?: string[];
           sent_at?: string | null;
+          snapshot?: Json | null;
           status?: Database['public']['Enums']['report_status'];
-          template?: string;
+          title: string;
+          updated_at?: string;
+          white_label?: boolean;
+          writing_style?: Database['public']['Enums']['report_writing_style'];
+        };
+        Update: {
+          approved_at?: string | null;
+          approved_by?: string | null;
+          client_id?: string;
+          comparison?: Database['public']['Enums']['report_comparison'];
+          created_at?: string;
+          id?: string;
+          narrative?: string | null;
+          next_steps?: string[];
+          open_count?: number;
+          period?: string;
+          period_end?: string | null;
+          period_start?: string | null;
+          scheduled_for?: string | null;
+          sections?: string[];
+          sent_at?: string | null;
+          snapshot?: Json | null;
+          status?: Database['public']['Enums']['report_status'];
           title?: string;
           updated_at?: string;
+          white_label?: boolean;
+          writing_style?: Database['public']['Enums']['report_writing_style'];
         };
         Relationships: [
           {
@@ -2006,9 +2096,23 @@ export type Database = {
         };
         Returns: string;
       };
+      create_report_share: {
+        Args: {
+          p_expires_at?: string;
+          p_password?: string;
+          p_report_id: string;
+          p_token_hash: string;
+          p_token_hint: string;
+        };
+        Returns: string;
+      };
       decide_agent_approval: {
         Args: { p_approval_id: string; p_approve: boolean };
         Returns: undefined;
+      };
+      shared_report: {
+        Args: { p_password?: string; p_token: string };
+        Returns: Json;
       };
     };
     Enums: {
@@ -2059,8 +2163,10 @@ export type Database = {
       reply_delay: 'immediately' | 'one_hour' | 'two_hours' | 'four_hours' | 'next_business_morning';
       reply_tone: 'warm' | 'formal' | 'brief';
       report_cadence: 'weekly' | 'monthly' | 'quarterly';
+      report_comparison: 'previous_period' | 'none';
       report_format: 'pdf' | 'live_link' | 'slides';
-      report_status: 'draft' | 'scheduled' | 'sent';
+      report_status: 'draft' | 'approved' | 'scheduled' | 'sent';
+      report_writing_style: 'concise' | 'detailed' | 'executive';
       review_request_channel: 'email' | 'sms';
       review_request_status: 'draft' | 'active' | 'paused';
       review_request_timing: 'two_hours_after_visit' | 'next_morning' | 'three_days_after_visit';
@@ -2231,8 +2337,10 @@ export const Constants = {
       reply_delay: ['immediately', 'one_hour', 'two_hours', 'four_hours', 'next_business_morning'],
       reply_tone: ['warm', 'formal', 'brief'],
       report_cadence: ['weekly', 'monthly', 'quarterly'],
+      report_comparison: ['previous_period', 'none'],
       report_format: ['pdf', 'live_link', 'slides'],
-      report_status: ['draft', 'scheduled', 'sent'],
+      report_status: ['draft', 'approved', 'scheduled', 'sent'],
+      report_writing_style: ['concise', 'detailed', 'executive'],
       review_request_channel: ['email', 'sms'],
       review_request_status: ['draft', 'active', 'paused'],
       review_request_timing: ['two_hours_after_visit', 'next_morning', 'three_days_after_visit'],

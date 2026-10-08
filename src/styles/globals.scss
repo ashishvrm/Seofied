@@ -64,3 +64,21 @@ textarea::placeholder {
     transition-duration: 0.01ms !important;
   }
 }
+
+// Printing a report (Download PDF) prints only the report itself.
+@media print {
+  body * {
+    visibility: hidden;
+  }
+
+  [data-print-area],
+  [data-print-area] * {
+    visibility: visible;
+  }
+
+  [data-print-area] {
+    position: absolute;
+    inset: 0 auto auto 0;
+    width: 100%;
+  }
+}

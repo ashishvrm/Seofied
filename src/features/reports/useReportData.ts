@@ -1,0 +1,140 @@
+'use client';
+
+import { useState } from 'react';
+import { useBusinessListingsQuery, useReviewsQuery } from '@/data/hooks/useBusinessProfileQueries';
+import { useDirectoryListingsQuery } from '@/data/hooks/useCitationQueries';
+import { useContentQuery } from '@/data/hooks/useContentQueries';
+import { useDatasetQuery } from '@/data/hooks/useDatasetQueries';
+import { useTasksQuery } from '@/data/hooks/useTaskQueries';
+import { weightedRating } from '@/domain/businessProfiles/attentionItems';
+import { ratingDistribution } from '@/domain/businessProfiles/reviews';
+import { consistencyScore, countByStatus } from '@/domain/citations/citations';
+import { stageLabel } from '@/domain/content/contentItem';
+import { adOverviewDataset } from '@/domain/datasets/adDatasets';
+import { aiVisibilityDataset } from '@/domain/datasets/aiAnswerDatasets';
+import { profilePerformanceDataset } from '@/domain/datasets/businessProfileDatasets';
+import { linkProfileDataset } from '@/domain/datasets/linkDatasets';
+import { rankGridDataset } from '@/domain/datasets/localDatasets';
+import { overviewKpisDataset, overviewVisibilityTrendDataset } from '@/domain/datasets/overviewDatasets';
+import { rankingOverviewDataset } from '@/domain/datasets/rankingDatasets';
+import { siteHealthCrawlDataset } from '@/domain/datasets/siteHealthDatasets';
+import { RankGrid } from '@/domain/local/RankGrid';
+import { periodLabel, periodMonthCount, REPORT_COMPARISON_LABELS, type Report } from '@/domain/reports/report';
+import type { ReportData } from '@/domain/reports/reportData';
+import { reportWidgets } from '@/domain/reports/reportWidgets';
+
+const MAX_LIST_ITEMS = 6;
+
+/**
+ * The report's data as of now, cut to its period: datasets for trends and headline numbers,
+ * live tables for reviews, listings, content and completed work. Only selected widgets are filled.
+ */
+export function useReportData(clientId: string, report: Report | undefined): ReportData | null {
+  const kpis = useDatasetQuery(overviewKpisDataset, clientId).data?.value;
+  const visibility = useDatasetQuery(overviewVisibilityTrendDataset, clientId).data?.value;
+  const rankings = useDatasetQuery(rankingOverviewDataset, clientId).data?.value;
+  const aiAnswers = useDatasetQuery(aiVisibilityDataset, clientId).data?.value;
+  const businessProfile = useDatasetQuery(profilePerformanceDataset, clientId).data?.value;
+  const rankGrid = useDatasetQuery(rankGridDataset, clientId).data?.value;
+  const links = useDatasetQuery(linkProfileDataset, clientId).data?.value;
+  const siteHealth = useDatasetQuery(siteHealthCrawlDataset, clientId).data?.value;
+  const ads = useDatasetQuery(adOverviewDataset, clientId).data?.value;
+  const reviews = useReviewsQuery(clientId).data;
+  const listings = useBusinessListingsQuery(clientId).data;
+  const directoryListings = useDirectoryListingsQuery(clientId).data;
+  const content = useContentQuery(clientId).data;
+  const tasks = useTasksQuery(clientId).data;
+  // Captured once so the report doesn't shift while it's open.
+  const [generatedAt] = useState(() => Date.now());
+
+  if (!report) return null;
+  const widgets = new Set(reportWidgets(report.sections, report.writingStyle));
+  const months = periodMonthCount(report);
+  const recent = <TValue>(values: readonly TValue[]) => values.slice(-months);
+  const showsComparison = report.comparison !== 'none';
+  const withoutChange = <TKpi extends { change: number }>(items: readonly TKpi[]) =>
+    showsComparison ? [...items] : items.map((kpi) => ({ ...kpi, change: 0 }));
+
+  const data: ReportData = {
+    periodLabel: periodLabel(report),
+    comparisonLabel: showsComparison ? `vs ${REPORT_COMPARISON_LABELS[report.comparison].toLowerCase()}` : null,
+  };
+  if (widgets.has('summary') && report.narrative) data.summary = report.narrative;
+  if (widgets.has('nextSteps') && report.nextSteps.length) data.nextSteps = report.nextSteps;
+  if (widgets.has('kpis') && kpis) data.kpis = withoutChange(kpis.items);
+  if (widgets.has('visibility') && visibility) {
+    data.visibility = {
+      labels: recent(visibility.months),
+      series: [
+        { name: 'You', values: recent(visibility.clientValues) },
+        ...visibility.competitors.slice(0, 2).map((competitor) => ({ name: competitor.domain, values: recent(competitor.values) })),
+      ],
+    };
+  }
+  if (widgets.has('rankings') && rankings) {
+    data.rankings = {
+      movedUp: rankings.movedUp,
+      movedDown: rankings.movedDown,
+      pageOneGain: rankings.pageOneGain,
+      bands: rankings.bands,
+      topMovers: rankings.movers.up.slice(0, 3).map(({ keyword, from, to }) => ({ keyword, from, to })),
+    };
+  }
+  if (widgets.has('aiAnswers') && aiAnswers) {
+    data.aiAnswers = {
+      shareOfVoice: aiAnswers.shareOfVoice,
+      change: showsComparison ? aiAnswers.change90d : 0,
+      labels: recent(aiAnswers.months),
+      series: aiAnswers.shareTrend.series.slice(0, 3).map((series) => ({ name: series.name, values: recent(series.values) })),
+    };
+  }
+  if (widgets.has('businessProfile') && businessProfile) data.businessProfile = { kpis: withoutChange(businessProfile.kpis) };
+  if (widgets.has('reviews') && reviews && listings) {
+    data.reviews = {
+      averageRating: weightedRating(listings),
+      reviewCount: listings.reduce((sum, listing) => sum + listing.reviewCount, 0),
+      distribution: ratingDistribution(reviews),
+    };
+  }
+  if (widgets.has('citations') && directoryListings?.length) {
+    data.citations = { score: consistencyScore(directoryListings), counts: countByStatus(directoryListings) };
+  }
+  if (widgets.has('localGrid') && rankGrid) {
+    data.localGrid = {
+      rows: rankGrid.scans.map((scan) => ({
+        keyword: scan.keyword,
+        topThreeShare: new RankGrid(scan.center, scan.gridSize, scan.spacingMiles, scan.ranks).topThreeShare(),
+      })),
+    };
+  }
+  if (widgets.has('links') && links) {
+    data.links = {
+      kpis: withoutChange(links.kpis),
+      labels: recent(links.months),
+      newLinks: recent(links.newLinksByMonth),
+      lostLinks: recent(links.lostLinksByMonth),
+    };
+  }
+  if (widgets.has('content') && content) {
+    data.content = {
+      items: content
+        .filter((item) => item.stage !== 'idea')
+        .slice(0, MAX_LIST_ITEMS)
+        .map((item) => ({ title: item.title, stage: stageLabel(item.stage), score: item.readinessScore })),
+    };
+  }
+  if (widgets.has('siteHealth') && siteHealth) {
+    data.siteHealth = { score: siteHealth.score, labels: siteHealth.weeks.slice(-months * 4), scores: siteHealth.weeklyScores.slice(-months * 4) };
+  }
+  if (widgets.has('ads') && ads) data.ads = { organicClicks: ads.monthlyClicks.organic, paidClicks: ads.monthlyClicks.paid };
+  if (widgets.has('tasks') && tasks) {
+    const periodStart = generatedAt - months * 30 * 24 * 3_600_000;
+    data.tasks = {
+      completed: tasks
+        .filter((task) => task.completedAt && Date.parse(task.completedAt) >= periodStart)
+        .slice(0, MAX_LIST_ITEMS)
+        .map((task) => task.title),
+    };
+  }
+  return data;
+}

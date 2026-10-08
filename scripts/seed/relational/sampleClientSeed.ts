@@ -30,6 +30,7 @@ const REPLY_DELAY = {
 } as const;
 const POST_TYPE = { Update: 'update', Offer: 'offer', Event: 'event' } as const;
 const POST_STATUS = { Draft: 'draft', Scheduled: 'scheduled', Published: 'published' } as const;
+const WRITING_STYLE = { Executive: 'executive', Detailed: 'detailed' } as const;
 const AGENT_MODE = { Act: 'act', 'Ask first': 'ask_first', Suggest: 'suggest' } as const;
 
 /** Replies already posted to the two reviews the prototype marks as answered. */
@@ -298,8 +299,10 @@ export class SampleClientSeed implements SeedModule {
       return {
         client_id: clientId,
         title,
-        template,
+        writing_style: WRITING_STYLE[template as keyof typeof WRITING_STYLE] ?? 'concise',
         period: detail.period,
+        period_start: detail.period === 'custom' ? context.clock.date('Jul 19') : null,
+        period_end: detail.period === 'custom' ? context.clock.date('Aug 18') : null,
         status: detail.status,
         scheduled_for: detail.scheduledFor ? context.clock.timestamp(detail.scheduledFor) : null,
         sent_at: detail.sentAt ? context.clock.timestamp(detail.sentAt) : null,

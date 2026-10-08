@@ -1,0 +1,38 @@
+@use 'abstracts' as *;
+
+.page {
+  @include stack(space('2xl'));
+  align-items: center;
+  min-height: 100vh;
+  padding: space('7xl') space('2xl');
+  background: $background;
+}
+
+.report {
+  width: 100%;
+  max-width: 900px;
+}
+
+.gate {
+  @include stack(space('lg'));
+  width: 100%;
+  max-width: 420px;
+  margin-top: 10vh;
+}
+
+.gateTitle {
+  @include display(30px);
+  margin: 0;
+}
+
+.gateForm {
+  @include stack(space('sm'));
+}
+
+.print {
+  @include reset-button;
+  @include focus-ring;
+  color: $ink;
+  text-decoration: underline;
+  cursor: pointer;
+}

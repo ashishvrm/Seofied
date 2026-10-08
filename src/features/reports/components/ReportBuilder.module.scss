@@ -1,0 +1,78 @@
+@use 'abstracts' as *;
+
+.builder {
+  display: grid;
+  grid-template-columns: minmax(260px, 320px) minmax(0, 1fr);
+  gap: space('2xl');
+  align-items: start;
+
+  @include below('md') {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+.settings {
+  position: sticky;
+  top: space('2xl');
+
+  @include below('md') {
+    position: static;
+  }
+}
+
+.dates {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: space('sm');
+}
+
+.widgetsHeader {
+  @include split(space('sm'));
+  padding-top: space('lg');
+  border-top: 1px solid $border;
+}
+
+.widgetActions {
+  @include cluster(space('md'));
+}
+
+.widgetGroup {
+  @include stack(space('2xs'));
+}
+
+.widget {
+  @include cluster(space('md'));
+  padding: space('2xs') 0;
+  color: $text;
+  font-size: font-size('base');
+  cursor: pointer;
+}
+
+.settingsActions {
+  @include split(space('sm'));
+  padding-top: space('lg');
+  border-top: 1px solid $border;
+}
+
+.preview {
+  @include stack(space('lg'));
+  min-width: 0;
+}
+
+.toolbar {
+  @include split(space('lg'));
+  flex-wrap: wrap;
+}
+
+.status {
+  @include cluster(space('md'));
+}
+
+.toolbarActions {
+  @include cluster(space('xs'));
+  flex-wrap: wrap;
+}
+
+.printArea {
+  min-width: 0;
+}

@@ -17,6 +17,7 @@ import { DatasetRepository } from './repositories/DatasetRepository';
 import { IntegrationRepository } from './repositories/IntegrationRepository';
 import { NotificationRepository } from './repositories/NotificationRepository';
 import { OutreachRepository } from './repositories/OutreachRepository';
+import { ReportRepository } from './repositories/ReportRepository';
 import { SessionRepository } from './repositories/SessionRepository';
 import { SettingsRepository } from './repositories/SettingsRepository';
 import { SiteIssueRepository } from './repositories/SiteIssueRepository';
@@ -54,6 +55,7 @@ export class RepositoryRegistry {
   readonly reviewRequests: ReviewRequestRepository;
   readonly replyRules: ReplyRuleRepository;
   readonly locationProfiles: LocationProfileRepository;
+  readonly reports: ReportRepository;
 
   constructor(supabase: BrowserSupabase) {
     this.session = new SessionRepository(supabase);
@@ -80,5 +82,6 @@ export class RepositoryRegistry {
     this.reviewRequests = new ReviewRequestRepository(supabase);
     this.replyRules = new ReplyRuleRepository(supabase);
     this.locationProfiles = new LocationProfileRepository(supabase);
+    this.reports = new ReportRepository(supabase);
   }
 }

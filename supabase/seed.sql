@@ -389,11 +389,11 @@ insert into public.outreach_prospects (client_id, domain, contact, authority, st
   ('00000000-0000-4000-8000-000000000103', 'mindbodygreen.com', 'Partnerships', 82, 'replied', 'Telehealth cost report', 'Interested — wants stats', ((current_date - 2 + time '09:00') at time zone 'America/New_York'), 6),
   ('00000000-0000-4000-8000-000000000103', 'psychcentral.com', 'Dana Wu · Editor', 85, 'contacted', 'Broken link building', 'Follow-up due Oct 4', ((current_date - 6 + time '09:00') at time zone 'America/New_York'), 7);
 
-insert into public.reports (client_id, title, template, period, status, scheduled_for, sent_at, open_count) values
-  ('00000000-0000-4000-8000-000000000103', 'September monthly', 'Executive', 'month', 'scheduled', ((current_date - 2 + time '09:00') at time zone 'America/New_York'), null, 0),
-  ('00000000-0000-4000-8000-000000000103', 'Q3 quarterly review', 'Detailed', 'quarter', 'draft', null, null, 0),
-  ('00000000-0000-4000-8000-000000000103', 'August monthly', 'Executive', 'month', 'sent', null, ((current_date - 32 + time '09:00') at time zone 'America/New_York'), 4),
-  ('00000000-0000-4000-8000-000000000103', 'AI answers deep-dive', 'AI answers', 'custom', 'sent', null, ((current_date - 46 + time '09:00') at time zone 'America/New_York'), 2);
+insert into public.reports (client_id, title, writing_style, period, period_start, period_end, status, scheduled_for, sent_at, open_count) values
+  ('00000000-0000-4000-8000-000000000103', 'September monthly', 'executive', 'month', null, null, 'scheduled', ((current_date - 2 + time '09:00') at time zone 'America/New_York'), null, 0),
+  ('00000000-0000-4000-8000-000000000103', 'Q3 quarterly review', 'detailed', 'quarter', null, null, 'draft', null, null, 0),
+  ('00000000-0000-4000-8000-000000000103', 'August monthly', 'executive', 'month', null, null, 'sent', null, ((current_date - 32 + time '09:00') at time zone 'America/New_York'), 4),
+  ('00000000-0000-4000-8000-000000000103', 'AI answers deep-dive', 'concise', 'custom', current_date - 76, current_date - 46, 'sent', null, ((current_date - 46 + time '09:00') at time zone 'America/New_York'), 2);
 
 insert into public.report_schedules (client_id, cadence, format, recipients, position) values
   ('00000000-0000-4000-8000-000000000103', 'weekly', 'pdf', array['priya@halcyonhealth.com', 'jordan@northwind.agency']::text[], 0);
