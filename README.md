@@ -1,8 +1,7 @@
 # Seofied
 
-Enterprise, project-based AI SEO platform: the Seofied v3 design from Claude Design
-(`../project/Seofied v3.dc.html`) built as a Next.js app on Supabase, with Copilot answers from
-Google Gemini.
+Enterprise, project-based AI SEO platform for agencies: a Next.js app on Supabase, with AI from
+Google Gemini (or the workspace's own Claude, OpenAI, Mistral or Perplexity keys).
 
 ## Run it
 
@@ -12,12 +11,13 @@ cp .env.example .env.local     # fill in the values below
 npm run dev                    # http://localhost:3000
 ```
 
-| Variable | Where it's used |
-| --- | --- |
-| `NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY` | Auth and data (browser + server) |
-| `GEMINI_API_KEY` | Copilot answers (server only) |
-| `GEMINI_MODEL` | Optional, defaults to `gemini-flash-latest` |
-| `NEXT_PUBLIC_DEMO_MODE=1` | Optional: run on bundled sample data with no Supabase and no saving (design reviews) |
+| Variable                                                           | Where it's used                                                                            |
+| ------------------------------------------------------------------ | ------------------------------------------------------------------------------------------ |
+| `NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY` | Auth and data (browser + server)                                                           |
+| `GEMINI_API_KEY`                                                   | Seofied's built-in AI: Copilot, writing, research, replies, report summaries (server only) |
+| `GEMINI_MODEL`, `GEMINI_FALLBACK_MODEL`                            | Optional, default to `gemini-flash-latest` and `gemini-flash-lite-latest`                  |
+| `SECRETS_ENCRYPTION_KEY`                                           | Encrypts AI provider keys saved in Settings (32 random bytes, base64; keep it stable)      |
+| `LOG_LEVEL`, `LOG_DIR`                                             | Optional server logging settings                                                           |
 
 ## Sign in
 
@@ -48,28 +48,43 @@ Add the `export` line to `~/.zshrc` to make it permanent. Never set `NODE_TLS_RE
 
 ## How it's put together
 
-- `src/components/screens/*`, `overlays/*`, `Root.tsx` — the screens, converted one-to-one from the
-  prototype markup so they match the design exactly (inline styles on the design tokens in
-  `src/app/globals.css`; hover/focus styles in `src/app/pseudo.css`).
-- `src/components/charts/*` — interactive trend, radar and donut charts.
-- `src/engine/Engine.tsx` — the app state, routing (`/[screen]`), sign-in, Copilot and saving.
-- `src/engine/logic.ts`, `constants.ts` — the prototype's view logic, ported as-is.
-- `src/engine/store.ts` — loads a workspace/client from Supabase and saves every change back.
-- `src/app/api/copilot` — Gemini-backed Copilot, answering from the client's data (RLS applies).
-- `supabase/migrations` — schema and row-level security. `scripts/seed.ts` generates
-  `supabase/seed.sql` (Northwind Agency + the Halcyon Health sample project).
+| Folder                | What lives there                                                                                                                                      |
+| --------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `src/app`             | Routes. `(auth)` sign-in, `(workspace)/(shell)` every signed-in screen, `(workspace)/onboarding`, `r/[token]` shared reports, `api` the server routes |
+| `src/features`        | One folder per screen (rankings, citations, reports, settings…) with its components                                                                   |
+| `src/components`      | Shared UI: `ui` primitives, `charts`, `data` (KPI tiles), `maps`                                                                                      |
+| `src/domain`          | Types and business rules with no I/O (plans, roles, report periods, AI providers…)                                                                    |
+| `src/data`            | Repositories (Supabase queries, run as the signed-in person) and TanStack Query hooks                                                                 |
+| `src/server`          | Server-only code: `ApiRoute` (logging, CSRF, rate limits, validation), AI generators and routing, services                                            |
+| `src/styles`          | SCSS tokens and mixins; components use CSS modules, no inline styles                                                                                  |
+| `supabase/migrations` | Schema, row level security and database functions                                                                                                     |
+| `scripts/seed`        | `npm run db:seed` writes `supabase/seed.sql` (Northwind Agency and the Halcyon Health sample client)                                                  |
+
+### Security model
+
+- Every read and write runs as the signed-in person; row level security decides what they may do. No
+  service-role key is used by the app.
+- Writes that span several tables run in one database function (creating a client, a citation
+  campaign, a report share).
+- The audit log is written by database triggers, so it can't be skipped or forged.
+- API keys and report share links are stored only as SHA-256 hashes; share passwords as bcrypt.
+- AI provider keys are encrypted with AES-256-GCM on the server before they're stored.
+
+### Public API
+
+Admins create keys in Settings → API keys. Send one as a bearer token:
+
+```bash
+curl https://<your-domain>/api/v1/clients -H "Authorization: Bearer sf_live_…"
+curl https://<your-domain>/api/v1/clients/<client id>/keywords -H "Authorization: Bearer sf_live_…"
+```
 
 ### Data
 
-Things people edit are real tables: tracked keywords, tasks, alerts and alert rules, project
-sharing, content pieces (including editor drafts), site issues, reviews, Business Profile
-listings, posts and auto-reply rules, citation campaigns, outreach prospects, report schedules,
-team, API keys, integrations and AI provider settings. Smaller settings (local grid setup, report
-layouts, dashboard sections, notification preferences, security policy, white-label colour…) are
-saved as JSON per client, workspace or user.
+Things people edit are tables (keywords, tasks, alerts, content, reviews, listings, citations,
+campaigns, reports, team, API keys, integrations, AI providers). Small preferences (saved views,
+dashboard sections, notification muting, branding) are JSON settings per client, workspace or person.
 
-Analytics that would come from GA4, Search Console, rank tracking, crawls and AI-answer tracking
-are stored per client in `client_datasets` and are currently the design's sample data. New
-clients created through onboarding show the sample client's analytics until real imports exist.
-Some chart series are still computed inside the ported view logic rather than read from the
-database.
+Metrics that come from connected tools (GA4, Search Console, rank tracking, crawls, AI-answer
+tracking) are stored per client in `client_datasets`. The sample client's datasets are seeded; in
+development, `POST /api/dev/sample-datasets` reloads them.

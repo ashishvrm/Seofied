@@ -15,11 +15,6 @@ export class PublicConfig {
     );
   }
 
-  /** Demo mode runs on bundled sample data with no accounts and no saving. */
-  static get isDemoMode(): boolean {
-    return process.env.NEXT_PUBLIC_DEMO_MODE === '1';
-  }
-
   static get isProduction(): boolean {
     return process.env.NODE_ENV === 'production';
   }

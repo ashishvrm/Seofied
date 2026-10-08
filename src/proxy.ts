@@ -26,27 +26,25 @@ export async function proxy(request: NextRequest): Promise<NextResponse> {
   forwardedHeaders.set(CSP_HEADER, csp);
 
   let response = NextResponse.next({ request: { headers: forwardedHeaders } });
-  if (!PublicConfig.isDemoMode) {
-    const supabase = createServerClient(PublicConfig.supabaseUrl, PublicConfig.supabasePublicKey, {
-      cookies: {
-        getAll: () => request.cookies.getAll(),
-        setAll(cookiesToSet) {
-          cookiesToSet.forEach(({ name, value }) => request.cookies.set(name, value));
-          response = NextResponse.next({ request: { headers: forwardedHeaders } });
-          cookiesToSet.forEach(({ name, value, options }) => response.cookies.set(name, value, options));
-        },
+  const supabase = createServerClient(PublicConfig.supabaseUrl, PublicConfig.supabasePublicKey, {
+    cookies: {
+      getAll: () => request.cookies.getAll(),
+      setAll(cookiesToSet) {
+        cookiesToSet.forEach(({ name, value }) => request.cookies.set(name, value));
+        response = NextResponse.next({ request: { headers: forwardedHeaders } });
+        cookiesToSet.forEach(({ name, value, options }) => response.cookies.set(name, value, options));
       },
-    });
-    // Refreshes the session cookie when needed; must run before any redirect decision.
-    const { data, error } = await supabase.auth.getUser();
-    if (error && isAuthServerUnreachable(error)) {
-      // Not a sign-out: the server could not reach Supabase (network, proxy or TLS). Say so loudly
-      // instead of silently treating everyone as signed out.
-      log.error('Supabase Auth is unreachable from the server', error, { path: request.nextUrl.pathname, requestId });
-    }
-    const decision = RouteAccessPolicy.decide(request.nextUrl.pathname, Boolean(data.user));
-    if (decision.kind === 'redirect') response = redirectTo(request, decision.to, response);
+    },
+  });
+  // Refreshes the session cookie when needed; must run before any redirect decision.
+  const { data, error } = await supabase.auth.getUser();
+  if (error && isAuthServerUnreachable(error)) {
+    // Not a sign-out: the server could not reach Supabase (network, proxy or TLS). Say so loudly
+    // instead of silently treating everyone as signed out.
+    log.error('Supabase Auth is unreachable from the server', error, { path: request.nextUrl.pathname, requestId });
   }
+  const decision = RouteAccessPolicy.decide(request.nextUrl.pathname, Boolean(data.user));
+  if (decision.kind === 'redirect') response = redirectTo(request, decision.to, response);
 
   return withSecurityHeaders(response, csp, requestId);
 }
