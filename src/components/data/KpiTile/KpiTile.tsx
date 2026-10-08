@@ -28,7 +28,7 @@ export function KpiTile({ label, value, format, change, changeSuffix = '', note,
       </div>
       <div className={styles.body}>
         <span className={styles.value}>{formatMetric(value, format)}</span>
-        <Sparkline values={trend} variant="filled" color={color} label={`${label} trend`} />
+        <Sparkline values={trend} variant="filled" color={color} label={`${label} trend`} className={styles.trend} />
       </div>
       <span className={styles.note}>{note}</span>
     </div>

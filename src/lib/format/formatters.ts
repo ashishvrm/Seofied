@@ -20,6 +20,15 @@ export function formatCompact(value: number): string {
   return formatNumber(value);
 }
 
+/** "12.1K" → 12100, "74K" → 74000, "1.18M" → 1180000, "$412K" → 412000, "3,820" → 3820; null when there's no number. */
+export function parseCompactNumber(label: string): number | null {
+  const match = /^\$?([\d.,]+)\s*([KM])?/i.exec(label.trim());
+  if (!match) return null;
+  const value = Number(match[1].replace(/,/g, ''));
+  const multiplier = match[2]?.toUpperCase() === 'M' ? 1_000_000 : match[2]?.toUpperCase() === 'K' ? 1000 : 1;
+  return Math.round(value * multiplier);
+}
+
 /** 12100 → "12.1K" (search volumes in tables). */
 export function formatVolume(value: number): string {
   return value >= 1000 ? `${Number((value / 1000).toFixed(1))}K` : String(value);

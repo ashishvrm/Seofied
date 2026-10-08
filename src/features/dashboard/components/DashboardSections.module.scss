@@ -1,0 +1,72 @@
+@use 'abstracts' as *;
+
+.tableHeader {
+  padding: space('3xl') space('4xl') space('md');
+}
+
+.strong {
+  color: $ink;
+}
+
+.bigNumber {
+  @include metric(32px);
+  margin: 0;
+}
+
+.distribution {
+  @include stack(space('xs'));
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.distributionRow {
+  display: grid;
+  grid-template-columns: 34px 1fr 40px;
+  gap: space('md');
+  align-items: center;
+  color: $text-muted;
+  font-size: font-size('md');
+}
+
+.progress {
+  @include cluster(space('sm'));
+  width: 100%;
+}
+
+.progressBar {
+  flex: 1;
+}
+
+.events {
+  @include stack(space('sm'));
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.event {
+  display: grid;
+  grid-template-columns: 64px 1fr;
+  gap: space('lg');
+  padding: space('md') space('lg');
+  border-left: 3px solid $border-strong;
+  border-radius: radius('sm');
+  background: $surface-muted;
+
+  &[data-impact='success'] {
+    border-left-color: $success;
+  }
+
+  &[data-impact='danger'] {
+    border-left-color: $danger;
+  }
+}
+
+.eventDate {
+  @include text-caption;
+}
+
+.eventText {
+  @include stack(space('2xs'));
+}

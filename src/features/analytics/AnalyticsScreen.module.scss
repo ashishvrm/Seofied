@@ -1,0 +1,57 @@
+@use 'abstracts' as *;
+
+.heroActions,
+.controls {
+  @include cluster(space('sm'));
+  flex-wrap: wrap;
+}
+
+.metrics {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(170px, 1fr));
+  gap: space('lg');
+}
+
+.metric {
+  @include reset-button;
+  @include focus-ring;
+  @include surface-card(space('xl') space('2xl'));
+  @include stack(space('xs'));
+  border: 1.5px solid transparent;
+  text-align: left;
+  cursor: pointer;
+}
+
+.selected {
+  border-color: $ink;
+}
+
+.metricLabel {
+  @include text-caption;
+}
+
+.metricValue {
+  @include metric(28px);
+}
+
+.delta {
+  align-self: flex-start;
+}
+
+.tableHeader {
+  @include stack(space('md'));
+  padding: space('3xl') space('4xl') space('md');
+}
+
+.tableControls {
+  @include split(space('md'));
+  flex-wrap: wrap;
+}
+
+.filter {
+  flex: 0 1 260px;
+}
+
+.strong {
+  color: $ink;
+}

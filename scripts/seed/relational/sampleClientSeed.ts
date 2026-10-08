@@ -2,7 +2,7 @@ import { DEMO_CLIENT_DATA, DEMO_REFERENCE_DATA } from '../prototype/prototypeSam
 import { prototypeTuples } from '../prototype/prototypeTuples';
 import type { SeedContext, SeedModule } from '../SeedContext';
 import { SqlExpression, type SqlRow } from '../sql/SqlStatementBuilder';
-import { parseCompactNumber } from '../sql/sampleParsing';
+import { parseCompactNumber } from '../../../src/lib/format/formatters';
 import { BusinessProfileSeed } from './businessProfileSeed';
 import { CitationSeed } from './citationSeed';
 import { SAMPLE_CONTENT_BRIEFS } from './contentBriefs';

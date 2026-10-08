@@ -1,0 +1,46 @@
+@use 'abstracts' as *;
+
+.controls {
+  @include stack(space('md'));
+}
+
+.actions {
+  @include cluster(space('sm'));
+}
+
+.customize {
+  @include surface-inset(space('lg') space('xl'));
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+  gap: space('sm');
+}
+
+.section {
+  @include cluster(space('md'));
+  color: $text;
+  font-size: font-size('base');
+  cursor: pointer;
+}
+
+.sources {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+  gap: space('lg') space('3xl');
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.source {
+  @include cluster(space('md'));
+}
+
+.sourceText {
+  @include stack(0);
+  flex: 1;
+  min-width: 0;
+}
+
+.sourceName {
+  color: $ink;
+}

@@ -1,5 +1,6 @@
 import { adSamples } from './adSamples';
 import { aiAnswerSamples } from './aiAnswerSamples';
+import { analyticsSamples } from './analyticsSamples';
 import { businessProfileSamples } from './businessProfileSamples';
 import { citationSamples } from './citationSamples';
 import type { DatasetSample } from './AnalyticsDatasetSeed';
@@ -29,4 +30,5 @@ export const SAMPLE_DATASETS: DatasetSample[] = [
   ...localSamples(),
   ...citationSamples(),
   ...businessProfileSamples(),
+  ...analyticsSamples(),
 ];
