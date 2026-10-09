@@ -1,7 +1,7 @@
 'use client';
 
 import { EditorContent } from '@tiptap/react';
-import { useState } from 'react';
+import { useCallback, useState } from 'react';
 import { Button, Modal } from '@/components/ui';
 import { useContentMutations } from '@/data/hooks/useContentQueries';
 import { ContentReadinessAnalyzer } from '@/domain/content/ContentReadinessAnalyzer';
@@ -62,6 +62,7 @@ export function ContentEditor({ session, clientId, clientName, userId, canEdit, 
     onSave: saveHtml,
   });
   const report = useReadinessReport(item, html);
+  const readDraftText = useCallback(() => editor?.getText() ?? '', [editor]);
 
   const close = async () => {
     await flush();
@@ -111,7 +112,16 @@ export function ContentEditor({ session, clientId, clientName, userId, canEdit, 
             <EditorContent editor={editor} className={classNames(styles.prose, !canEdit && styles.readOnly)} />
           </div>
         </div>
-        {isScoreOpen ? <ReadinessPanel report={report} targetWordCount={item.targetWordCount} /> : null}
+        {isScoreOpen ? (
+          <ReadinessPanel
+            report={report}
+            targetWordCount={item.targetWordCount}
+            clientId={clientId}
+            contentId={item.id}
+            canEdit={canEdit}
+            readDraftText={readDraftText}
+          />
+        ) : null}
       </div>
     </Modal>
   );

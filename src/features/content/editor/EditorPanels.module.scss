@@ -3,7 +3,7 @@
 .panel {
   @include stack(space('3xl'));
   @include scroll-area;
-  flex: 0 0 300px;
+  flex: 0 0 340px;
   padding: space('3xl');
   background: $surface;
 }
@@ -45,10 +45,6 @@
 
 .split {
   @include split(space('sm'));
-}
-
-.dimension {
-  @include stack(space('2xs'));
 }
 
 @include below('lg') {

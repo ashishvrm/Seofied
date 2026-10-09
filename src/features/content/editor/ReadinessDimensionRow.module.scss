@@ -1,0 +1,230 @@
+@use 'abstracts' as *;
+
+.row {
+  margin: 0 (-space('md'));
+  border-radius: radius('md');
+  @include transition(background-color);
+
+  &:hover,
+  &.open {
+    background: $surface-muted;
+  }
+}
+
+.summary {
+  @include reset-button;
+  @include focus-ring;
+  @include stack(space('2xs'));
+  width: 100%;
+  padding: space('sm') space('md');
+  border-radius: radius('md');
+}
+
+.heading {
+  display: flex;
+  align-items: center;
+  gap: space('xs');
+}
+
+.chevron {
+  width: 6px;
+  height: 6px;
+  border-right: 1.5px solid $text-muted;
+  border-bottom: 1.5px solid $text-muted;
+  transform: rotate(-45deg);
+  @include transition(transform);
+
+  .open & {
+    transform: rotate(45deg);
+  }
+}
+
+.name {
+  flex: 1;
+  color: $ink;
+  font-size: font-size('md');
+  font-weight: weight('medium');
+}
+
+.gapCount {
+  padding: 0 space('xs');
+  border-radius: radius('pill');
+  background: $danger-soft;
+  color: $danger;
+  font-size: font-size('2xs');
+}
+
+.score {
+  min-width: 22px;
+  color: $text-muted;
+  font-size: font-size('sm');
+  font-variant-numeric: tabular-nums;
+  text-align: right;
+}
+
+.advice {
+  color: $text-muted;
+  font-size: font-size('sm');
+  line-height: 1.4;
+}
+
+.details {
+  @include stack(space('lg'));
+  padding: space('2xs') space('md') space('lg');
+}
+
+.findings {
+  @include stack(space('sm'));
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.finding {
+  display: flex;
+  align-items: flex-start;
+  gap: space('sm');
+  color: $ink;
+  font-size: font-size('sm');
+  line-height: 1.45;
+}
+
+.mark {
+  @include circle(16px);
+  @include center-content;
+  flex-shrink: 0;
+  margin-top: 1px;
+  font-size: font-size('2xs');
+  font-weight: weight('medium');
+
+  .passed & {
+    background: $success-soft;
+    color: $success;
+  }
+
+  .gap & {
+    background: $danger-soft;
+    color: $danger;
+  }
+}
+
+.passed {
+  color: $text-muted;
+}
+
+.examples {
+  @include stack(space('2xs'));
+  margin-top: space('2xs');
+}
+
+.example {
+  padding-left: space('sm');
+  border-left: 2px solid $border-strong;
+  color: $text-muted;
+  font-style: italic;
+}
+
+.visuallyHidden {
+  @include visually-hidden;
+}
+
+.insightActions {
+  @include stack(space('sm'));
+  align-items: flex-start;
+}
+
+.insight {
+  @include stack(space('lg'));
+  align-items: flex-start;
+  padding-top: space('lg');
+  border-top: 1px solid $border;
+}
+
+.insightSummary {
+  margin: 0;
+  color: $ink;
+  font-size: font-size('md');
+  line-height: 1.45;
+}
+
+.suggestions {
+  @include stack(space('lg'));
+  margin: 0;
+  padding-left: space('2xl');
+}
+
+.suggestion {
+  @include stack(space('2xs'));
+  color: $ink;
+  font-size: font-size('sm');
+  line-height: 1.45;
+}
+
+.suggestionTitle {
+  font-weight: weight('medium');
+}
+
+.suggestionDetail {
+  color: $text-muted;
+}
+
+.snippet {
+  @include reset-button;
+  @include focus-ring;
+  @include stack(space('2xs'));
+  padding: space('sm') space('md');
+  border: 1px dashed $border-strong;
+  border-radius: radius('sm');
+  background: $surface;
+  color: $ink;
+
+  &:hover .copyHint {
+    color: $ink;
+  }
+}
+
+.copyHint {
+  color: $text-muted;
+  font-size: font-size('2xs');
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+}
+
+.keywordIdeas {
+  @include stack(space('sm'));
+}
+
+.ideaList {
+  display: flex;
+  flex-wrap: wrap;
+  gap: space('xs');
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.idea {
+  @include reset-button;
+  @include focus-ring;
+  @include cluster(space('xs'));
+  padding: space('2xs') space('md');
+  border: 1px solid $border-strong;
+  border-radius: radius('pill');
+  background: $surface;
+  color: $ink;
+  font-size: font-size('sm');
+
+  &:hover {
+    border-color: $ink;
+  }
+}
+
+.ideaUsed {
+  border-color: $success;
+  background: $success-soft;
+}
+
+.ideaKind {
+  color: $text-muted;
+  font-size: font-size('2xs');
+}

@@ -1,3 +1,4 @@
+import type { ContentInsight, ContentInsightRequest } from '@/domain/content/contentInsights';
 import type { WritingAssist } from '@/domain/content/writingAssist';
 import { apiClient } from '@/lib/http/ApiClient';
 
@@ -11,4 +12,6 @@ export const contentWritingApi = {
   writeFirstDraft: (clientId: string, contentId: string) => apiClient.post<{ html: string }>(`${contentPath(clientId, contentId)}/draft`, {}),
   assist: (clientId: string, contentId: string, assist: WritingAssist, draftText: string) =>
     apiClient.post<{ html: string }>(`${contentPath(clientId, contentId)}/assist`, { assist, draftText }),
+  insights: (clientId: string, contentId: string, request: ContentInsightRequest) =>
+    apiClient.post<ContentInsight>(`${contentPath(clientId, contentId)}/insights`, request),
 };

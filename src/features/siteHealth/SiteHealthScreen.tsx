@@ -5,7 +5,7 @@ import { useState } from 'react';
 import { DonutChart, RadarChart, TrendChart } from '@/components/charts';
 import { DatasetBoundary } from '@/components/data/DatasetBoundary';
 import { QueryBoundary } from '@/components/data/QueryBoundary';
-import { Accent, Button, Card, CardHeader, CardRow, Page, ScoreRing, ScreenHero, useToast } from '@/components/ui';
+import { Accent, Button, Card, CardHeader, CardRow, Page, ScoreRing, ScreenHero, useToast, useCopyToClipboard } from '@/components/ui';
 import { useDatasetQuery } from '@/data/hooks/useDatasetQueries';
 import { useSiteIssueMutations, useSiteIssuesQuery } from '@/data/hooks/useSiteIssueQueries';
 import { siteHealthAreasDataset, siteHealthCrawlDataset } from '@/domain/datasets/siteHealthDatasets';
@@ -33,6 +33,7 @@ export function SiteHealthScreen() {
   const crawlQuery = useDatasetQuery(siteHealthCrawlDataset, client.id);
   const { setStatus, sendToDevelopers } = useSiteIssueMutations(client.id, session.user.userId);
   const { showToast } = useToast();
+  const copy = useCopyToClipboard();
   // Other screens link here with ?issue=<key> to open one issue (e.g. Pages → "Open the fix").
   const linkedIssueKey = useSearchParams().get('issue');
   const [openIssueId, setOpenIssueId] = useState<string | null>(null);
@@ -51,12 +52,7 @@ export function SiteHealthScreen() {
       };
       sendToDevelopers.mutate({ issue, task }, { onSuccess: () => showToast('Added to the dev team’s task list. The fix steps stay here on Site health.') });
     },
-    onCopyFix: (issue) => {
-      void navigator.clipboard
-        .writeText(issue.fixSnippet)
-        .then(() => showToast('Fix copied.'))
-        .catch(() => showToast('Your browser blocked copying — select the fix and copy it instead.'));
-    },
+    onCopyFix: (issue) => void copy(issue.fixSnippet, 'Fix copied.'),
     onMarkFixed: (issue) => {
       setStatus.mutate({ issueId: issue.id, status: 'fixed' });
       showToast(issue.healthPoints ? `Marked fixed — that’s +${issue.healthPoints} on your score once the next check confirms it.` : 'Marked fixed.');

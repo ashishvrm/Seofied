@@ -17,8 +17,11 @@ export function parseDraftDocument(html: string): DraftDocument {
     title: textOf(document.querySelector('h1') ?? document.body),
     paragraphs: [...document.querySelectorAll('p')].map(textOf).filter(Boolean),
     headings: headings.map(textOf),
+    subheadings: [...document.querySelectorAll('h2, h3')].map(textOf).filter(Boolean),
     text: readableText(document),
     linkCount: document.querySelectorAll('a').length,
+    listCount: document.querySelectorAll('ul, ol').length,
+    quoteCount: document.querySelectorAll('blockquote').length,
     sourceItems,
   };
 }

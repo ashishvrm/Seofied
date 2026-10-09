@@ -1,17 +1,35 @@
+'use client';
+
+import { useState } from 'react';
 import { RadarChart } from '@/components/charts';
 import { AiInsight, CardTitle, ProgressBar, ScoreRing, Text } from '@/components/ui';
-import type { ReadinessReport } from '@/domain/content/ContentReadinessAnalyzer';
+import type { ReadinessDimensionKey, ReadinessReport } from '@/domain/content/ContentReadinessAnalyzer';
 import { formatNumber } from '@/lib/format/formatters';
 import { ReadinessChecklist } from '../components/ReadinessChecklist';
 import { READY_TO_PUBLISH_SCORE, readinessColor } from '../readinessColor';
 import { classNames } from '@/lib/ui/classNames';
+import { ReadinessDimensionRow } from './ReadinessDimensionRow';
+import { useContentInsights } from './useContentInsights';
 import styles from './EditorPanels.module.scss';
 
 const EMPTY_REPORT: ReadinessReport = { score: 0, wordCount: 0, checks: [], dimensions: [] };
 
-/** The live score beside the draft: overall, length, five dimensions and the checklist. */
-export function ReadinessPanel({ report, targetWordCount }: { report: ReadinessReport | null; targetWordCount: number }) {
+type ReadinessPanelProps = {
+  report: ReadinessReport | null;
+  targetWordCount: number;
+  clientId: string;
+  contentId: string;
+  canEdit: boolean;
+  /** The draft as plain text, read when AI suggestions are asked for. */
+  readDraftText: () => string;
+};
+
+/** The live score beside the draft: overall, length, five areas (each opens its gaps and AI suggestions) and the checklist. */
+export function ReadinessPanel({ report, targetWordCount, clientId, contentId, canEdit, readDraftText }: ReadinessPanelProps) {
   const { score, wordCount, checks, dimensions } = report ?? EMPTY_REPORT;
+  const [openDimension, setOpenDimension] = useState<ReadinessDimensionKey | null>(null);
+  const insights = useContentInsights(clientId, contentId, readDraftText);
+  const draftText = readDraftText().toLowerCase();
   return (
     <aside className={classNames(styles.panel, styles.end)} aria-label="Content score">
       <div className={styles.scoreHeader}>
@@ -38,16 +56,18 @@ export function ReadinessPanel({ report, targetWordCount }: { report: ReadinessR
             ]}
             size={240}
           />
-          <section className={styles.section}>
+          <section className={styles.section} aria-label="Score by area">
+            <Text variant="caption">Open an area to see what’s missing and get suggestions.</Text>
             {dimensions.map((dimension) => (
-              <div key={dimension.name} className={styles.dimension}>
-                <div className={styles.split}>
-                  <Text variant="label">{dimension.name}</Text>
-                  <Text variant="caption">{dimension.score}</Text>
-                </div>
-                <ProgressBar value={dimension.score} color={readinessColor(dimension.score)} thickness="thin" />
-                {dimension.score < READY_TO_PUBLISH_SCORE ? <Text variant="caption">{dimension.advice}</Text> : null}
-              </div>
+              <ReadinessDimensionRow
+                key={dimension.key}
+                dimension={dimension}
+                isOpen={openDimension === dimension.key}
+                onToggle={() => setOpenDimension((current) => (current === dimension.key ? null : dimension.key))}
+                insight={insights.states[dimension.key]}
+                onRequestInsight={canEdit ? () => void insights.request(dimension) : null}
+                draftText={draftText}
+              />
             ))}
           </section>
         </>

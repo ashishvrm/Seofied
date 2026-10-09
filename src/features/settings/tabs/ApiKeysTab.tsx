@@ -15,6 +15,7 @@ import {
   SegmentedControl,
   Text,
   TextInput,
+  useCopyToClipboard,
   useToast,
 } from '@/components/ui';
 import { useApiKeysQuery, useWorkspaceAdminMutations } from '@/data/hooks/useWorkspaceAdminQueries';
@@ -116,7 +117,7 @@ export function ApiKeysTab() {
 
 function CreateApiKeyForm({ onClose }: { onClose: () => void }) {
   const { session } = useWorkspace();
-  const { showToast } = useToast();
+  const copyText = useCopyToClipboard();
   const { createApiKey } = useWorkspaceAdminMutations(session.membership.workspaceId);
   const [name, setName] = useState('');
   const [environment, setEnvironment] = useState<'live' | 'test'>('live');
@@ -135,13 +136,7 @@ function CreateApiKeyForm({ onClose }: { onClose: () => void }) {
   };
 
   const copy = async () => {
-    if (!createdKey) return;
-    try {
-      await navigator.clipboard.writeText(createdKey);
-      showToast('Key copied.');
-    } catch {
-      showToast('Copying isn’t allowed here. Select the key and copy it.');
-    }
+    if (createdKey) await copyText(createdKey, 'Key copied.');
   };
 
   if (createdKey)
