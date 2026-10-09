@@ -2,10 +2,11 @@
 
 import { useState } from 'react';
 import { QueryBoundary } from '@/components/data/QueryBoundary';
-import { Accent, Badge, Button, Card, EmptyState, Page, ScreenHero, Text } from '@/components/ui';
+import { Accent, Badge, Button, Card, EmptyState, Page, ScreenHero, SegmentedControl, Text } from '@/components/ui';
 import { useReportScheduleQuery, useReportSharesQuery, useReportsQuery } from '@/data/hooks/useReportQueries';
 import { periodLabel, REPORT_CADENCE_LABELS, REPORT_STATUS_INFO, type Report } from '@/domain/reports/report';
 import { formatShortDate } from '@/lib/format/formatters';
+import { useUrlTab } from '@/lib/hooks/useUrlTab';
 import { classNames } from '@/lib/ui/classNames';
 import { useActiveClient } from '../workspace/ActiveClientProvider';
 import { useWorkspace } from '../workspace/WorkspaceProvider';
@@ -13,8 +14,14 @@ import { NewReportDialog } from './components/NewReportDialog';
 import { ReportBuilder } from './components/ReportBuilder';
 import { ScheduleDialog } from './components/ScheduleDialog';
 import { ShareReportDialog } from './components/ShareReportDialog';
+import { FunnelsPanel } from './funnels/FunnelsPanel';
 import styles from './ReportsScreen.module.scss';
 import { useReportActions } from './useReportActions';
+
+const VIEWS = [
+  { value: 'reports', label: 'Reports' },
+  { value: 'funnels', label: 'Funnels' },
+] as const;
 
 /** Client reports written by AI from the period's numbers, approved by the team, shared by link. */
 export function ReportsScreen() {
@@ -43,6 +50,7 @@ function Reports({ reports }: { reports: Report[] }) {
   const selected = reports.find((report) => report.id === selectedId) ?? reports[0];
   const latestWritten = reports.find((report) => report.narrative);
   const schedule = scheduleQuery.data;
+  const [view, openView] = useUrlTab(VIEWS);
 
   return (
     <>
@@ -66,7 +74,7 @@ function Reports({ reports }: { reports: Report[] }) {
             : 'Pick the widgets, let the AI write the summary from the numbers, approve it, and share a link.'
         }
       >
-        {canEdit ? (
+        {canEdit && view === 'reports' ? (
           <div className={styles.heroActions}>
             <Button variant="primary" onClick={() => setIsCreating(true)}>
               New report +
@@ -76,7 +84,12 @@ function Reports({ reports }: { reports: Report[] }) {
         ) : null}
       </ScreenHero>
 
-      {reports.length ? (
+      <div className={styles.views}>
+        <SegmentedControl label="Reports or funnels" options={VIEWS} value={view} onChange={openView} />
+      </div>
+
+      {view === 'funnels' ? <FunnelsPanel /> : null}
+      {view === 'reports' && reports.length ? (
         <>
           <ul className={styles.reports} aria-label="Reports">
             {reports.map((report) => (
@@ -108,7 +121,8 @@ function Reports({ reports }: { reports: Report[] }) {
             />
           ) : null}
         </>
-      ) : (
+      ) : null}
+      {view === 'reports' && !reports.length ? (
         <Card>
           <EmptyState
             message="No reports yet."
@@ -116,7 +130,7 @@ function Reports({ reports }: { reports: Report[] }) {
             onAction={canEdit ? () => setIsCreating(true) : undefined}
           />
         </Card>
-      )}
+      ) : null}
 
       <NewReportDialog
         isOpen={isCreating}

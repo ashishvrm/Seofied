@@ -14,6 +14,7 @@ import { ClientRepository } from './repositories/ClientRepository';
 import { CompetitorRepository } from './repositories/CompetitorRepository';
 import { ContentRepository } from './repositories/ContentRepository';
 import { DatasetRepository } from './repositories/DatasetRepository';
+import { FunnelRepository } from './repositories/FunnelRepository';
 import { IntegrationRepository } from './repositories/IntegrationRepository';
 import { NotificationRepository } from './repositories/NotificationRepository';
 import { OutreachRepository } from './repositories/OutreachRepository';
@@ -57,6 +58,7 @@ export class RepositoryRegistry {
   readonly replyRules: ReplyRuleRepository;
   readonly locationProfiles: LocationProfileRepository;
   readonly reports: ReportRepository;
+  readonly funnels: FunnelRepository;
   readonly workspaceAdmin: WorkspaceAdminRepository;
 
   constructor(supabase: BrowserSupabase) {
@@ -85,6 +87,7 @@ export class RepositoryRegistry {
     this.replyRules = new ReplyRuleRepository(supabase);
     this.locationProfiles = new LocationProfileRepository(supabase);
     this.reports = new ReportRepository(supabase);
+    this.funnels = new FunnelRepository(supabase);
     this.workspaceAdmin = new WorkspaceAdminRepository(supabase);
   }
 }

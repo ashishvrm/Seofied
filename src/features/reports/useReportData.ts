@@ -5,6 +5,7 @@ import { useBusinessListingsQuery, useReviewsQuery } from '@/data/hooks/useBusin
 import { useDirectoryListingsQuery } from '@/data/hooks/useCitationQueries';
 import { useContentQuery } from '@/data/hooks/useContentQueries';
 import { useDatasetQuery } from '@/data/hooks/useDatasetQueries';
+import { useFunnelsQuery } from '@/data/hooks/useFunnelQueries';
 import { useSiteAuditsQuery } from '@/data/hooks/useSiteAuditQueries';
 import { useTasksQuery } from '@/data/hooks/useTaskQueries';
 import { weightedRating } from '@/domain/businessProfiles/attentionItems';
@@ -18,12 +19,15 @@ import { linkProfileDataset } from '@/domain/datasets/linkDatasets';
 import { rankGridDataset } from '@/domain/datasets/localDatasets';
 import { overviewKpisDataset, overviewVisibilityTrendDataset } from '@/domain/datasets/overviewDatasets';
 import { rankingOverviewDataset } from '@/domain/datasets/rankingDatasets';
+import { evaluateFunnel, FunnelMetricValues } from '@/domain/funnels/FunnelCalculator';
+import { FUNNEL_STAGE_KEYS, FUNNEL_STAGE_LABELS } from '@/domain/funnels/funnelMetrics';
 import { RankGrid } from '@/domain/local/RankGrid';
 import { periodLabel, periodMonthCount, REPORT_COMPARISON_LABELS, type Report } from '@/domain/reports/report';
 import type { ReportData } from '@/domain/reports/reportData';
 import { reportWidgets } from '@/domain/reports/reportWidgets';
 import type { SiteAudit } from '@/domain/siteAudit/siteAudit';
 import { formatShortDate } from '@/lib/format/formatters';
+import { useFunnelSources } from './funnels/useFunnelSources';
 
 const MAX_LIST_ITEMS = 6;
 
@@ -40,6 +44,8 @@ export function useReportData(clientId: string, report: Report | undefined): Rep
   const rankGrid = useDatasetQuery(rankGridDataset, clientId).data?.value;
   const links = useDatasetQuery(linkProfileDataset, clientId).data?.value;
   const audits = useSiteAuditsQuery(clientId).data;
+  const funnels = useFunnelsQuery(clientId).data;
+  const { sources: funnelSources } = useFunnelSources(clientId);
   const ads = useDatasetQuery(adOverviewDataset, clientId).data?.value;
   const reviews = useReviewsQuery(clientId).data;
   const listings = useBusinessListingsQuery(clientId).data;
@@ -132,6 +138,41 @@ export function useReportData(clientId: string, report: Report | undefined): Rep
       labels: healthHistory.map((audit) => formatShortDate(audit.startedAt)),
       scores: healthHistory.map((audit) => audit.healthScore ?? 0),
     };
+  }
+  if (widgets.has('funnels') && funnels?.length) {
+    const values = new FunnelMetricValues(funnelSources, months, 'previous_period', generatedAt);
+    const metricFunnels = funnels.filter((funnel) => funnel.kind === 'metrics');
+    if (metricFunnels.length) {
+      data.funnels = metricFunnels.map((funnel) => {
+        const result = evaluateFunnel(funnel.stages, values);
+        return {
+          name: funnel.name,
+          overallConversion: result.overallConversion,
+          stages: result.stages.map((stage) => ({
+            name: stage.name,
+            value: stage.value,
+            conversionFromPrevious: stage.conversionFromPrevious,
+            change: showsComparison ? stage.change : null,
+          })),
+        };
+      });
+    }
+    const intent = funnels.find((funnel) => funnel.kind === 'search_intent')?.searchIntent;
+    if (intent) {
+      const clicksByStage = FUNNEL_STAGE_KEYS.map((stage) => ({
+        stage,
+        clicks: intent.queries.filter((query) => query.stage === stage).reduce((total, query) => total + query.clicks, 0),
+      }));
+      const totalClicks = clicksByStage.reduce((total, entry) => total + entry.clicks, 0) || 1;
+      data.searchIntent = {
+        insight: intent.insight,
+        stages: clicksByStage.map((entry) => ({
+          label: `${FUNNEL_STAGE_LABELS[entry.stage].short} · ${FUNNEL_STAGE_LABELS[entry.stage].name}`,
+          clicks: entry.clicks,
+          share: Math.round((entry.clicks / totalClicks) * 100),
+        })),
+      };
+    }
   }
   if (widgets.has('ads') && ads) data.ads = { organicClicks: ads.monthlyClicks.organic, paidClicks: ads.monthlyClicks.paid };
   if (widgets.has('tasks') && tasks) {

@@ -1,0 +1,107 @@
+@use 'abstracts' as *;
+
+.funnel {
+  @include stack(0);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.stage {
+  @include stack(0);
+}
+
+.step {
+  @include cluster(space('xs'));
+  justify-content: center;
+  padding: space('2xs') 0;
+  color: $text-muted;
+  font-size: font-size('sm');
+}
+
+.stepArrow {
+  color: $border-strong;
+}
+
+.biggestDrop {
+  color: $danger;
+}
+
+.dropTag {
+  padding: 0 space('sm');
+  border-radius: radius('pill');
+  background: $danger-soft;
+  color: $danger;
+  font-size: font-size('2xs');
+}
+
+.row {
+  display: grid;
+  grid-template-columns: minmax(130px, 1fr) minmax(0, 2.6fr) minmax(64px, auto);
+  align-items: center;
+  gap: space('lg');
+
+  @include below('sm') {
+    grid-template-columns: minmax(0, 1fr) auto;
+
+    .barTrack {
+      grid-column: 1 / -1;
+      grid-row: 2;
+    }
+  }
+}
+
+.label {
+  @include stack(space('3xs'));
+  min-width: 0;
+}
+
+.name {
+  color: $ink;
+  font-size: font-size('base');
+  font-weight: weight('medium');
+}
+
+.detail {
+  color: $text-muted;
+  font-size: font-size('xs');
+  line-height: 1.35;
+}
+
+.barTrack {
+  display: flex;
+  justify-content: center;
+}
+
+.bar {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: var(--bar-width);
+  min-height: 40px;
+  border-radius: radius('md');
+  background: var(--bar-color);
+  @include transition(width);
+}
+
+.empty {
+  background: $surface-muted;
+  outline: 1px dashed $border-strong;
+}
+
+.value {
+  padding: 0 space('md');
+  color: $on-ink;
+  font-size: font-size('base');
+  font-variant-numeric: tabular-nums;
+  font-weight: weight('medium');
+  white-space: nowrap;
+
+  .empty & {
+    color: $text-muted;
+  }
+}
+
+.trailing {
+  justify-self: end;
+}

@@ -39,6 +39,18 @@ export const reportDataSchema = z.object({
   links: z.object({ kpis: z.array(headlineKpiSchema), labels: z.array(z.string()), newLinks: z.array(z.number()), lostLinks: z.array(z.number()) }).optional(),
   content: z.object({ items: z.array(z.object({ title: z.string(), stage: z.string(), score: z.number().nullable() })) }).optional(),
   siteHealth: z.object({ score: z.number(), labels: z.array(z.string()), scores: z.array(z.number()) }).optional(),
+  funnels: z
+    .array(
+      z.object({
+        name: z.string(),
+        overallConversion: z.number().nullable(),
+        stages: z.array(
+          z.object({ name: z.string(), value: z.number().nullable(), conversionFromPrevious: z.number().nullable(), change: z.number().nullable() }),
+        ),
+      }),
+    )
+    .optional(),
+  searchIntent: z.object({ insight: z.string(), stages: z.array(z.object({ label: z.string(), clicks: z.number(), share: z.number() })) }).optional(),
   ads: z.object({ organicClicks: z.number(), paidClicks: z.number() }).optional(),
   tasks: z.object({ completed: z.array(z.string()) }).optional(),
 });

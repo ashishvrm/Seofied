@@ -54,6 +54,17 @@ function factsFrom(data: ReportData) {
     links: data.links?.kpis.map(describeKpi),
     content: data.content?.items,
     siteHealth: data.siteHealth && { score: data.siteHealth.score },
+    funnels: data.funnels?.map((funnel) => ({
+      name: funnel.name,
+      overallConversion: funnel.overallConversion,
+      stages: funnel.stages.map((stage) => ({
+        name: stage.name,
+        value: stage.value,
+        conversionFromPrevious: stage.conversionFromPrevious,
+        change: stage.change,
+      })),
+    })),
+    searchIntent: data.searchIntent,
     ads: data.ads,
     workCompleted: data.tasks?.completed,
   };

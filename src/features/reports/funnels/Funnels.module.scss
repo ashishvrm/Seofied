@@ -1,0 +1,208 @@
+@use 'abstracts' as *;
+
+.panel {
+  @include stack(space('xl'));
+}
+
+.toolbar {
+  @include split(space('md'));
+  flex-wrap: wrap;
+}
+
+.toolbarActions {
+  @include cluster(space('sm'));
+}
+
+.cardActions {
+  @include cluster(space('xs'));
+}
+
+.summary {
+  margin: 0;
+  color: $ink;
+  font-size: font-size('base');
+  line-height: 1.5;
+}
+
+// Builder
+
+.stageEditors {
+  @include stack(space('lg'));
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.stageEditor {
+  @include surface-inset(space('lg'));
+  @include stack(space('md'));
+}
+
+.stageEditorHeader {
+  display: grid;
+  grid-template-columns: 28px minmax(0, 1fr) auto;
+  align-items: center;
+  gap: space('md');
+}
+
+.stageNumber {
+  @include circle(28px);
+  @include center-content;
+  background: $ink;
+  color: $on-ink;
+  font-size: font-size('sm');
+}
+
+.stageButtons {
+  @include cluster(space('2xs'));
+}
+
+.metricGroups {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  gap: space('md');
+}
+
+.metricGroup {
+  @include stack(space('xs'));
+}
+
+.metricChips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: space('xs');
+}
+
+.metricChip {
+  @include reset-button;
+  @include focus-ring;
+  @include cluster(space('xs'));
+  padding: space('2xs') space('md');
+  border: 1px solid $border-strong;
+  border-radius: radius('pill');
+  background: $surface;
+  color: $ink;
+  font-size: font-size('sm');
+
+  &:hover {
+    border-color: $ink;
+  }
+}
+
+.metricChipSelected {
+  border-color: $ink;
+  background: $ink;
+  color: $on-ink;
+}
+
+.metricChipEmpty {
+  color: $text-muted;
+}
+
+.noData {
+  font-size: font-size('2xs');
+  opacity: 0.8;
+}
+
+// Suggestions dialog
+
+.dialog {
+  @include stack(space('xl'));
+  padding: space('4xl');
+}
+
+.dialogHeader {
+  @include stack(space('xs'));
+}
+
+.dialogTitle {
+  @include display(30px, 1.1);
+  margin: 0;
+}
+
+.askRow {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: end;
+  gap: space('md');
+}
+
+.suggestion {
+  @include stack(space('sm'));
+}
+
+.suggestionActions {
+  display: flex;
+  justify-content: flex-end;
+}
+
+.dialogFooter {
+  display: flex;
+  justify-content: flex-end;
+}
+
+// Search intent
+
+.gaps {
+  @include stack(space('sm'));
+}
+
+.gapList {
+  @include stack(space('sm'));
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.gap {
+  display: flex;
+  align-items: baseline;
+  gap: space('md');
+  color: $ink;
+  font-size: font-size('md');
+  line-height: 1.45;
+}
+
+.gapStage {
+  flex: none;
+  padding: 0 space('sm');
+  border-radius: radius('pill');
+  background: $tint;
+  color: $ink;
+  font-size: font-size('2xs');
+}
+
+.intentQueries {
+  @include stack(space('md'));
+}
+
+.queryList {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.queryRow {
+  @include split(space('md'));
+  padding: space('sm') 0;
+  border-bottom: 1px solid $border;
+}
+
+.queryText {
+  @include stack(space('3xs'));
+  min-width: 0;
+  color: $ink;
+  font-size: font-size('md');
+}
+
+.queryReason {
+  color: $text-muted;
+  font-size: font-size('xs');
+}
+
+.queryNumbers {
+  flex: none;
+  color: $text-muted;
+  font-size: font-size('sm');
+  font-variant-numeric: tabular-nums;
+}

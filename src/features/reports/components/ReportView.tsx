@@ -1,11 +1,11 @@
 import type { ReactNode } from 'react';
-import { BarList, DonutChart, TrendChart } from '@/components/charts';
+import { BarList, DonutChart, FunnelChart, TrendChart } from '@/components/charts';
 import { HeadlineKpiTiles } from '@/components/data/KpiTile/HeadlineKpiTiles';
-import { Accent, ProgressBar, StatTile, StatTileRow } from '@/components/ui';
+import { Accent, DeltaBadge, ProgressBar, StatTile, StatTileRow } from '@/components/ui';
 import { CITATION_STATUS_INFO, CITATION_STATUSES } from '@/domain/citations/citations';
 import type { ReportData } from '@/domain/reports/reportData';
 import { formatCompact, formatNumber } from '@/lib/format/formatters';
-import { competitorColor, type PaletteColor } from '@/lib/ui/paletteColor';
+import { categoryColor, competitorColor, type PaletteColor } from '@/lib/ui/paletteColor';
 import styles from './ReportView.module.scss';
 
 type ReportViewProps = {
@@ -103,6 +103,42 @@ export function ReportView({ title, brand, preparedBy, data }: ReportViewProps) 
             height={140}
             showLegend={false}
           />
+        </Section>
+      ) : null}
+
+      {data.funnels?.map((funnel) => (
+        <Section key={funnel.name} title={funnel.name}>
+          {funnel.overallConversion !== null ? (
+            <p className={styles.metricLine}>
+              <strong>{funnel.overallConversion}%</strong> of the first stage reaches the last
+            </p>
+          ) : null}
+          <FunnelChart
+            label={funnel.name}
+            stages={funnel.stages.map((stage, index) => ({
+              name: stage.name,
+              value: stage.value,
+              displayValue: stage.value === null ? 'No data' : formatCompact(stage.value),
+              conversionLabel: stage.conversionFromPrevious === null ? undefined : `${stage.conversionFromPrevious}% carry on`,
+              trailing: stage.change === null ? null : <DeltaBadge value={stage.change} suffix="%" />,
+              color: categoryColor(index),
+            }))}
+          />
+        </Section>
+      ))}
+
+      {data.searchIntent ? (
+        <Section title="Search intent">
+          <BarList
+            label="Search clicks by funnel stage"
+            items={data.searchIntent.stages.map((stage, index) => ({
+              label: stage.label,
+              value: stage.clicks,
+              displayValue: `${formatCompact(stage.clicks)} · ${stage.share}%`,
+              color: categoryColor(index),
+            }))}
+          />
+          <p className={styles.metricLine}>{data.searchIntent.insight}</p>
         </Section>
       ) : null}
 

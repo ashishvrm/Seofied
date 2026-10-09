@@ -17,6 +17,7 @@ export type ReportWidgetKey =
   | 'links'
   | 'content'
   | 'siteHealth'
+  | 'funnels'
   | 'ads'
   | 'tasks'
   | 'nextSteps';
@@ -36,6 +37,7 @@ export const REPORT_WIDGETS: readonly ReportWidget[] = [
   { key: 'citations', label: 'Citation consistency', group: 'AI & local' },
   { key: 'localGrid', label: 'Local rank coverage', group: 'AI & local' },
   { key: 'links', label: 'New & lost links', group: 'Growth' },
+  { key: 'funnels', label: 'Funnels', group: 'Growth' },
   { key: 'content', label: 'Content in progress', group: 'Growth' },
   { key: 'ads', label: 'Paid vs free clicks', group: 'Growth' },
   { key: 'tasks', label: 'Work completed', group: 'Work' },

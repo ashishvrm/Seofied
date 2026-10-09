@@ -827,6 +827,59 @@ export type Database = {
           },
         ];
       };
+      client_funnels: {
+        Row: {
+          client_id: string;
+          created_at: string;
+          created_by: string | null;
+          created_by_suggestion: boolean;
+          description: string;
+          id: string;
+          kind: string;
+          name: string;
+          position: number;
+          search_intent: Json | null;
+          stages: Json;
+          updated_at: string;
+        };
+        Insert: {
+          client_id: string;
+          created_at?: string;
+          created_by?: string | null;
+          created_by_suggestion?: boolean;
+          description?: string;
+          id?: string;
+          kind: string;
+          name: string;
+          position?: number;
+          search_intent?: Json | null;
+          stages?: Json;
+          updated_at?: string;
+        };
+        Update: {
+          client_id?: string;
+          created_at?: string;
+          created_by?: string | null;
+          created_by_suggestion?: boolean;
+          description?: string;
+          id?: string;
+          kind?: string;
+          name?: string;
+          position?: number;
+          search_intent?: Json | null;
+          stages?: Json;
+          updated_at?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: 'client_funnels_client_id_fkey';
+            columns: ['client_id'];
+            isOneToOne: false;
+            referencedRelation: 'clients';
+            referencedColumns: ['id'];
+          },
+        ];
+      };
       client_settings: {
         Row: {
           client_id: string;
@@ -1826,7 +1879,7 @@ export type Database = {
           canonical_url: string;
           client_id: string;
           content_type: string;
-          depth: number;
+          depth: number | null;
           error_count: number;
           h1: string;
           html_bytes: number;
@@ -1848,7 +1901,7 @@ export type Database = {
           canonical_url?: string;
           client_id: string;
           content_type?: string;
-          depth: number;
+          depth?: number | null;
           error_count?: number;
           h1?: string;
           html_bytes?: number;
@@ -1870,7 +1923,7 @@ export type Database = {
           canonical_url?: string;
           client_id?: string;
           content_type?: string;
-          depth?: number;
+          depth?: number | null;
           error_count?: number;
           h1?: string;
           html_bytes?: number;
