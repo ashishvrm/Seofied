@@ -149,6 +149,14 @@ export const SCREENS: readonly ScreenDefinition[] = [
     copilotSuggestions: ['What’s overdue?', 'Draft a status update for the team'],
   },
   {
+    id: 'topics',
+    title: 'Topic research',
+    navigationLabel: 'Topic research',
+    searchLabel: 'Topic research — AI topic mind map',
+    group: 'Plan & create',
+    copilotSuggestions: ['Which topics are we missing?', 'What should our next content cluster be?'],
+  },
+  {
     id: 'writer',
     title: 'AI writer',
     navigationLabel: 'AI writer',

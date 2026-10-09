@@ -1,4 +1,5 @@
 import { z } from 'zod';
+import { aiText } from '../ai/aiSchemas';
 import { FUNNEL_STAGE_KEYS, isFunnelMetricKey } from './funnelMetrics';
 
 export const FUNNEL_KINDS = ['metrics', 'search_intent'] as const;
@@ -8,8 +9,8 @@ export const MAX_FUNNEL_STAGES = 6;
 export const MAX_METRICS_PER_STAGE = 6;
 
 export const funnelStageSchema = z.object({
-  name: z.string().trim().min(1, 'Name every stage.').max(40),
-  description: z.string().trim().max(200).default(''),
+  name: aiText(40, 1, 'Name every stage.'),
+  description: aiText(200, 0).default(''),
   metricKeys: z.array(z.string().refine(isFunnelMetricKey, 'Unknown metric.')).min(1, 'Pick at least one metric for every stage.').max(MAX_METRICS_PER_STAGE),
 });
 

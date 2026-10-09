@@ -1,4 +1,5 @@
 import 'server-only';
+import type { ClientProfile } from '@/server/clients/loadClientProfile';
 import {
   funnelSuggestionsSchema,
   searchIntentClassificationSchema,
@@ -11,15 +12,13 @@ import { FUNNEL_STAGE_LABELS, findFunnelMetric } from '@/domain/funnels/funnelMe
 import { parseAiJson } from '@/server/ai/parseAiJson';
 import type { AiTextGenerator } from '@/server/ai/AiTextGenerator';
 
-export type AdvisedClient = { name: string; industry: string };
-
 const TIMEOUT_MS = 90_000;
 
 /** Uses the workspace's AI to design funnels from a client's real metrics and to read search intent. */
 export class FunnelAdvisor {
   constructor(private readonly generator: AiTextGenerator) {}
 
-  async suggest(client: AdvisedClient, request: FunnelSuggestionRequest): Promise<FunnelSuggestion[]> {
+  async suggest(client: ClientProfile, request: FunnelSuggestionRequest): Promise<FunnelSuggestion[]> {
     const available = new Set(request.metrics.map((metric) => metric.key));
     const metricLines = request.metrics.map((metric) => {
       const definition = findFunnelMetric(metric.key);
@@ -67,7 +66,7 @@ export class FunnelAdvisor {
       .filter((suggestion) => suggestion.stages.length >= 2);
   }
 
-  async classifySearchIntent(client: AdvisedClient, request: SearchIntentRequest): Promise<SearchIntentAnalysis> {
+  async classifySearchIntent(client: ClientProfile, request: SearchIntentRequest): Promise<SearchIntentAnalysis> {
     const stageGuide = Object.entries(FUNNEL_STAGE_LABELS)
       .map(([key, stage]) => `${key} (${stage.short}, ${stage.name}): ${stage.description}`)
       .join('\n');

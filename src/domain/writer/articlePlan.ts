@@ -1,4 +1,5 @@
 import { z } from 'zod';
+import { aiList, aiText } from '../ai/aiSchemas';
 
 export const WRITING_TONES = ['warm', 'expert', 'plain'] as const;
 export type WritingTone = (typeof WRITING_TONES)[number];
@@ -7,15 +8,6 @@ export const WRITING_TONE_LABELS: Record<WritingTone, string> = { warm: 'Warm & 
 export const AUDIENCES = ['general', 'patients', 'professionals'] as const;
 export type Audience = (typeof AUDIENCES)[number];
 export const AUDIENCE_LABELS: Record<Audience, string> = { general: 'General readers', patients: 'Patients & families', professionals: 'Professionals' };
-
-/** AI lists vary in length: keep the first `limit` items instead of rejecting the whole answer. */
-const aiList = <TItem extends z.ZodType>(item: TItem, minimum: number, limit: number) =>
-  z
-    .array(item)
-    .min(minimum)
-    .transform((items) => items.slice(0, limit));
-
-const aiText = (maximum: number) => z.string().trim().min(2).max(maximum);
 
 const angleSchema = z.object({
   title: aiText(160),

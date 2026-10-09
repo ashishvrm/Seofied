@@ -24,6 +24,7 @@ import { SettingsRepository } from './repositories/SettingsRepository';
 import { SiteAuditRepository } from './repositories/SiteAuditRepository';
 import { TaskRepository } from './repositories/TaskRepository';
 import { TeamRepository } from './repositories/TeamRepository';
+import { TopicMapRepository } from './repositories/TopicMapRepository';
 import { TrackedKeywordRepository } from './repositories/TrackedKeywordRepository';
 import { WorkloadRepository } from './repositories/WorkloadRepository';
 import { WorkspaceAdminRepository } from './repositories/WorkspaceAdminRepository';
@@ -59,6 +60,7 @@ export class RepositoryRegistry {
   readonly locationProfiles: LocationProfileRepository;
   readonly reports: ReportRepository;
   readonly funnels: FunnelRepository;
+  readonly topicMaps: TopicMapRepository;
   readonly workspaceAdmin: WorkspaceAdminRepository;
 
   constructor(supabase: BrowserSupabase) {
@@ -88,6 +90,7 @@ export class RepositoryRegistry {
     this.locationProfiles = new LocationProfileRepository(supabase);
     this.reports = new ReportRepository(supabase);
     this.funnels = new FunnelRepository(supabase);
+    this.topicMaps = new TopicMapRepository(supabase);
     this.workspaceAdmin = new WorkspaceAdminRepository(supabase);
   }
 }

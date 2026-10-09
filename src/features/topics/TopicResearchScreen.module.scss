@@ -1,0 +1,72 @@
+@use 'abstracts' as *;
+
+.seedForm {
+  display: flex;
+  gap: space('sm');
+  max-width: 640px;
+
+  @include below('sm') {
+    flex-direction: column;
+  }
+}
+
+.seedInput {
+  flex: 1;
+}
+
+.mapHeader {
+  @include split(space('md'));
+}
+
+.mapTitle {
+  @include stack(space('3xs'));
+}
+
+.workspace {
+  display: grid;
+  grid-template-columns: minmax(0, 1.7fr) minmax(300px, 1fr);
+  align-items: start;
+  gap: space('xl');
+
+  @include below('lg') {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+.mapColumn {
+  min-width: 0;
+}
+
+.panelColumn {
+  position: sticky;
+  top: space('xl');
+  min-width: 0;
+}
+
+.maps {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.savedMap {
+  @include split(space('md'));
+  border-bottom: 1px solid $border;
+}
+
+.openMap {
+  @include reset-button;
+  @include focus-ring;
+  @include stack(space('3xs'));
+  flex: 1;
+  padding: space('lg') 0;
+
+  &:hover .mapSeed {
+    text-decoration: underline;
+  }
+}
+
+.mapSeed {
+  color: $ink;
+  font-size: font-size('lg');
+}

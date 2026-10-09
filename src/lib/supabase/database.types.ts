@@ -2324,6 +2324,44 @@ export type Database = {
           },
         ];
       };
+      topic_maps: {
+        Row: {
+          client_id: string;
+          created_at: string;
+          created_by: string | null;
+          id: string;
+          nodes: Json;
+          seed: string;
+          updated_at: string;
+        };
+        Insert: {
+          client_id: string;
+          created_at?: string;
+          created_by?: string | null;
+          id?: string;
+          nodes: Json;
+          seed: string;
+          updated_at?: string;
+        };
+        Update: {
+          client_id?: string;
+          created_at?: string;
+          created_by?: string | null;
+          id?: string;
+          nodes?: Json;
+          seed?: string;
+          updated_at?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: 'topic_maps_client_id_fkey';
+            columns: ['client_id'];
+            isOneToOne: false;
+            referencedRelation: 'clients';
+            referencedColumns: ['id'];
+          },
+        ];
+      };
       tracked_keywords: {
         Row: {
           client_id: string;
@@ -2637,6 +2675,7 @@ export type Database = {
         | 'dashboard'
         | 'pages'
         | 'keywords'
+        | 'topics'
         | 'rankings'
         | 'ai'
         | 'competitors'
@@ -2810,6 +2849,7 @@ export const Constants = {
         'dashboard',
         'pages',
         'keywords',
+        'topics',
         'rankings',
         'ai',
         'competitors',

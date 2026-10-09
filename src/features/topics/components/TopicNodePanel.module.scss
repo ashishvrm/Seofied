@@ -1,0 +1,107 @@
+@use 'abstracts' as *;
+
+.panel {
+  @include stack(space('lg'));
+}
+
+.path {
+  @include cluster(space('xs'));
+  color: $text-muted;
+  font-size: font-size('sm');
+}
+
+.pathStep {
+  @include cluster(space('xs'));
+}
+
+.pathLink {
+  @include reset-button;
+  @include focus-ring;
+  color: $text-muted;
+
+  &:hover {
+    color: $ink;
+    text-decoration: underline;
+  }
+}
+
+.current {
+  color: $ink;
+}
+
+.heading {
+  @include stack(space('2xs'));
+}
+
+.title {
+  @include display(28px, 1.15);
+  margin: 0;
+}
+
+.keyword {
+  color: $text-muted;
+  font-size: font-size('md');
+}
+
+.badges {
+  @include cluster(space('xs'));
+}
+
+.summary {
+  margin: 0;
+  color: $ink;
+  font-size: font-size('base');
+  line-height: 1.55;
+}
+
+.section {
+  @include stack(space('sm'));
+}
+
+.questions {
+  @include stack(space('xs'));
+  margin: 0;
+  padding-left: space('2xl');
+  color: $ink;
+  font-size: font-size('md');
+  line-height: 1.45;
+}
+
+.evidence {
+  @include stack(space('2xs'));
+}
+
+.evidenceList {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.evidenceRow {
+  @include split(space('md'));
+  padding: space('xs') 0;
+  border-bottom: 1px solid $border;
+  color: $ink;
+  font-size: font-size('md');
+}
+
+.numbers {
+  flex: none;
+  color: $text-muted;
+  font-size: font-size('sm');
+  font-variant-numeric: tabular-nums;
+}
+
+.contentLink {
+  color: $ink;
+
+  &:hover {
+    text-decoration: underline;
+  }
+}
+
+.actions {
+  @include cluster(space('sm'));
+  padding-top: space('md');
+  border-top: 1px solid $border;
+}

@@ -1,4 +1,5 @@
 import { z } from 'zod';
+import { aiList, aiText } from '../ai/aiSchemas';
 import { READINESS_DIMENSIONS } from './ContentReadinessAnalyzer';
 
 export const KEYWORD_IDEA_KINDS = ['secondary', 'question', 'related', 'entity'] as const;
@@ -22,23 +23,19 @@ export type ContentInsightRequest = z.infer<typeof contentInsightRequestSchema>;
 
 export const contentInsightSchema = z.object({
   /** One sentence: the most valuable change for this area. */
-  summary: z.string().trim().min(5).max(600),
-  suggestions: z
-    .array(
-      z.object({
-        title: z.string().trim().min(3).max(160),
-        detail: z.string().trim().min(5).max(800),
-        /** A ready-to-use sentence or heading, when one helps. */
-        example: z.string().trim().max(600).nullish(),
-      }),
-    )
-    .min(1)
-    .max(5),
+  summary: aiText(600, 5),
+  suggestions: aiList(
+    z.object({
+      title: aiText(160, 3),
+      detail: aiText(800, 5),
+      /** A ready-to-use sentence or heading, when one helps. */
+      example: aiText(600, 0).nullish(),
+    }),
+    1,
+    5,
+  ),
   /** Search fit only: phrases and concepts to work in. AI-suggested; no search volumes. */
-  keywordIdeas: z
-    .array(z.object({ phrase: z.string().trim().min(2).max(90), kind: z.enum(KEYWORD_IDEA_KINDS), reason: z.string().trim().min(3).max(300) }))
-    .max(14)
-    .default([]),
+  keywordIdeas: aiList(z.object({ phrase: aiText(90), kind: z.enum(KEYWORD_IDEA_KINDS), reason: aiText(300, 0) }), 0, 14).default([]),
 });
 
 export type ContentInsight = z.infer<typeof contentInsightSchema>;

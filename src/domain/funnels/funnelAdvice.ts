@@ -1,4 +1,5 @@
 import { z } from 'zod';
+import { aiList, aiText } from '../ai/aiSchemas';
 import { funnelStagesSchema } from './funnel';
 import { FUNNEL_STAGE_KEYS, isFunnelMetricKey } from './funnelMetrics';
 
@@ -18,16 +19,16 @@ export const funnelSuggestionRequestSchema = z.object({
 export type FunnelSuggestionRequest = z.infer<typeof funnelSuggestionRequestSchema>;
 
 export const funnelSuggestionSchema = z.object({
-  name: z.string().trim().min(3).max(80),
-  description: z.string().trim().max(300),
+  name: aiText(80, 3),
+  description: aiText(300, 0),
   /** Why this funnel matters for this client, and what to watch. */
-  rationale: z.string().trim().max(500),
+  rationale: aiText(500, 0),
   stages: funnelStagesSchema,
 });
 
 export type FunnelSuggestion = z.infer<typeof funnelSuggestionSchema>;
 
-export const funnelSuggestionsSchema = z.object({ suggestions: z.array(funnelSuggestionSchema).min(1).max(3) });
+export const funnelSuggestionsSchema = z.object({ suggestions: aiList(funnelSuggestionSchema, 1, 3) });
 
 /** Top search queries to place in the funnel. */
 export const searchIntentRequestSchema = z.object({
@@ -42,9 +43,9 @@ export type SearchIntentRequest = z.infer<typeof searchIntentRequestSchema>;
 
 /** The AI's answer: a stage for each query, plus an insight and content gaps per stage. */
 export const searchIntentClassificationSchema = z.object({
-  assignments: z.array(z.object({ query: z.string(), stage: z.enum(FUNNEL_STAGE_KEYS), reason: z.string().max(200).default('') })),
-  insight: z.string().trim().min(5).max(600),
-  gaps: z.array(z.object({ stage: z.enum(FUNNEL_STAGE_KEYS), idea: z.string().trim().min(5).max(300) })).max(6),
+  assignments: z.array(z.object({ query: z.string(), stage: z.enum(FUNNEL_STAGE_KEYS), reason: aiText(200, 0).default('') })),
+  insight: aiText(600, 5),
+  gaps: aiList(z.object({ stage: z.enum(FUNNEL_STAGE_KEYS), idea: aiText(300, 5) }), 0, 6),
 });
 
 /** "14.2K" → 14200, "1,320" → 1320, "4.1M" → 4100000 (synced breakdown tables store display strings). */

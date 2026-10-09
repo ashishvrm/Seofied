@@ -1,0 +1,224 @@
+@use 'abstracts' as *;
+
+$node-width: 220px;
+$row-height: 64px;
+
+.frame {
+  position: relative;
+}
+
+.controls {
+  @include cluster(space('2xs'));
+  position: absolute;
+  top: space('md');
+  right: space('md');
+  z-index: 1;
+}
+
+.control {
+  @include reset-button;
+  @include focus-ring;
+  min-width: 32px;
+  height: 32px;
+  padding: 0 space('md');
+  border: 1px solid $border;
+  border-radius: radius('pill');
+  background: $surface;
+  color: $ink;
+  font-size: font-size('md');
+  box-shadow: $shadow-card;
+}
+
+.viewport {
+  position: relative;
+  height: 640px;
+  overflow: hidden;
+  border-radius: radius('card');
+  background:
+    radial-gradient(circle, #{$border} 1px, transparent 1px) 0 0 / 22px 22px,
+    $surface-muted;
+  cursor: grab;
+  touch-action: none;
+
+  &:active {
+    cursor: grabbing;
+  }
+
+  @include below('md') {
+    height: 520px;
+  }
+}
+
+.canvas {
+  position: absolute;
+  top: 0;
+  left: 0;
+  transform: translate(var(--pan-x), var(--pan-y)) scale(var(--zoom));
+  transform-origin: 0 0;
+}
+
+.edges {
+  position: absolute;
+  top: 0;
+  left: 0;
+  overflow: visible;
+}
+
+.edge {
+  fill: none;
+  stroke: $border-strong;
+  stroke-width: 1.5;
+  transition: d 0.45s cubic-bezier(0.2, 0.8, 0.2, 1);
+  animation: edge-in 0.45s ease-out;
+}
+
+.nodes {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.node {
+  position: absolute;
+  top: 0;
+  left: 0;
+  display: flex;
+  align-items: center;
+  width: $node-width;
+  height: $row-height;
+  transform: translate(var(--node-x), var(--node-y));
+  transition: transform 0.45s cubic-bezier(0.2, 0.8, 0.2, 1);
+  animation: node-in 0.4s cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+
+.nodeBody {
+  @include reset-button;
+  @include focus-ring;
+  @include stack(space('3xs'));
+  flex: 1;
+  min-width: 0;
+  padding: space('sm') space('lg');
+  border: 1.5px solid $border;
+  border-left: 4px solid var(--stage-color);
+  border-radius: radius('md');
+  background: $surface;
+  box-shadow: $shadow-card;
+  @include transition(border-color, box-shadow, transform);
+
+  &:hover {
+    transform: translateY(-1px);
+    box-shadow: $shadow-raised;
+  }
+}
+
+.tofu {
+  --stage-color: #{$chart-2};
+}
+
+.mofu {
+  --stage-color: #{$chart-3};
+}
+
+.bofu {
+  --stage-color: #{$chart-4};
+}
+
+.root .nodeBody {
+  border-color: $ink;
+  background: $ink;
+
+  .nodeLabel,
+  .nodeMeta {
+    color: $on-ink;
+  }
+}
+
+.selected .nodeBody {
+  border-color: $ink;
+  box-shadow:
+    0 0 0 3px soft($ink, 18%),
+    $shadow-raised;
+}
+
+.nodeLabel {
+  overflow: hidden;
+  color: $ink;
+  font-size: font-size('md');
+  font-weight: weight('medium');
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.nodeMeta {
+  @include cluster(space('xs'));
+  color: $text-muted;
+  font-size: font-size('2xs');
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+
+.stageDot {
+  @include circle(7px);
+  background: var(--stage-color);
+}
+
+.toggle {
+  @include reset-button;
+  @include focus-ring;
+  @include circle(24px);
+  @include center-content;
+  flex: none;
+  margin-left: -12px;
+  border: 1.5px solid $border-strong;
+  background: $surface;
+  color: $ink;
+  font-size: font-size('sm');
+  font-variant-numeric: tabular-nums;
+  @include transition(background-color, color, border-color);
+
+  &:hover:not(:disabled) {
+    border-color: $ink;
+    background: $ink;
+    color: $on-ink;
+  }
+}
+
+.expand {
+  border-style: dashed;
+}
+
+.spinner {
+  width: 12px;
+  height: 12px;
+  border: 2px solid $border-strong;
+  border-top-color: $ink;
+  border-radius: radius('round');
+  animation: spin 0.8s linear infinite;
+}
+
+@keyframes node-in {
+  from {
+    opacity: 0;
+    transform: translate(calc(var(--node-x) - 24px), var(--node-y)) scale(0.92);
+  }
+}
+
+@keyframes edge-in {
+  from {
+    opacity: 0;
+  }
+}
+
+@keyframes spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .node,
+  .edge {
+    transition: none;
+    animation: none;
+  }
+}

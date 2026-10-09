@@ -1,5 +1,7 @@
 'use client';
 
+import { usePathname, useRouter, useSearchParams } from 'next/navigation';
+import { useEffect, useRef } from 'react';
 import { Accent, Button, Card, EmptyState, Page, ScreenHero } from '@/components/ui';
 import { classNames } from '@/lib/ui/classNames';
 import { useWorkspace } from '../../workspace/WorkspaceProvider';
@@ -17,6 +19,7 @@ const STEP_LABELS: Record<WriterStep, string> = { topic: 'Topic', research: 'Res
 export function WriterScreen() {
   const { permissions } = useWorkspace();
   const writer = useArticleWriter();
+  useStartFromLink(writer, permissions.canEditClientData);
 
   return (
     <Page>
@@ -49,6 +52,27 @@ export function WriterScreen() {
       )}
     </Page>
   );
+}
+
+/**
+ * Topic research links here with ?topic=…&keyword=…&group=…: start researching that topic right
+ * away, once, and tidy the address so a reload doesn't start again.
+ */
+function useStartFromLink(writer: ArticleWriter, canWrite: boolean) {
+  const searchParams = useSearchParams();
+  const router = useRouter();
+  const pathname = usePathname();
+  const hasStarted = useRef(false);
+  const topic = searchParams.get('topic')?.trim() ?? '';
+  const keyword = searchParams.get('keyword')?.trim() ?? '';
+  const group = searchParams.get('group')?.trim() ?? '';
+
+  useEffect(() => {
+    if (hasStarted.current || !canWrite || !topic || writer.step !== 'topic') return;
+    hasStarted.current = true;
+    router.replace(pathname, { scroll: false });
+    void writer.startResearch({ topic, keyword: (keyword || topic).toLowerCase(), monthlySearches: null, topicGroup: group });
+  }, [canWrite, group, keyword, pathname, router, topic, writer]);
 }
 
 /** Once drafting starts, the topic, research and outline are fixed: the piece already exists. */
