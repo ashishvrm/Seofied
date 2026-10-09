@@ -46,13 +46,13 @@ export function ContentScreen() {
   const canEdit = permissions.canEditClientData;
   const router = useRouter();
   const pathname = usePathname();
-  // ?open=<id> (from the AI writer) opens that piece in the editor until it's closed.
-  const linkedId = useSearchParams().get('open');
-  const linkedItem = linkedId ? contentQuery.data?.find((item) => item.id === linkedId) : undefined;
+  // ?open=<slug> (from the AI writer) opens that piece in the editor until it's closed.
+  const linkedSlug = useSearchParams().get('open');
+  const linkedItem = linkedSlug ? contentQuery.data?.find((item) => item.slug === linkedSlug) : undefined;
   const activeSession = editorSession ?? (linkedItem ? { item: linkedItem } : null);
   const closeEditor = () => {
     setEditorSession(null);
-    if (linkedId) router.replace(pathname, { scroll: false });
+    if (linkedSlug) router.replace(pathname, { scroll: false });
   };
 
   const buildBrief = async (item: ContentItem) => {

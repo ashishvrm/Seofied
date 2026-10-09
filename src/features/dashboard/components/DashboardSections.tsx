@@ -17,6 +17,7 @@ import { routes } from '@/domain/navigation/routes';
 import { formatCompact, formatShortDate, parseCompactNumber } from '@/lib/format/formatters';
 import { categoryColor } from '@/lib/ui/paletteColor';
 import styles from './DashboardSections.module.scss';
+import { useActiveClient } from '../../workspace/ActiveClientProvider';
 
 const THOUSAND = 1000;
 
@@ -33,9 +34,10 @@ function comparisonSeries(source: AnalyticsSource, metricKey: string, range: Ana
   };
 }
 
-type SourceCardProps = { clientId: string; source: AnalyticsSource; range: AnalyticsRange; comparison: AnalyticsComparison };
+type SourceCardProps = { source: AnalyticsSource; range: AnalyticsRange; comparison: AnalyticsComparison };
 
-export function TrafficSection({ clientId, source, range, comparison }: SourceCardProps) {
+export function TrafficSection({ source, range, comparison }: SourceCardProps) {
+  const client = useActiveClient();
   const sessions = comparisonSeries(source, 'sessions', range, comparison);
   const channels = source.breakdowns.find((breakdown) => breakdown.key === 'channel');
   return (
@@ -44,7 +46,7 @@ export function TrafficSection({ clientId, source, range, comparison }: SourceCa
         <CardHeader
           title="Website traffic · Google Analytics 4"
           action={
-            <ButtonLink size="sm" variant="ghost" href={routes.clientScreen(clientId, 'analytics', { tab: 'ga4' })}>
+            <ButtonLink size="sm" variant="ghost" href={routes.clientScreen(client, 'analytics', { tab: 'ga4' })}>
               Open GA4 report →
             </ButtonLink>
           }
@@ -87,7 +89,8 @@ export function TrafficSection({ clientId, source, range, comparison }: SourceCa
 
 type QueryRow = { label: string; values: string[] };
 
-export function SearchSection({ clientId, source, range, comparison }: SourceCardProps) {
+export function SearchSection({ source, range, comparison }: SourceCardProps) {
+  const client = useActiveClient();
   const clicks = comparisonSeries(source, 'clicks', range, comparison);
   const queries = source.breakdowns.find((breakdown) => breakdown.key === 'query');
   const columns: DataTableColumn<QueryRow>[] = [
@@ -106,7 +109,7 @@ export function SearchSection({ clientId, source, range, comparison }: SourceCar
         <CardHeader
           title="Search clicks · Search Console"
           action={
-            <ButtonLink size="sm" variant="ghost" href={routes.clientScreen(clientId, 'analytics', { tab: 'searchConsole' })}>
+            <ButtonLink size="sm" variant="ghost" href={routes.clientScreen(client, 'analytics', { tab: 'searchConsole' })}>
               Open Search Console report →
             </ButtonLink>
           }
@@ -145,14 +148,14 @@ export function SearchSection({ clientId, source, range, comparison }: SourceCar
 }
 
 type LocalSectionProps = {
-  clientId: string;
   performance: DatasetValue<typeof profilePerformanceDataset> | undefined;
   reviews: readonly Review[];
   listings: readonly BusinessListing[];
   directoryListings: readonly DirectoryListing[];
 };
 
-export function LocalSection({ clientId, performance, reviews, listings, directoryListings }: LocalSectionProps) {
+export function LocalSection({ performance, reviews, listings, directoryListings }: LocalSectionProps) {
+  const client = useActiveClient();
   const rating = weightedRating(listings);
   const counts = countByStatus(directoryListings);
   return (
@@ -162,7 +165,7 @@ export function LocalSection({ clientId, performance, reviews, listings, directo
           <CardHeader
             title="Business Profile · all listings"
             action={
-              <ButtonLink size="sm" variant="ghost" href={routes.clientScreen(clientId, 'gbp')}>
+              <ButtonLink size="sm" variant="ghost" href={routes.clientScreen(client, 'gbp')}>
                 Open →
               </ButtonLink>
             }
@@ -183,7 +186,7 @@ export function LocalSection({ clientId, performance, reviews, listings, directo
           <CardHeader
             title="Reviews"
             action={
-              <ButtonLink size="sm" variant="ghost" href={routes.clientScreen(clientId, 'gbp', { tab: 'reviews' })}>
+              <ButtonLink size="sm" variant="ghost" href={routes.clientScreen(client, 'gbp', { tab: 'reviews' })}>
                 Open →
               </ButtonLink>
             }
@@ -206,7 +209,7 @@ export function LocalSection({ clientId, performance, reviews, listings, directo
           <CardHeader
             title="Citations"
             action={
-              <ButtonLink size="sm" variant="ghost" href={routes.clientScreen(clientId, 'citations')}>
+              <ButtonLink size="sm" variant="ghost" href={routes.clientScreen(client, 'citations')}>
                 Open →
               </ButtonLink>
             }
@@ -226,7 +229,8 @@ export function LocalSection({ clientId, performance, reviews, listings, directo
   );
 }
 
-export function CampaignsSection({ clientId, campaigns }: { clientId: string; campaigns: readonly CampaignSummary[] }) {
+export function CampaignsSection({ campaigns }: { campaigns: readonly CampaignSummary[] }) {
+  const client = useActiveClient();
   const columns: DataTableColumn<CampaignSummary>[] = [
     { key: 'name', header: 'Campaign', width: 'minmax(200px, 1.6fr)', render: (campaign) => <span className={styles.strong}>{campaign.name}</span> },
     { key: 'kind', header: 'Type', width: '130px', render: (campaign) => campaign.kind },
@@ -257,7 +261,7 @@ export function CampaignsSection({ clientId, campaigns }: { clientId: string; ca
         columns={columns}
         rows={campaigns}
         rowKey={(campaign) => `${campaign.kind}-${campaign.name}`}
-        rowHref={(campaign) => routes.clientScreen(clientId, campaign.screen, campaign.query)}
+        rowHref={(campaign) => routes.clientScreen(client, campaign.screen, campaign.query)}
         minWidth={820}
         emptyMessage="No campaigns running."
       />

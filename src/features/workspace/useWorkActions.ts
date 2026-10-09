@@ -32,13 +32,13 @@ export function useWorkActions() {
   const addTask = (task: TaskRequest, message = 'Added to Tasks.') =>
     tasks.create.mutate(
       { assigneeName: owner, dueDate: null, ...task },
-      { onSuccess: () => showToast(message, { label: 'Open Tasks', href: routes.clientScreen(client.id, 'tasks') }), onError: failed },
+      { onSuccess: () => showToast(message, { label: 'Open Tasks', href: routes.clientScreen(client, 'tasks') }), onError: failed },
     );
 
   const addContentIdea = (idea: ContentIdeaRequest, message = 'Added to Content as an idea — build its brief there.') =>
     content.create.mutate(
       { ...idea, ownerName: owner, dueDate: null },
-      { onSuccess: () => showToast(message, { label: 'Open Content', href: routes.clientScreen(client.id, 'content') }), onError: failed },
+      { onSuccess: () => showToast(message, { label: 'Open Content', href: routes.clientScreen(client, 'content') }), onError: failed },
     );
 
   const trackKeywords = (keywords: readonly { keyword: string; tag: string }[]) =>
@@ -48,7 +48,7 @@ export function useWorkActions() {
         onSuccess: (added) =>
           showToast(added.length ? `Tracking ${pluralize(added.length, 'keyword')} — first positions after the next check.` : 'Already tracked.', {
             label: 'Open Rankings',
-            href: routes.clientScreen(client.id, 'rankings', { tab: 'tracked' }),
+            href: routes.clientScreen(client, 'rankings', { tab: 'tracked' }),
           }),
         onError: failed,
       },

@@ -91,9 +91,9 @@ function Wizard({ workspaceId }: { workspaceId: string }) {
       topics: draft.topics,
     };
     createClient.mutate(project, {
-      onSuccess: (clientId) => {
+      onSuccess: (client) => {
         showToast(`${project.name} added.`);
-        router.push(routes.onboardingBuild(clientId));
+        router.push(routes.onboardingBuild(client));
       },
       onError: (thrown) =>
         setError(thrown instanceof DataAccessError && thrown.isLimitReached ? thrown.reason : 'We couldn’t add the client. Please try again.'),

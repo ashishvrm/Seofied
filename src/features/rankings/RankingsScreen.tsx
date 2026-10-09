@@ -56,7 +56,7 @@ export function RankingsScreen() {
               ) : null}
             </div>
 
-            {tab === 'overview' ? <RankingsOverview overview={overview} clientId={client.id} /> : null}
+            {tab === 'overview' ? <RankingsOverview overview={overview} /> : null}
             {tab === 'changes' ? (
               <DatasetBoundary definition={rankingChangesDataset} ownerId={client.id}>
                 {(changes) => <RankingChanges changes={changes} clientName={client.name} />}

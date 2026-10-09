@@ -43,6 +43,7 @@ export function useArticleWriter() {
   const [audience, setAudience] = useState<Audience>('general');
   const [sections, setSections] = useState<OutlineSection[]>([]);
   const [contentId, setContentId] = useState<string | null>(null);
+  const [contentSlug, setContentSlug] = useState<string | null>(null);
   const [sectionStates, setSectionStates] = useState<SectionState[]>([]);
   const [busy, setBusy] = useState<'research' | 'outline' | 'draft' | null>(null);
   const isMounted = useRef(true);
@@ -155,6 +156,7 @@ export function useArticleWriter() {
         brief: { briefOutline: sections.map((section) => section.heading), briefQuestions: research.questions, targetWordCount: outlineWordCount(sections) },
       });
       setContentId(created.id);
+      setContentSlug(created.slug);
       let states: SectionState[] = sections.map(() => ({ html: null, status: 'waiting' }));
       setSectionStates(states);
       for (let index = 0; index < sections.length; index++) {
@@ -199,6 +201,7 @@ export function useArticleWriter() {
     sections,
     setSections,
     contentId,
+    contentSlug,
     sectionStates,
     busy,
     articleHtml,

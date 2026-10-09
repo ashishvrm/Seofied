@@ -8,6 +8,7 @@ import { NAVIGATION_GROUPS, SCREENS, type AppScreen, type NavigationGroup } from
 import { classNames } from '@/lib/ui/classNames';
 import type { PaletteColor } from '@/lib/ui/paletteColor';
 import styles from './NavigationMenu.module.scss';
+import type { ClientSummary } from '@/domain/clients/client';
 
 const GROUP_COLORS: Record<NavigationGroup, PaletteColor> = {
   Understand: 'chart-2',
@@ -18,8 +19,8 @@ const GROUP_COLORS: Record<NavigationGroup, PaletteColor> = {
 };
 
 /** The client's screens grouped by purpose, with counts of open work. */
-export function NavigationMenu({ clientId, currentScreen }: { clientId: string; currentScreen: AppScreen }) {
-  const workload = useWorkloadQuery(clientId).data ?? {};
+export function NavigationMenu({ client, currentScreen }: { client: ClientSummary; currentScreen: AppScreen }) {
+  const workload = useWorkloadQuery(client.id).data ?? {};
   return (
     <nav className={styles.menu} aria-label="Client screens">
       {NAVIGATION_GROUPS.map((group) => (
@@ -31,7 +32,7 @@ export function NavigationMenu({ clientId, currentScreen }: { clientId: string; 
             return (
               <Link
                 key={screen.id}
-                href={routes.clientScreen(clientId, screen.id)}
+                href={routes.clientScreen(client, screen.id)}
                 className={classNames(styles.item, isActive && styles.active)}
                 aria-current={isActive ? 'page' : undefined}
               >

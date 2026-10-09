@@ -9,14 +9,16 @@ import { routes } from '@/domain/navigation/routes';
 import { classNames } from '@/lib/ui/classNames';
 import { completedRecommendationsSetting } from '../overviewSettings';
 import styles from './RecommendationCards.module.scss';
+import { useActiveClient } from '../../workspace/ActiveClientProvider';
 
 const KIND_LABELS: Record<Recommendation['kind'], string> = { fix: 'Fix', create: 'Create', grow: 'Grow' };
 
 /** "Do next": the top recommendations, each with impact, effort and a one-click next step. */
-export function RecommendationCards({ clientId, canEdit }: { clientId: string; canEdit: boolean }) {
+export function RecommendationCards({ canEdit }: { canEdit: boolean }) {
+  const client = useActiveClient();
   const router = useRouter();
   const { showToast } = useToast();
-  const completed = useSetting(completedRecommendationsSetting, clientId);
+  const completed = useSetting(completedRecommendationsSetting, client.id);
 
   const toggleDone = (key: string) => {
     const isDone = completed.value.includes(key);
@@ -25,7 +27,7 @@ export function RecommendationCards({ clientId, canEdit }: { clientId: string; c
   };
 
   return (
-    <DatasetBoundary definition={overviewRecommendationsDataset} ownerId={clientId}>
+    <DatasetBoundary definition={overviewRecommendationsDataset} ownerId={client.id}>
       {({ items }) => {
         const openCount = items.filter((item) => !completed.value.includes(item.key)).length;
         return (
@@ -62,7 +64,7 @@ export function RecommendationCards({ clientId, canEdit }: { clientId: string; c
                     </dl>
                     <div className={styles.actions}>
                       {!isDone ? (
-                        <Button variant="primary" onClick={() => router.push(routes.clientScreen(clientId, item.targetScreen, item.targetQuery))}>
+                        <Button variant="primary" onClick={() => router.push(routes.clientScreen(client, item.targetScreen, item.targetQuery))}>
                           {item.actionLabel}
                         </Button>
                       ) : null}

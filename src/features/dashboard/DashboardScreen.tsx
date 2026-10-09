@@ -89,7 +89,7 @@ export function DashboardScreen() {
             <Button size="sm" onClick={() => setIsCustomizing(!isCustomizing)} aria-expanded={isCustomizing}>
               Customize
             </Button>
-            <ButtonLink size="sm" href={routes.clientScreen(client.id, 'reports')}>
+            <ButtonLink size="sm" href={routes.clientScreen(client, 'reports')}>
               Send & schedule →
             </ButtonLink>
           </span>
@@ -113,19 +113,18 @@ export function DashboardScreen() {
       </ScreenHero>
 
       <DataSourcesCard
-        clientId={client.id}
         integrations={integrations}
         listingCount={listings.length}
         directoryCount={new Set(directoryListings.map((listing) => listing.directoryKey)).size}
       />
 
       {shows('kpis') && kpis.length ? <HeadlineKpiTiles kpis={kpis} colors={kpis.map((kpi) => SOURCE_COLORS[kpi.note] ?? 'chart-3')} /> : null}
-      {shows('ga4') && ga4 ? <TrafficSection clientId={client.id} source={ga4} range={range} comparison={comparison} /> : null}
-      {shows('searchConsole') && searchConsole ? <SearchSection clientId={client.id} source={searchConsole} range={range} comparison={comparison} /> : null}
+      {shows('ga4') && ga4 ? <TrafficSection source={ga4} range={range} comparison={comparison} /> : null}
+      {shows('searchConsole') && searchConsole ? <SearchSection source={searchConsole} range={range} comparison={comparison} /> : null}
       {shows('local') && (performance || reviews.length || listings.length || directoryListings.length) ? (
-        <LocalSection clientId={client.id} performance={performance} reviews={reviews} listings={listings} directoryListings={directoryListings} />
+        <LocalSection performance={performance} reviews={reviews} listings={listings} directoryListings={directoryListings} />
       ) : null}
-      {shows('campaigns') ? <CampaignsSection clientId={client.id} campaigns={activeCampaigns({ citationCampaigns, reviewRequests, prospects })} /> : null}
+      {shows('campaigns') ? <CampaignsSection campaigns={activeCampaigns({ citationCampaigns, reviewRequests, prospects })} /> : null}
       {shows('events') && events.length ? <EventsSection events={events} /> : null}
     </Page>
   );

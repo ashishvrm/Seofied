@@ -3,11 +3,12 @@ import type { Tables } from '@/lib/supabase/database.types';
 import { SupabaseRepository } from './SupabaseRepository';
 
 const CLIENT_COLUMNS =
-  'id, name, industry, primary_domain, markets, status_note, attention_level, sites_count, visibility_score, visibility_change, page_one_keywords, health_score, ai_share';
+  'id, slug, name, industry, primary_domain, markets, status_note, attention_level, sites_count, visibility_score, visibility_change, page_one_keywords, health_score, ai_share';
 
 type ClientRow = Pick<
   Tables<'clients'>,
   | 'id'
+  | 'slug'
   | 'name'
   | 'industry'
   | 'primary_domain'
@@ -41,8 +42,9 @@ export class ClientRepository extends SupabaseRepository {
    * Creates a client from onboarding with its extra sites, competitors and topics in one database
    * transaction (which also enforces the plan's client limit). Returns the new id.
    */
-  async create(workspaceId: string, project: NewClientProject): Promise<string> {
-    return this.required(
+  /** Creates the client with its sites, competitors and topics; returns it for linking. */
+  async create(workspaceId: string, project: NewClientProject): Promise<Pick<ClientSummary, 'id' | 'slug'>> {
+    const clientId = await this.required(
       'Create client',
       this.supabase.rpc('create_client_project', {
         p_workspace_id: workspaceId,
@@ -55,11 +57,13 @@ export class ClientRepository extends SupabaseRepository {
         p_topics: project.topics.map((name) => ({ name })),
       }),
     );
+    return this.required('Read new client', this.supabase.from('clients').select('id, slug').eq('id', clientId).single());
   }
 
   private static toSummary(row: ClientRow): ClientSummary {
     return {
       id: row.id,
+      slug: row.slug,
       name: row.name,
       industry: row.industry,
       primaryDomain: row.primary_domain,

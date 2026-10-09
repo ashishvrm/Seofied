@@ -7,24 +7,26 @@ import { competitorLandscapeDataset } from '@/domain/datasets/competitorDatasets
 import { routes } from '@/domain/navigation/routes';
 import { classNames } from '@/lib/ui/classNames';
 import styles from './CompetitorComparisonCard.module.scss';
+import { useActiveClient } from '../../workspace/ActiveClientProvider';
 
 const COMPETITORS_SHOWN = 3;
 
 type ComparisonRow = { name: string; visibility: number; change: number; isClient: boolean };
 
 /** Visibility side by side with the closest competitors, highest first. */
-export function CompetitorComparisonCard({ clientId }: { clientId: string }) {
+export function CompetitorComparisonCard() {
+  const client = useActiveClient();
   return (
     <Card>
       <CardHeader
         title="You vs. competitors"
         action={
-          <Link href={routes.clientScreen(clientId, 'competitors')} className={styles.link}>
+          <Link href={routes.clientScreen(client, 'competitors')} className={styles.link}>
             Competitors →
           </Link>
         }
       />
-      <DatasetBoundary definition={competitorLandscapeDataset} ownerId={clientId}>
+      <DatasetBoundary definition={competitorLandscapeDataset} ownerId={client.id}>
         {(landscape) => {
           const rows: ComparisonRow[] = [
             { name: 'You', visibility: landscape.client.visibility, change: landscape.client.visibilityChange, isClient: true },

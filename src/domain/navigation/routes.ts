@@ -1,4 +1,8 @@
+import type { ClientSummary } from '../clients/client';
 import { isClientScreen, type AppScreen } from './screens';
+
+/** Client links are built from the client's slug; taking the client (not a string) keeps ids out of URLs. */
+export type ClientLinkTarget = Pick<ClientSummary, 'slug'>;
 
 /** Builds every in-app URL, so paths are never hand-assembled in components. */
 export const routes = {
@@ -8,16 +12,16 @@ export const routes = {
   portfolio: () => '/portfolio',
   settings: (tab?: string) => (tab ? `/settings?tab=${encodeURIComponent(tab)}` : '/settings'),
   onboarding: () => '/onboarding',
-  onboardingBuild: (clientId: string) => `/onboarding/building?client=${encodeURIComponent(clientId)}`,
+  onboardingBuild: (client: ClientLinkTarget) => `/onboarding/building?client=${encodeURIComponent(client.slug)}`,
   /** A client screen, optionally with a query that opens one item (`{ issue: 'can' }`). */
-  clientScreen: (clientId: string, screen: AppScreen, query?: Record<string, string>) =>
-    `/clients/${clientId}/${screen}${query && Object.keys(query).length ? `?${new URLSearchParams(query).toString()}` : ''}`,
+  clientScreen: (client: ClientLinkTarget, screen: AppScreen, query?: Record<string, string>) =>
+    `/clients/${encodeURIComponent(client.slug)}/${screen}${query && Object.keys(query).length ? `?${new URLSearchParams(query).toString()}` : ''}`,
 
   /** Where a screen lives: workspace screens ignore the client. */
-  screen(screen: AppScreen, clientId?: string): string {
+  screen(screen: AppScreen, client?: ClientLinkTarget | null): string {
     if (screen === 'portfolio') return routes.portfolio();
     if (screen === 'settings') return routes.settings();
-    if (!clientId || !isClientScreen(screen)) return routes.portfolio();
-    return routes.clientScreen(clientId, screen);
+    if (!client || !isClientScreen(screen)) return routes.portfolio();
+    return routes.clientScreen(client, screen);
   },
 };

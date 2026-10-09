@@ -13,10 +13,10 @@ type NextStep = { title: string; detail: string; href: string; action: string; d
 
 /** After adding a client: what to do next so its data starts arriving. */
 export function ClientReadyScreen() {
-  const clientId = useSearchParams().get('client') ?? '';
+  const clientSlug = useSearchParams().get('client') ?? '';
   const { session, clients, isLoadingClients } = useWorkspace();
   const integrations = useIntegrationsQuery(session.membership.workspaceId).data ?? [];
-  const client = clients.find((candidate) => candidate.id === clientId);
+  const client = clients.find((candidate) => candidate.slug === clientSlug);
 
   if (isLoadingClients)
     return (
@@ -47,19 +47,19 @@ export function ClientReadyScreen() {
     {
       title: 'Choose keywords to track',
       detail: 'Paste a list, import a CSV, or let AI suggest some from the topics you added.',
-      href: routes.clientScreen(client.id, 'rankings'),
+      href: routes.clientScreen(client, 'rankings'),
       action: 'Add keywords',
     },
     {
       title: 'Add the business locations',
       detail: 'For local rankings, directory citations and business profiles.',
-      href: routes.clientScreen(client.id, 'citations', { tab: 'locations' }),
+      href: routes.clientScreen(client, 'citations', { tab: 'locations' }),
       action: 'Add locations',
     },
     {
       title: 'Share with the client',
       detail: 'Invite their team as client viewers: they see dashboards and reports, nothing else.',
-      href: routes.clientScreen(client.id, 'overview'),
+      href: routes.clientScreen(client, 'overview'),
       action: 'Open and share',
     },
   ];
@@ -75,7 +75,7 @@ export function ClientReadyScreen() {
         }
         description={`${client.primaryDomain ?? ''}${client.sitesCount > 1 ? ` and ${client.sitesCount - 1} more site${client.sitesCount > 2 ? 's' : ''}` : ''}. These steps get its numbers flowing.`}
       >
-        <ButtonLink href={routes.clientScreen(client.id, 'overview')} variant="primary">
+        <ButtonLink href={routes.clientScreen(client, 'overview')} variant="primary">
           Open {client.name} →
         </ButtonLink>
       </ScreenHero>

@@ -2,7 +2,7 @@
 
 import Link from 'next/link';
 import { Avatar, StatusDot } from '@/components/ui';
-import { routes } from '@/domain/navigation/routes';
+import { routes, type ClientLinkTarget } from '@/domain/navigation/routes';
 import { isClientScreen } from '@/domain/navigation/screens';
 import { areaColor, areaLabel, isDone, priorityColor, priorityLabel, type Task } from '@/domain/tasks/task';
 import { formatShortDate, daysFromToday } from '@/lib/format/formatters';
@@ -19,10 +19,10 @@ function dueLabel(dueDate: string | null): string {
   return formatShortDate(dueDate);
 }
 
-type TaskRowProps = { task: Task; clientId: string; canEdit: boolean; onToggle: (task: Task) => void };
+type TaskRowProps = { task: Task; client: ClientLinkTarget; canEdit: boolean; onToggle: (task: Task) => void };
 
 /** One task: completion toggle, title, area (links to that screen), priority, due date and owner. */
-export function TaskRow({ task, clientId, canEdit, onToggle }: TaskRowProps) {
+export function TaskRow({ task, client, canEdit, onToggle }: TaskRowProps) {
   const done = isDone(task);
   return (
     <div className={classNames(styles.row, done && styles.done)}>
@@ -41,7 +41,7 @@ export function TaskRow({ task, clientId, canEdit, onToggle }: TaskRowProps) {
         <span className={styles.meta}>
           {isClientScreen(task.area) ? (
             <Link
-              href={routes.clientScreen(clientId, task.area)}
+              href={routes.clientScreen(client, task.area)}
               className={styles.area}
               style={cssVariables({ '--area-color': paletteColorValue(areaColor(task.area)) })}
             >

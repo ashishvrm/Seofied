@@ -191,7 +191,7 @@ function PageExplorer({ pages, weeks }: { pages: readonly PageSummary[]; weeks: 
           />
           <AiInsight>{pageStatusInfo(selected.status).advice}</AiInsight>
           {pageStatusInfo(selected.status).action === 'openFix' ? (
-            <ButtonLink variant="primary" href={routes.clientScreen(client.id, 'audit', selected.issueKey ? { issue: selected.issueKey } : undefined)}>
+            <ButtonLink variant="primary" href={routes.clientScreen(client, 'audit', selected.issueKey ? { issue: selected.issueKey } : undefined)}>
               Open the fix
             </ButtonLink>
           ) : null}

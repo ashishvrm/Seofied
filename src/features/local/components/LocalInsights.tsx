@@ -8,6 +8,7 @@ import { routes } from '@/domain/navigation/routes';
 import { pluralize } from '@/lib/format/formatters';
 import styles from './LocalInsights.module.scss';
 import { RANK_BAND_COLORS } from './RankMapCard';
+import { useActiveClient } from '../../workspace/ActiveClientProvider';
 
 /** Bars shrink as the rank number grows, so a better rank reads as a longer bar. */
 const rankBarLength = (averageRank: number) => Math.max(8, 100 - averageRank * 10);
@@ -32,7 +33,8 @@ export function MarketRanksCard({ markets, insight }: { markets: readonly Market
 }
 
 /** How the client's locations are listed across directories, from the latest audit. */
-export function ListingAccuracyCard({ listings, clientId }: { listings: readonly DirectoryListing[]; clientId: string }) {
+export function ListingAccuracyCard({ listings }: { listings: readonly DirectoryListing[] }) {
+  const client = useActiveClient();
   const counts = countByStatus(listings);
   const needAttention = listings.filter(needsFix).length;
   return (
@@ -67,7 +69,7 @@ export function ListingAccuracyCard({ listings, clientId }: { listings: readonly
       <ButtonLink
         variant={needAttention > 0 ? 'primary' : 'secondary'}
         size="sm"
-        href={routes.clientScreen(clientId, 'citations', { tab: needAttention > 0 ? 'audit' : 'locations' })}
+        href={routes.clientScreen(client, 'citations', { tab: needAttention > 0 ? 'audit' : 'locations' })}
       >
         {needAttention > 0 ? `Fix ${pluralize(needAttention, 'listing')}` : 'Open Citations'}
       </ButtonLink>
@@ -77,7 +79,8 @@ export function ListingAccuracyCard({ listings, clientId }: { listings: readonly
 
 type ReviewRatingTrend = DatasetValue<typeof reviewRatingTrendDataset>;
 
-export function ReviewRatingCard({ trend, clientId }: { trend: ReviewRatingTrend; clientId: string }) {
+export function ReviewRatingCard({ trend }: { trend: ReviewRatingTrend }) {
+  const client = useActiveClient();
   const first = trend.ratings[0] ?? 0;
   const latest = trend.ratings.at(-1) ?? 0;
   return (
@@ -90,7 +93,7 @@ export function ReviewRatingCard({ trend, clientId }: { trend: ReviewRatingTrend
           </>
         }
         action={
-          <ButtonLink size="sm" href={routes.clientScreen(clientId, 'gbp', { tab: 'reviews' })}>
+          <ButtonLink size="sm" href={routes.clientScreen(client, 'gbp', { tab: 'reviews' })}>
             Reply to reviews
           </ButtonLink>
         }

@@ -14,7 +14,7 @@ import {
   type LocationProfile,
   type Weekday,
 } from '@/domain/businessProfiles/locationProfile';
-import { routes } from '@/domain/navigation/routes';
+import { routes, type ClientLinkTarget } from '@/domain/navigation/routes';
 import { classNames } from '@/lib/ui/classNames';
 import type { useBusinessProfileActions } from '../useBusinessProfileActions';
 import styles from './ProfileTab.module.scss';
@@ -25,13 +25,13 @@ type ProfileTabProps = {
   profiles: readonly LocationProfile[];
   locationName: (locationId: string | null) => string;
   initialLocationId: string | null;
-  clientId: string;
+  client: ClientLinkTarget;
   canEdit: boolean;
   actions: BusinessProfileActions;
 };
 
 /** One location's public profile: category, description, hours and attributes, with how complete it is. */
-export function ProfileTab({ profiles, locationName, initialLocationId, clientId, canEdit, actions }: ProfileTabProps) {
+export function ProfileTab({ profiles, locationName, initialLocationId, client, canEdit, actions }: ProfileTabProps) {
   const [locationId, setLocationId] = useState(initialLocationId ?? profiles[0]?.locationId ?? '');
   const profile = profiles.find((candidate) => candidate.locationId === locationId) ?? profiles[0];
   if (!profile) return <Text variant="caption">Add a location in Citations to build its profile.</Text>;
@@ -44,7 +44,7 @@ export function ProfileTab({ profiles, locationName, initialLocationId, clientId
         value={profile.locationId}
         onChange={setLocationId}
       />
-      <ProfileEditor key={profile.locationId} profile={profile} clientId={clientId} canEdit={canEdit} actions={actions} />
+      <ProfileEditor key={profile.locationId} profile={profile} client={client} canEdit={canEdit} actions={actions} />
     </>
   );
 }
@@ -73,12 +73,12 @@ function toOpeningHours(hours: EditableHours, closedDays: ReadonlySet<Weekday>):
 
 function ProfileEditor({
   profile,
-  clientId,
+  client,
   canEdit,
   actions,
 }: {
   profile: LocationProfile;
-  clientId: string;
+  client: ClientLinkTarget;
   canEdit: boolean;
   actions: BusinessProfileActions;
 }) {
@@ -126,7 +126,7 @@ function ProfileEditor({
         <div className={styles.fields}>
           <Field
             label="Business name"
-            hint={<Link href={routes.clientScreen(clientId, 'citations', { tab: 'locations' })}>Edit name, address and phone in Citations</Link>}
+            hint={<Link href={routes.clientScreen(client, 'citations', { tab: 'locations' })}>Edit name, address and phone in Citations</Link>}
           >
             <TextInput appearance="pill" value={profile.businessName} readOnly />
           </Field>

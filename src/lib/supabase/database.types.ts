@@ -940,6 +940,7 @@ export type Database = {
           position: number;
           primary_domain: string | null;
           sites_count: number;
+          slug: string;
           status_note: string;
           updated_at: string;
           visibility_change: number;
@@ -959,6 +960,7 @@ export type Database = {
           position?: number;
           primary_domain?: string | null;
           sites_count?: number;
+          slug?: string;
           status_note?: string;
           updated_at?: string;
           visibility_change?: number;
@@ -978,6 +980,7 @@ export type Database = {
           position?: number;
           primary_domain?: string | null;
           sites_count?: number;
+          slug?: string;
           status_note?: string;
           updated_at?: string;
           visibility_change?: number;
@@ -1008,6 +1011,7 @@ export type Database = {
           position: number;
           published_at: string | null;
           quality_score: number | null;
+          slug: string;
           source: string;
           stage: Database['public']['Enums']['content_stage'];
           target_keyword: string;
@@ -1029,6 +1033,7 @@ export type Database = {
           position?: number;
           published_at?: string | null;
           quality_score?: number | null;
+          slug?: string;
           source?: string;
           stage?: Database['public']['Enums']['content_stage'];
           target_keyword?: string;
@@ -1050,6 +1055,7 @@ export type Database = {
           position?: number;
           published_at?: string | null;
           quality_score?: number | null;
+          slug?: string;
           source?: string;
           stage?: Database['public']['Enums']['content_stage'];
           target_keyword?: string;

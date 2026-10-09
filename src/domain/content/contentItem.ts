@@ -5,6 +5,8 @@ export type ContentStage = Database['public']['Enums']['content_stage'];
 
 export type ContentItem = {
   id: string;
+  /** Readable, stable identifier used in links (?open=how-to-choose-a-therapist). */
+  slug: string;
   title: string;
   targetKeyword: string;
   stage: ContentStage;

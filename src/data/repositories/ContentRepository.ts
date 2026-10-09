@@ -3,11 +3,12 @@ import type { Tables } from '@/lib/supabase/database.types';
 import { SupabaseRepository } from './SupabaseRepository';
 
 const CONTENT_COLUMNS =
-  'id, title, target_keyword, stage, owner_name, source, monthly_searches, topic, due_date, body_html, published_at, brief_outline, brief_questions, target_word_count, quality_score';
+  'id, slug, title, target_keyword, stage, owner_name, source, monthly_searches, topic, due_date, body_html, published_at, brief_outline, brief_questions, target_word_count, quality_score';
 
 type ContentRow = Pick<
   Tables<'content_items'>,
   | 'id'
+  | 'slug'
   | 'title'
   | 'target_keyword'
   | 'stage'
@@ -80,6 +81,7 @@ export class ContentRepository extends SupabaseRepository {
   private static toContentItem(row: ContentRow): ContentItem {
     return {
       id: row.id,
+      slug: row.slug,
       title: row.title,
       targetKeyword: row.target_keyword,
       stage: row.stage,

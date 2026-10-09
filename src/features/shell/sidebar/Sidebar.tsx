@@ -18,14 +18,15 @@ import styles from './Sidebar.module.scss';
 
 type SidebarProps = {
   activeClient: ClientSummary | null;
-  navigationClientId: string | null;
+  /** The client whose screens the menu links to (the open one, or the last one worked on). */
+  navigationClient: ClientSummary | null;
   currentScreen: AppScreen;
   /** `drawer`: shown inside the mobile navigation drawer instead of as the page's left column. */
   variant?: 'column' | 'drawer';
 };
 
 /** The left column: brand, client switcher, screen navigation, settings and the signed-in person. */
-export function Sidebar({ activeClient, navigationClientId, currentScreen, variant = 'column' }: SidebarProps) {
+export function Sidebar({ activeClient, navigationClient, currentScreen, variant = 'column' }: SidebarProps) {
   const router = useRouter();
   const queryClient = useQueryClient();
   const auth = useAuthService();
@@ -49,7 +50,7 @@ export function Sidebar({ activeClient, navigationClientId, currentScreen, varia
 
       <ClientSwitcher activeClient={activeClient} />
 
-      {navigationClientId ? <NavigationMenu clientId={navigationClientId} currentScreen={currentScreen} /> : null}
+      {navigationClient ? <NavigationMenu client={navigationClient} currentScreen={currentScreen} /> : null}
 
       <div className={styles.spacer} />
 

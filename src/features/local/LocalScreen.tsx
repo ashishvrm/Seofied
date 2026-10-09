@@ -96,10 +96,10 @@ export function LocalScreen() {
 
       <CardRow>
         <QueryBoundary query={listingsQuery} loadingMessage="Loading listings…">
-          {(listings) => <ListingAccuracyCard listings={listings} clientId={client.id} />}
+          {(listings) => <ListingAccuracyCard listings={listings} />}
         </QueryBoundary>
         <DatasetBoundary definition={reviewRatingTrendDataset} ownerId={client.id}>
-          {(trend) => <ReviewRatingCard trend={trend} clientId={client.id} />}
+          {(trend) => <ReviewRatingCard trend={trend} />}
         </DatasetBoundary>
       </CardRow>
     </Page>

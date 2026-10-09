@@ -11,6 +11,7 @@ import { routes } from '@/domain/navigation/routes';
 import { isOnPageOne, positionBandColor } from '@/domain/rankings/searchClicks';
 import { formatNumber, formatVolume } from '@/lib/format/formatters';
 import styles from './RankingsOverview.module.scss';
+import { useActiveClient } from '../../workspace/ActiveClientProvider';
 
 type Overview = DatasetValue<typeof rankingOverviewDataset>;
 type KeywordFilter = 'all' | 'up' | 'down' | 'pageOne' | 'almostThere';
@@ -24,7 +25,8 @@ const KEYWORD_FILTERS: readonly { value: KeywordFilter; label: string; matches: 
 ];
 
 /** Page-one trend, where keywords sit, the biggest movers and every headline keyword's history. */
-export function RankingsOverview({ overview, clientId }: { overview: Overview; clientId: string }) {
+export function RankingsOverview({ overview }: { overview: Overview }) {
+  const client = useActiveClient();
   const totalRanking = overview.bands.reduce((sum, band) => sum + band.count, 0);
   const pageOneShare = Math.round(((overview.pageOneWeekly.at(-1) ?? 0) / (totalRanking || 1)) * 100);
   return (
@@ -34,7 +36,7 @@ export function RankingsOverview({ overview, clientId }: { overview: Overview; c
           tone="warning"
           lead="Heads up —"
           action={
-            <ButtonLink size="sm" variant="primary" href={routes.clientScreen(clientId, overview.alert.targetScreen, overview.alert.targetQuery)}>
+            <ButtonLink size="sm" variant="primary" href={routes.clientScreen(client, overview.alert.targetScreen, overview.alert.targetQuery)}>
               {overview.alert.actionLabel} →
             </ButtonLink>
           }
@@ -72,7 +74,7 @@ export function RankingsOverview({ overview, clientId }: { overview: Overview; c
         <MoversCard title="Moving down" movers={overview.movers.down} />
       </CardRow>
 
-      <DatasetBoundary definition={rankingKeywordsDataset} ownerId={clientId}>
+      <DatasetBoundary definition={rankingKeywordsDataset} ownerId={client.id}>
         {(value) => <KeywordExplorer keywords={value.items} weeks={value.weeks} />}
       </DatasetBoundary>
     </>

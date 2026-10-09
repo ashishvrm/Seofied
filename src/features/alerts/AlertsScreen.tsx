@@ -66,7 +66,7 @@ export function AlertsScreen() {
                   <AlertCard
                     key={alert.id}
                     alert={alert}
-                    clientId={client.id}
+                    client={client}
                     canEdit={permissions.canEditClientData}
                     onToggleResolved={toggleResolved}
                     onSnooze={snoozeAlert}

@@ -70,10 +70,10 @@ export function AnalyticsScreen() {
         description="Pick a metric and a breakdown. Save the view and it opens this way next time."
       >
         <div className={styles.heroActions}>
-          <ButtonLink size="sm" href={routes.clientScreen(client.id, 'dashboard')}>
+          <ButtonLink size="sm" href={routes.clientScreen(client, 'dashboard')}>
             ← Dashboard
           </ButtonLink>
-          <ButtonLink size="sm" href={routes.clientScreen(client.id, 'reports')}>
+          <ButtonLink size="sm" href={routes.clientScreen(client, 'reports')}>
             Send & schedule →
           </ButtonLink>
         </div>

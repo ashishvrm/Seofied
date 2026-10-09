@@ -2,21 +2,21 @@
 
 import { ButtonLink, Button } from '@/components/ui';
 import { severityLabel, type Alert } from '@/domain/alerts/alert';
-import { routes } from '@/domain/navigation/routes';
+import { routes, type ClientLinkTarget } from '@/domain/navigation/routes';
 import { formatDateTime } from '@/lib/format/formatters';
 import { classNames } from '@/lib/ui/classNames';
 import styles from './AlertCard.module.scss';
 
 type AlertCardProps = {
   alert: Alert;
-  clientId: string;
+  client: ClientLinkTarget;
   canEdit: boolean;
   onToggleResolved: (alert: Alert) => void;
   onSnooze: (alert: Alert) => void;
 };
 
 /** One alert: severity, when it happened, the likely cause and the way to fix it. */
-export function AlertCard({ alert, clientId, canEdit, onToggleResolved, onSnooze }: AlertCardProps) {
+export function AlertCard({ alert, client, canEdit, onToggleResolved, onSnooze }: AlertCardProps) {
   const isResolved = alert.resolvedAt !== null;
   return (
     <article className={classNames(styles.card, isResolved && styles.resolved)}>
@@ -29,7 +29,7 @@ export function AlertCard({ alert, clientId, canEdit, onToggleResolved, onSnooze
       <h3 className={styles.title}>{alert.title}</h3>
       <p className={styles.message}>{alert.message}</p>
       <div className={styles.actions}>
-        <ButtonLink href={routes.screen(alert.targetScreen, clientId)} variant="primary">
+        <ButtonLink href={routes.screen(alert.targetScreen, client)} variant="primary">
           {alert.actionLabel}
         </ButtonLink>
         {canEdit ? (

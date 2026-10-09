@@ -9,9 +9,11 @@ import { readinessColor } from '../../readinessColor';
 import { useReadinessReport } from '../../useReadinessReport';
 import type { ArticleWriter } from '../useArticleWriter';
 import styles from './WriterSteps.module.scss';
+import { useActiveClient } from '../../../workspace/ActiveClientProvider';
 
 /** How ready the draft is to publish, what still needs a human, and where to finish it. */
-export function ReviewStep({ writer, clientId }: { writer: ArticleWriter; clientId: string }) {
+export function ReviewStep({ writer }: { writer: ArticleWriter }) {
+  const client = useActiveClient();
   const targetWordCount = writer.sections.reduce((sum, section) => sum + section.targetWords, 0);
   const report = useReadinessReport({ targetKeyword: writer.topic?.keyword ?? '', targetWordCount }, writer.articleHtml);
   const placeholders = findPlaceholders(writer.articleHtml);
@@ -49,9 +51,9 @@ export function ReviewStep({ writer, clientId }: { writer: ArticleWriter; client
           <Text variant="caption">No placeholders left. Still check every number, claim and source against a reliable reference.</Text>
         )}
         <div className={styles.reviewActions}>
-          <ButtonLink href={routes.clientScreen(clientId, 'content')}>Open Content board</ButtonLink>
-          {writer.contentId ? (
-            <ButtonLink variant="primary" href={routes.clientScreen(clientId, 'content', { open: writer.contentId })}>
+          <ButtonLink href={routes.clientScreen(client, 'content')}>Open Content board</ButtonLink>
+          {writer.contentSlug ? (
+            <ButtonLink variant="primary" href={routes.clientScreen(client, 'content', { open: writer.contentSlug })}>
               Open in editor
             </ButtonLink>
           ) : null}

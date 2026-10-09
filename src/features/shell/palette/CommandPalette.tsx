@@ -10,21 +10,22 @@ import { useTheme } from '@/lib/theme/ThemeProvider';
 import { useWorkspace } from '../../workspace/WorkspaceProvider';
 import { useShell } from '../ShellProvider';
 import styles from './CommandPalette.module.scss';
+import type { ClientSummary } from '@/domain/clients/client';
 
 type PaletteEntry = { key: string; label: string; detail: string; run: () => void };
 
 /** ⌘K: jump to a screen or client, change a preference, or ask Copilot anything. */
-export function CommandPalette({ clientId }: { clientId: string | null }) {
+export function CommandPalette({ client }: { client: ClientSummary | null }) {
   const { isPaletteOpen, setPaletteOpen } = useShell();
   const close = () => setPaletteOpen(false);
   return (
     <Modal isOpen={isPaletteOpen} onClose={close} label="Search, jump or ask" placement="palette" width="md">
-      <PaletteContent clientId={clientId} onClose={close} />
+      <PaletteContent activeClient={client} onClose={close} />
     </Modal>
   );
 }
 
-function PaletteContent({ clientId, onClose }: { clientId: string | null; onClose: () => void }) {
+function PaletteContent({ activeClient, onClose }: { activeClient: ClientSummary | null; onClose: () => void }) {
   const router = useRouter();
   const { clients } = useWorkspace();
   const { ask } = useCopilot();
@@ -39,17 +40,17 @@ function PaletteContent({ clientId, onClose }: { clientId: string | null; onClos
   };
 
   const screenEntries: PaletteEntry[] = SCREENS.filter((screen) => matches(screen.searchLabel))
-    .filter((screen) => !isClientScreen(screen.id) || clientId)
+    .filter((screen) => !isClientScreen(screen.id) || activeClient)
     .map((screen) => ({
       key: screen.id,
       label: screen.searchLabel,
       detail: isClientScreen(screen.id) ? 'Client' : 'Workspace',
-      run: () => go(routes.screen(screen.id, clientId ?? undefined)),
+      run: () => go(routes.screen(screen.id, activeClient)),
     }));
   const clientEntries: PaletteEntry[] = search
     ? clients
         .filter((client) => matches(client.name))
-        .map((client) => ({ key: client.id, label: client.name, detail: client.industry, run: () => go(routes.clientScreen(client.id, 'overview')) }))
+        .map((client) => ({ key: client.id, label: client.name, detail: client.industry, run: () => go(routes.clientScreen(client, 'overview')) }))
     : [];
   const preferenceEntries: PaletteEntry[] = matches('dark mode light mode theme')
     ? [{ key: 'theme', label: theme === 'dark' ? 'Switch to light mode' : 'Switch to dark mode', detail: 'Preference', run: toggleTheme }]

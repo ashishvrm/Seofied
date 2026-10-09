@@ -92,7 +92,7 @@ export function TasksScreen() {
                           <span className={styles.groupCount}>{bucketTasks.length}</span>
                         </div>
                         {bucketTasks.map((task) => (
-                          <TaskRow key={task.id} task={task} clientId={client.id} canEdit={permissions.canEditClientData} onToggle={toggle} />
+                          <TaskRow key={task.id} task={task} client={client} canEdit={permissions.canEditClientData} onToggle={toggle} />
                         ))}
                       </Card>
                     );

@@ -22,7 +22,7 @@ export function OverviewHero({ client, onShare }: { client: ClientSummary; onSha
         </div>
         <div className={styles.actions}>
           <Button onClick={onShare}>Share with client</Button>
-          <ButtonLink href={routes.clientScreen(client.id, 'reports')} variant="primary">
+          <ButtonLink href={routes.clientScreen(client, 'reports')} variant="primary">
             Create report
           </ButtonLink>
         </div>

@@ -16,7 +16,7 @@ import styles from './NotificationsMenu.module.scss';
 /** The bell in the top bar: unread count and a list of recent workspace events. */
 export function NotificationsMenu() {
   const router = useRouter();
-  const { session } = useWorkspace();
+  const { session, clients } = useWorkspace();
   const { workspaceId } = session.membership;
   const { mutedSources } = useSetting(notificationPreferencesSetting, session.user.userId).value;
   const notifications = (useNotificationsQuery(workspaceId, session.user.userId).data ?? []).filter(
@@ -29,7 +29,7 @@ export function NotificationsMenu() {
   const open = (notification: WorkspaceNotification) => {
     setIsOpen(false);
     if (!notification.isRead) markRead.mutate([notification.id]);
-    router.push(routes.screen(notification.targetScreen, notification.clientId ?? undefined));
+    router.push(routes.screen(notification.targetScreen, clients.find((client) => client.id === notification.clientId)));
   };
 
   return (

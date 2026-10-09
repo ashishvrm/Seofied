@@ -87,7 +87,7 @@ export function ClientTable({ clients, isLoading }: { clients: ClientSummary[]; 
           columns={columns}
           rows={clients}
           rowKey={(client) => client.id}
-          rowHref={(client) => routes.clientScreen(client.id, 'overview')}
+          rowHref={(client) => routes.clientScreen(client, 'overview')}
           minWidth={880}
         />
       )}

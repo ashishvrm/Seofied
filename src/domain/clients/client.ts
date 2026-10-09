@@ -6,6 +6,8 @@ export type AttentionLevel = 0 | 1 | 2 | 3;
 /** A client project as listed on the portfolio and in the client switcher. */
 export type ClientSummary = {
   id: string;
+  /** The client's readable, stable address segment ("halcyon-health"). */
+  slug: string;
   name: string;
   industry: string;
   primaryDomain: string | null;

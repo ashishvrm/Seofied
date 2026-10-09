@@ -53,7 +53,7 @@ export function ClientSwitcher({ activeClient }: { activeClient: ClientSummary |
         />
         <div className={styles.list}>
           {matchingClients.map((client) => (
-            <button key={client.id} type="button" className={styles.option} onClick={() => goTo(routes.clientScreen(client.id, 'overview'))}>
+            <button key={client.id} type="button" className={styles.option} onClick={() => goTo(routes.clientScreen(client, 'overview'))}>
               <StatusDot color={attentionColor(client)} />
               <span>
                 <span className={styles.optionName}>{client.name}</span>

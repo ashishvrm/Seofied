@@ -2,7 +2,6 @@
 
 import { Accent, Button, Card, EmptyState, Page, ScreenHero } from '@/components/ui';
 import { classNames } from '@/lib/ui/classNames';
-import { useActiveClient } from '../../workspace/ActiveClientProvider';
 import { useWorkspace } from '../../workspace/WorkspaceProvider';
 import { DraftStep } from './steps/DraftStep';
 import { OutlineStep } from './steps/OutlineStep';
@@ -16,7 +15,6 @@ const STEP_LABELS: Record<WriterStep, string> = { topic: 'Topic', research: 'Res
 
 /** Research, outline and draft an article with AI, saved to Content as it's written. */
 export function WriterScreen() {
-  const client = useActiveClient();
   const { permissions } = useWorkspace();
   const writer = useArticleWriter();
 
@@ -41,7 +39,7 @@ export function WriterScreen() {
           ) : null}
           {writer.step === 'outline' ? <OutlineStep writer={writer} /> : null}
           {writer.step === 'draft' ? <DraftStep writer={writer} /> : null}
-          {writer.step === 'review' ? <ReviewStep writer={writer} clientId={client.id} /> : null}
+          {writer.step === 'review' ? <ReviewStep writer={writer} /> : null}
           <StepControls writer={writer} />
         </>
       ) : (

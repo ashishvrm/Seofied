@@ -30,7 +30,7 @@ export function OverviewScreen() {
   return (
     <Page>
       <OverviewHero client={client} onShare={() => setShareOpen(true)} />
-      <RecommendationCards clientId={client.id} canEdit={permissions.canEditClientData} />
+      <RecommendationCards canEdit={permissions.canEditClientData} />
       <HeadlineKpis clientId={client.id} />
       <CardRow>
         <VisibilityCard clientId={client.id} />
@@ -42,7 +42,7 @@ export function OverviewScreen() {
         <GoalsCard clientId={client.id} />
       </CardRow>
       <div className={styles.twoColumns}>
-        <CompetitorComparisonCard clientId={client.id} />
+        <CompetitorComparisonCard />
         <BackgroundAgentsCard clientId={client.id} />
       </div>
       <footer className={styles.footer}>

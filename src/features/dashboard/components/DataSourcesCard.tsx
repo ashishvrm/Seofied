@@ -5,6 +5,7 @@ import type { AppScreen } from '@/domain/navigation/screens';
 import { pluralize } from '@/lib/format/formatters';
 import { classNames } from '@/lib/ui/classNames';
 import styles from './DataSourcesCard.module.scss';
+import { useActiveClient } from '../../workspace/ActiveClientProvider';
 
 type SourceState = 'live' | 'off';
 
@@ -29,14 +30,14 @@ const CONNECTED_TOOLS: readonly { key: string; monogram: string; screen: AppScre
 ];
 
 type DataSourcesCardProps = {
-  clientId: string;
   integrations: readonly IntegrationConnection[];
   listingCount: number;
   directoryCount: number;
 };
 
 /** Where the dashboard's numbers come from: each tool's state, what it brings in and the next step. */
-export function DataSourcesCard({ clientId, integrations, listingCount, directoryCount }: DataSourcesCardProps) {
+export function DataSourcesCard({ integrations, listingCount, directoryCount }: DataSourcesCardProps) {
+  const client = useActiveClient();
   const sources: DataSource[] = [
     ...CONNECTED_TOOLS.map((tool) => {
       const connection = integrations.find((candidate) => candidate.providerKey === tool.key && candidate.isConnected);
@@ -51,7 +52,7 @@ export function DataSourcesCard({ clientId, integrations, listingCount, director
         state: 'live' as const,
         stateLabel: 'Connected',
         detail: connection.statusDetail || 'Connected',
-        href: routes.clientScreen(clientId, tool.screen, tool.query),
+        href: routes.clientScreen(client, tool.screen, tool.query),
         actionLabel: tool.actionLabel,
       };
     }),
@@ -62,7 +63,7 @@ export function DataSourcesCard({ clientId, integrations, listingCount, director
       state: listingCount ? 'live' : 'off',
       stateLabel: listingCount ? 'Tracking' : 'Not set up',
       detail: listingCount ? `${pluralize(listingCount, 'location')} tracked` : 'No locations yet.',
-      href: routes.clientScreen(clientId, 'gbp'),
+      href: routes.clientScreen(client, 'gbp'),
       actionLabel: listingCount ? 'Open listings' : 'Add locations',
     },
     {
@@ -72,7 +73,7 @@ export function DataSourcesCard({ clientId, integrations, listingCount, director
       state: directoryCount ? 'live' : 'off',
       stateLabel: directoryCount ? 'Tracking' : 'Not set up',
       detail: directoryCount ? `${pluralize(directoryCount, 'directory', 'directories')} checked` : 'No directories checked yet.',
-      href: routes.clientScreen(clientId, 'citations'),
+      href: routes.clientScreen(client, 'citations'),
       actionLabel: directoryCount ? 'Open citations' : 'Start a scan',
     },
   ];

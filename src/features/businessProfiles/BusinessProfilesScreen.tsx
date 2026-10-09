@@ -203,7 +203,7 @@ function BusinessProfiles({ locations }: { locations: BusinessLocation[] }) {
               profiles={profiles}
               locationName={locationName}
               initialLocationId={locationId}
-              clientId={client.id}
+              client={client}
               canEdit={canEdit}
               actions={actions}
             />

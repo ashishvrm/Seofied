@@ -33,7 +33,7 @@ export function useLinkActions() {
   const disavowHistory = useSetting(disavowHistorySetting, client.id);
   const prospects = prospectsQuery.data ?? [];
   const failed = () => showToast('That didn’t save. Please try again.');
-  const outreachLink = (campaign: string) => ({ label: 'Open Outreach', href: routes.clientScreen(client.id, 'links', { tab: 'outreach', campaign }) });
+  const outreachLink = (campaign: string) => ({ label: 'Open Outreach', href: routes.clientScreen(client, 'links', { tab: 'outreach', campaign }) });
 
   const addGapsAsProspects = (gaps: readonly LinkGap[], campaignName: string) => {
     const known = new Set(prospects.map((prospect) => prospect.domain));
@@ -108,7 +108,7 @@ export function useLinkActions() {
     disavowQueue.save(next);
     showToast(`${pluralize(next.length - disavowQueue.value.length, 'domain')} added to the disavow list.`, {
       label: 'Open Disavow',
-      href: routes.clientScreen(client.id, 'links', { tab: 'disavow' }),
+      href: routes.clientScreen(client, 'links', { tab: 'disavow' }),
     });
   };
 
