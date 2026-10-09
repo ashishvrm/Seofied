@@ -7,10 +7,10 @@ export type AnalyticsRange = (typeof ANALYTICS_RANGES)[number];
 
 export const ANALYTICS_RANGE_LABELS: Record<AnalyticsRange, string> = {
   last_month: 'Last month',
-  last_3_months: '3 months',
-  last_6_months: '6 months',
+  last_3_months: 'Last 3 months',
+  last_6_months: 'Last 6 months',
   year_to_date: 'Year to date',
-  last_12_months: '12 months',
+  last_12_months: 'Last 12 months',
 };
 
 export const ANALYTICS_COMPARISONS = ['previous_period', 'previous_year'] as const;

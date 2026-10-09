@@ -18,17 +18,17 @@ export function sourceKpis(
     if (!metric) return [];
     const { value, change } = summarizeMetric(metric, months, comparison);
     const isRate = metric.format === 'percent' || metric.format === 'decimal';
-    const signedChange = change === null ? 0 : Number((metric.lowerIsBetter ? -change : change).toFixed(1));
     return [
       {
         key: `${sourceName}.${metric.key}`,
         label: metric.label,
         value,
         format: FORMAT_FOR_KPI[metric.format],
-        change: signedChange,
+        change: change === null ? null : Number(change.toFixed(1)),
         changeSuffix: isRate ? (metric.format === 'percent' ? ' pts' : '') : '%',
+        lowerIsBetter: metric.lowerIsBetter,
         note: sourceName,
-        explanation: `${metric.label} from ${sourceName}${metric.lowerIsBetter ? '; lower is better, so an improvement shows as a rise' : ''}.`,
+        explanation: `${metric.label} from ${sourceName}${metric.lowerIsBetter ? '; lower is better' : ''}.`,
         trend: metric.values.slice(-Math.max(months, 6)),
       },
     ];

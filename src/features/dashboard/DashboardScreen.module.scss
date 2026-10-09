@@ -21,26 +21,3 @@
   font-size: font-size('base');
   cursor: pointer;
 }
-
-.sources {
-  display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
-  gap: space('lg') space('3xl');
-  margin: 0;
-  padding: 0;
-  list-style: none;
-}
-
-.source {
-  @include cluster(space('md'));
-}
-
-.sourceText {
-  @include stack(0);
-  flex: 1;
-  min-width: 0;
-}
-
-.sourceName {
-  color: $ink;
-}

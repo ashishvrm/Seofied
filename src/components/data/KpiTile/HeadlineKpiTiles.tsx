@@ -16,6 +16,7 @@ export function HeadlineKpiTiles({ kpis, colors = DEFAULT_COLORS }: { kpis: read
           format={kpi.format}
           change={kpi.change}
           changeSuffix={kpi.changeSuffix}
+          lowerIsBetter={kpi.lowerIsBetter}
           note={kpi.note}
           explanation={kpi.explanation}
           trend={kpi.trend}

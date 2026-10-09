@@ -2,6 +2,7 @@
 
 import { useState } from 'react';
 import { TrendChart } from '@/components/charts';
+import { PeriodPicker } from '@/components/data/PeriodPicker/PeriodPicker';
 import {
   Accent,
   Button,
@@ -22,10 +23,6 @@ import {
 import { useDatasetQuery } from '@/data/hooks/useDatasetQueries';
 import { useSetting } from '@/data/hooks/useSettingQueries';
 import {
-  ANALYTICS_COMPARISON_LABELS,
-  ANALYTICS_COMPARISONS,
-  ANALYTICS_RANGE_LABELS,
-  ANALYTICS_RANGES,
   analyticsViewSetting,
   rangeMonthCount,
   summarizeMetric,
@@ -155,18 +152,7 @@ function SourceReport({ source, sourceKey, initialView, onSave }: SourceReportPr
   return (
     <>
       <div className={styles.controls}>
-        <FilterChips
-          label="Range"
-          options={ANALYTICS_RANGES.map((value) => ({ value, label: ANALYTICS_RANGE_LABELS[value] }))}
-          value={range}
-          onChange={setRange}
-        />
-        <FilterChips
-          label="Compare"
-          options={ANALYTICS_COMPARISONS.map((value) => ({ value, label: ANALYTICS_COMPARISON_LABELS[value] }))}
-          value={comparison}
-          onChange={setComparison}
-        />
+        <PeriodPicker range={range} comparison={comparison} onRangeChange={setRange} onComparisonChange={setComparison} />
         <Button
           size="sm"
           onClick={() => {

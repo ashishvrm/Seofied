@@ -1,0 +1,91 @@
+@use 'abstracts' as *;
+
+.sources {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+  gap: space('md');
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.source {
+  display: flex;
+  flex-direction: column;
+  gap: space('md');
+  padding: space('lg');
+  border: 1px solid $border;
+  border-radius: radius('lg');
+  background: $surface;
+}
+
+.off {
+  border-style: dashed;
+  background: $surface-muted;
+}
+
+.mark {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  border-radius: radius('md');
+  background: $tint;
+  color: $ink;
+  font-size: font-size('sm');
+  font-weight: weight('medium');
+  letter-spacing: 0.02em;
+
+  .off & {
+    background: $surface;
+    color: $text-muted;
+  }
+}
+
+.heading {
+  display: flex;
+  align-items: center;
+  gap: space('md');
+}
+
+.title {
+  @include stack(space('3xs'));
+  min-width: 0;
+}
+
+.name {
+  color: $ink;
+  font-size: font-size('base');
+  font-weight: weight('medium');
+}
+
+.state {
+  @include cluster(space('xs'));
+  color: $success;
+  font-size: font-size('xs');
+  font-weight: weight('medium');
+
+  .off & {
+    color: $text-muted;
+  }
+}
+
+.stateDot {
+  width: 6px;
+  height: 6px;
+  border-radius: radius('round');
+  background: currentColor;
+}
+
+.detail {
+  flex: 1;
+  margin: 0;
+  color: $text-muted;
+  font-size: font-size('sm');
+  line-height: 1.5;
+}
+
+.action {
+  align-self: flex-start;
+}

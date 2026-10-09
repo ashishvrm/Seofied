@@ -3,15 +3,6 @@
 import { usePathname } from 'next/navigation';
 import { createContext, useCallback, useContext, useEffect, useMemo, useState, type ReactNode } from 'react';
 
-export type DateRange = '7D' | '30D' | '90D' | '12M';
-
-export const DATE_RANGES: readonly { value: DateRange; label: string }[] = [
-  { value: '7D', label: '7D' },
-  { value: '30D', label: '30D' },
-  { value: '90D', label: '90D' },
-  { value: '12M', label: '12M' },
-];
-
 const LAST_CLIENT_STORAGE_KEY = 'seofied:last-client';
 
 type ShellContextValue = {
@@ -22,8 +13,6 @@ type ShellContextValue = {
   /** The navigation drawer on small screens, where the sidebar is hidden. */
   isNavigationOpen: boolean;
   setNavigationOpen: (open: boolean) => void;
-  dateRange: DateRange;
-  setDateRange: (range: DateRange) => void;
   /** The client the person last worked on, used for client links from workspace pages. */
   lastClientId: string | null;
   rememberClient: (clientId: string) => void;
@@ -39,7 +28,7 @@ function readStoredClientId(): string | null {
   }
 }
 
-/** UI state shared across the app shell: panels, the date range and keyboard shortcuts. */
+/** UI state shared across the app shell: panels, the last client and keyboard shortcuts. */
 export function ShellProvider({ children }: { children: ReactNode }) {
   const [isCopilotOpen, setCopilotOpen] = useState(false);
   const [isPaletteOpen, setPaletteOpen] = useState(false);
@@ -48,7 +37,6 @@ export function ShellProvider({ children }: { children: ReactNode }) {
   const [navigationOpenedOn, setNavigationOpenedOn] = useState<string | null>(null);
   const isNavigationOpen = navigationOpenedOn === pathname;
   const setNavigationOpen = useCallback((open: boolean) => setNavigationOpenedOn(open ? window.location.pathname : null), []);
-  const [dateRange, setDateRange] = useState<DateRange>('90D');
   // The shell only renders in the browser (after the session loads), so storage is available here.
   const [lastClientId, setLastClientId] = useState<string | null>(readStoredClientId);
 
@@ -80,12 +68,10 @@ export function ShellProvider({ children }: { children: ReactNode }) {
       setPaletteOpen,
       isNavigationOpen,
       setNavigationOpen,
-      dateRange,
-      setDateRange,
       lastClientId,
       rememberClient,
     }),
-    [dateRange, isCopilotOpen, isNavigationOpen, isPaletteOpen, lastClientId, rememberClient, setNavigationOpen],
+    [isCopilotOpen, isNavigationOpen, isPaletteOpen, lastClientId, rememberClient, setNavigationOpen],
   );
   return <ShellContext.Provider value={value}>{children}</ShellContext.Provider>;
 }

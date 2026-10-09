@@ -99,9 +99,9 @@ function BusinessProfiles({ locations }: { locations: BusinessLocation[] }) {
         eyebrow="Business profiles"
         context={`Google Business Profile · ${pluralize(locations.length, 'location')}`}
         title={
-          callsKpi ? (
+          callsKpi?.change ? (
             <>
-              Calls from Google are {callsKpi.change >= 0 ? 'up' : 'down'} <Accent>{Math.abs(callsKpi.change)}%</Accent> this month.
+              Calls from Google are {callsKpi.change > 0 ? 'up' : 'down'} <Accent>{Math.abs(callsKpi.change)}%</Accent> this month.
             </>
           ) : (
             <>

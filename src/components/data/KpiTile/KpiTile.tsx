@@ -9,8 +9,10 @@ type KpiTileProps = {
   label: string;
   value: number;
   format: MetricFormat;
-  change: number;
+  /** Null when there is no earlier period to compare with. */
+  change: number | null;
   changeSuffix?: string;
+  lowerIsBetter?: boolean;
   note: string;
   /** Longer explanation shown on hover. */
   explanation?: string;
@@ -19,12 +21,12 @@ type KpiTileProps = {
 };
 
 /** A headline number with its change, a filled trend line and a short note. */
-export function KpiTile({ label, value, format, change, changeSuffix = '', note, explanation, trend, color }: KpiTileProps) {
+export function KpiTile({ label, value, format, change, changeSuffix = '', lowerIsBetter, note, explanation, trend, color }: KpiTileProps) {
   return (
     <div className={styles.tile} title={explanation}>
       <div className={styles.header}>
         <span className={styles.label}>{label}</span>
-        <DeltaBadge value={change} suffix={changeSuffix} className={styles.delta} />
+        <DeltaBadge value={change} suffix={changeSuffix} lowerIsBetter={lowerIsBetter} className={styles.delta} />
       </div>
       <div className={styles.body}>
         <span className={styles.value}>{formatMetric(value, format)}</span>

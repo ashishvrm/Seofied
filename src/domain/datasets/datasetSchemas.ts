@@ -27,8 +27,11 @@ export const headlineKpiSchema = z.object({
   label: z.string(),
   value: z.number(),
   format: valueFormatSchema,
-  change: z.number(),
+  /** Null when there is no earlier period to compare with. */
+  change: z.number().nullable(),
   changeSuffix: z.string(),
+  /** Average position, load times: a fall is the improvement. */
+  lowerIsBetter: z.boolean().optional(),
   note: z.string(),
   explanation: z.string(),
   trend: z.array(z.number()).min(2),

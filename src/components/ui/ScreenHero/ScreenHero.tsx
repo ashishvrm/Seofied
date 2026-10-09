@@ -11,6 +11,8 @@ type ScreenHeroProps = {
   description?: ReactNode;
   /** Controls under the description (filters, primary action). */
   children?: ReactNode;
+  /** Compact controls pinned to the card's top-right corner (e.g. the reporting period). */
+  actions?: ReactNode;
   /** A score or illustration shown beside the text (e.g. a health ring). */
   visual?: ReactNode;
   grow?: number;
@@ -18,12 +20,15 @@ type ScreenHeroProps = {
 };
 
 /** The large card that opens a screen: what it is, the headline takeaway and the main controls. */
-export function ScreenHero({ eyebrow, context, title, description, children, visual, grow = 1.4, basis = 480 }: ScreenHeroProps) {
+export function ScreenHero({ eyebrow, context, title, description, children, actions, visual, grow = 1.4, basis = 480 }: ScreenHeroProps) {
   const text = (
     <>
-      <div className={styles.eyebrowRow}>
-        <span className={styles.eyebrow}>{eyebrow}</span>
-        {context ? <span className={styles.context}>{context}</span> : null}
+      <div className={styles.topRow}>
+        <div className={styles.eyebrowRow}>
+          <span className={styles.eyebrow}>{eyebrow}</span>
+          {context ? <span className={styles.context}>{context}</span> : null}
+        </div>
+        {actions ? <div className={styles.actions}>{actions}</div> : null}
       </div>
       <h1 className={styles.title}>{title}</h1>
       {description ? <p className={styles.description}>{description}</p> : null}

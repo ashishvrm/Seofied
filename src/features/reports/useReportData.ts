@@ -52,8 +52,8 @@ export function useReportData(clientId: string, report: Report | undefined): Rep
   const months = periodMonthCount(report);
   const recent = <TValue>(values: readonly TValue[]) => values.slice(-months);
   const showsComparison = report.comparison !== 'none';
-  const withoutChange = <TKpi extends { change: number }>(items: readonly TKpi[]) =>
-    showsComparison ? [...items] : items.map((kpi) => ({ ...kpi, change: 0 }));
+  const withoutChange = <TKpi extends { change: number | null }>(items: readonly TKpi[]) =>
+    showsComparison ? [...items] : items.map((kpi) => ({ ...kpi, change: null }));
 
   const data: ReportData = {
     periodLabel: periodLabel(report),

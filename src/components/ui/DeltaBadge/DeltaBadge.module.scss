@@ -5,15 +5,21 @@
   padding: 2px space('sm');
   border-radius: radius('pill');
   font-size: font-size('xs');
+  font-variant-numeric: tabular-nums;
   white-space: nowrap;
 }
 
-.good {
-  background: $tint;
-  color: $ink;
+.improved {
+  background: $success-soft;
+  color: $success;
 }
 
-.bad {
+.worsened {
   background: $danger-soft;
   color: $danger;
+}
+
+.unchanged {
+  background: $surface-muted;
+  color: $text-muted;
 }

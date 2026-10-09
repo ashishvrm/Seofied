@@ -1,5 +1,6 @@
 import 'server-only';
 import type { ReportData } from '@/domain/reports/reportData';
+import type { HeadlineKpi } from '@/domain/datasets/datasetSchemas';
 import { reportSummarySchema, type ReportSummary } from '@/domain/reports/reportSummary';
 import type { ReportWritingStyle } from '@/domain/reports/reportWidgets';
 import { parseAiJson } from '@/server/ai/parseAiJson';
@@ -37,7 +38,7 @@ export class ReportWritingService {
 function factsFrom(data: ReportData) {
   const lastOf = (values: readonly number[]) => values.at(-1);
   return {
-    headlineNumbers: data.kpis?.map((kpi) => ({ label: kpi.label, value: kpi.value, change: `${kpi.change}${kpi.changeSuffix}` })),
+    headlineNumbers: data.kpis?.map(describeKpi),
     visibility: data.visibility?.series.map((series) => ({ name: series.name, start: series.values[0], end: lastOf(series.values) })),
     rankings: data.rankings && {
       movedUp: data.rankings.movedUp,
@@ -46,14 +47,20 @@ function factsFrom(data: ReportData) {
       topMovers: data.rankings.topMovers,
     },
     aiAnswers: data.aiAnswers && { shareOfVoice: data.aiAnswers.shareOfVoice, change: data.aiAnswers.change },
-    businessProfile: data.businessProfile?.kpis.map((kpi) => ({ label: kpi.label, value: kpi.value, change: `${kpi.change}${kpi.changeSuffix}` })),
+    businessProfile: data.businessProfile?.kpis.map(describeKpi),
     reviews: data.reviews && { averageRating: data.reviews.averageRating, reviewCount: data.reviews.reviewCount },
     citations: data.citations,
     localGrid: data.localGrid?.rows,
-    links: data.links?.kpis.map((kpi) => ({ label: kpi.label, value: kpi.value, change: kpi.change })),
+    links: data.links?.kpis.map(describeKpi),
     content: data.content?.items,
     siteHealth: data.siteHealth && { score: data.siteHealth.score },
     ads: data.ads,
     workCompleted: data.tasks?.completed,
   };
+}
+
+/** A headline number as the AI reads it, with its change spelled out ("+12%", "no earlier period"). */
+function describeKpi(kpi: HeadlineKpi) {
+  const change = kpi.change === null ? 'no earlier period to compare' : `${kpi.change > 0 ? '+' : ''}${kpi.change}${kpi.changeSuffix}`;
+  return { label: kpi.label, value: kpi.value, change, ...(kpi.lowerIsBetter ? { note: 'lower is better' } : {}) };
 }

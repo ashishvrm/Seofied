@@ -2,10 +2,9 @@
 
 import Link from 'next/link';
 import { DatasetBoundary } from '@/components/data/DatasetBoundary';
-import { Card, CardHeader, ProgressBar } from '@/components/ui';
+import { Card, CardHeader, DeltaBadge, ProgressBar } from '@/components/ui';
 import { competitorLandscapeDataset } from '@/domain/datasets/competitorDatasets';
 import { routes } from '@/domain/navigation/routes';
-import { formatChange } from '@/lib/format/formatters';
 import { classNames } from '@/lib/ui/classNames';
 import styles from './CompetitorComparisonCard.module.scss';
 
@@ -49,7 +48,7 @@ export function CompetitorComparisonCard({ clientId }: { clientId: string }) {
                     label={`${row.name} visibility`}
                   />
                   <span className={styles.value}>{row.visibility}%</span>
-                  <span className={classNames(styles.change, row.change < 0 && styles.negative)}>{formatChange(row.change)}</span>
+                  <DeltaBadge value={row.change} suffix=" pts" className={styles.change} />
                 </div>
               ))}
             </div>

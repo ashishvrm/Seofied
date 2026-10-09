@@ -1,16 +1,15 @@
 'use client';
 
 import type { ReactNode } from 'react';
-import { SegmentedControl } from '@/components/ui';
 import { ThemeToggle } from '@/components/theme/ThemeToggle';
 import { classNames } from '@/lib/ui/classNames';
-import { DATE_RANGES, useShell } from '../ShellProvider';
+import { useShell } from '../ShellProvider';
 import { NotificationsMenu } from './NotificationsMenu';
 import styles from './TopBar.module.scss';
 
-/** The bar above every screen: search, date range, notifications, theme and Copilot. */
+/** The bar above every screen: search, notifications, theme and Copilot. */
 export function TopBar({ searchPlaceholder, extraActions }: { searchPlaceholder: string; extraActions?: ReactNode }) {
-  const { dateRange, setDateRange, isCopilotOpen, setCopilotOpen, setPaletteOpen, setNavigationOpen } = useShell();
+  const { isCopilotOpen, setCopilotOpen, setPaletteOpen, setNavigationOpen } = useShell();
   return (
     <header className={styles.bar}>
       <button type="button" className={styles.menu} onClick={() => setNavigationOpen(true)} aria-label="Open navigation">
@@ -23,7 +22,6 @@ export function TopBar({ searchPlaceholder, extraActions }: { searchPlaceholder:
         <kbd className={styles.shortcut}>⌘K</kbd>
       </button>
       <div className={styles.spacer} />
-      <SegmentedControl options={DATE_RANGES} value={dateRange} onChange={setDateRange} label="Date range" />
       {extraActions}
       <NotificationsMenu />
       <ThemeToggle />

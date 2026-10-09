@@ -4,6 +4,19 @@
   justify-content: flex-start;
 }
 
+.topRow {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: space('md') space('xl');
+}
+
+.actions {
+  @include cluster(space('sm'));
+  margin-left: auto;
+}
+
 .eyebrowRow {
   @include cluster(space('sm'));
 }

@@ -18,7 +18,7 @@ type ButtonOwnProps = {
 
 type ButtonProps = ButtonOwnProps & Omit<ButtonHTMLAttributes<HTMLButtonElement>, 'children'>;
 
-type ButtonLinkProps = ButtonOwnProps & { href: string; className?: string; onClick?: () => void };
+type ButtonLinkProps = ButtonOwnProps & { href: string; className?: string; onClick?: () => void; 'aria-label'?: string };
 
 function buttonClassName({ variant = 'secondary', size = 'md', fullWidth }: ButtonOwnProps, className?: string): string {
   return classNames(styles.button, styles[variant], styles[size], fullWidth && styles.fullWidth, className);
@@ -41,9 +41,9 @@ export function Button({ variant, size, fullWidth, trailing, isBusy, children, c
 }
 
 /** A link that looks like a Button (for navigation actions). */
-export function ButtonLink({ href, variant, size, fullWidth, trailing, children, className, onClick }: ButtonLinkProps) {
+export function ButtonLink({ href, variant, size, fullWidth, trailing, children, className, onClick, 'aria-label': ariaLabel }: ButtonLinkProps) {
   return (
-    <Link href={href} className={buttonClassName({ variant, size, fullWidth, children }, className)} onClick={onClick}>
+    <Link href={href} className={buttonClassName({ variant, size, fullWidth, children }, className)} onClick={onClick} aria-label={ariaLabel}>
       <span>{children}</span>
       {trailing ? <span className={styles.trailing}>{trailing}</span> : null}
     </Link>

@@ -2,7 +2,8 @@
 
 import { useState } from 'react';
 import { HeadlineKpiTiles } from '@/components/data/KpiTile/HeadlineKpiTiles';
-import { Accent, ButtonLink, Button, Card, Checkbox, FilterChips, Page, ScreenHero, StatusDot, Text } from '@/components/ui';
+import { PeriodPicker } from '@/components/data/PeriodPicker/PeriodPicker';
+import { Accent, ButtonLink, Button, Checkbox, Page, ScreenHero } from '@/components/ui';
 import { useBusinessListingsQuery, useReviewRequestsQuery, useReviewsQuery } from '@/data/hooks/useBusinessProfileQueries';
 import { useCitationCampaignsQuery, useDirectoryListingsQuery } from '@/data/hooks/useCitationQueries';
 import { useDatasetQuery } from '@/data/hooks/useDatasetQueries';
@@ -11,10 +12,6 @@ import { useOutreachProspectsQuery } from '@/data/hooks/useOutreachQueries';
 import { useSetting } from '@/data/hooks/useSettingQueries';
 import { activeCampaigns } from '@/domain/analytics/activeCampaigns';
 import {
-  ANALYTICS_COMPARISON_LABELS,
-  ANALYTICS_COMPARISONS,
-  ANALYTICS_RANGE_LABELS,
-  ANALYTICS_RANGES,
   DASHBOARD_SECTION_LABELS,
   DASHBOARD_SECTIONS,
   dashboardPreferencesSetting,
@@ -28,12 +25,11 @@ import { ga4Dataset, searchConsoleDataset } from '@/domain/datasets/analyticsDat
 import { profilePerformanceDataset } from '@/domain/datasets/businessProfileDatasets';
 import type { HeadlineKpi } from '@/domain/datasets/datasetSchemas';
 import { overviewEventsDataset } from '@/domain/datasets/overviewDatasets';
-import { isConnected, type IntegrationConnection } from '@/domain/integrations/integrationCatalog';
 import { routes } from '@/domain/navigation/routes';
-import { pluralize } from '@/lib/format/formatters';
 import type { PaletteColor } from '@/lib/ui/paletteColor';
 import { useActiveClient } from '../workspace/ActiveClientProvider';
 import { useWorkspace } from '../workspace/WorkspaceProvider';
+import { DataSourcesCard } from './components/DataSourcesCard';
 import { CampaignsSection, EventsSection, LocalSection, SearchSection, TrafficSection } from './components/DashboardSections';
 import styles from './DashboardScreen.module.scss';
 
@@ -79,20 +75,16 @@ export function DashboardScreen() {
           </>
         }
         description="Numbers come from the connected tools and update with each sync. Ranges use whole months."
+        actions={
+          <PeriodPicker
+            range={range}
+            comparison={comparison}
+            onRangeChange={(next) => savePreferences({ range: next })}
+            onComparisonChange={(next) => savePreferences({ comparison: next })}
+          />
+        }
       >
         <div className={styles.controls}>
-          <FilterChips
-            label="Range"
-            options={ANALYTICS_RANGES.map((value) => ({ value, label: ANALYTICS_RANGE_LABELS[value] }))}
-            value={range}
-            onChange={(next) => savePreferences({ range: next })}
-          />
-          <FilterChips
-            label="Compare"
-            options={ANALYTICS_COMPARISONS.map((value) => ({ value, label: ANALYTICS_COMPARISON_LABELS[value] }))}
-            value={comparison}
-            onChange={(next) => savePreferences({ comparison: next })}
-          />
           <span className={styles.actions}>
             <Button size="sm" onClick={() => setIsCustomizing(!isCustomizing)} aria-expanded={isCustomizing}>
               Customize
@@ -120,7 +112,8 @@ export function DashboardScreen() {
         ) : null}
       </ScreenHero>
 
-      <DataSources
+      <DataSourcesCard
+        clientId={client.id}
         integrations={integrations}
         listingCount={listings.length}
         directoryCount={new Set(directoryListings.map((listing) => listing.directoryKey)).size}
@@ -138,7 +131,7 @@ export function DashboardScreen() {
   );
 }
 
-/** Rating, citation consistency and AI share as headline tiles (live data has no monthly trend, so the tile shows a flat line). */
+/** Rating, citation consistency and AI share as headline tiles (live data has no history yet, so there is no change and the line is flat). */
 function localKpis(
   listings: Parameters<typeof weightedRating>[0],
   directoryListings: Parameters<typeof consistencyScore>[0],
@@ -153,7 +146,7 @@ function localKpis(
       label: 'Average rating',
       value: Number(rating.toFixed(1)),
       format: 'decimal',
-      change: 0,
+      change: null,
       changeSuffix: '',
       note: 'Reviews',
       explanation: 'Weighted by each listing’s review count.',
@@ -167,7 +160,7 @@ function localKpis(
       label: 'Citation consistency',
       value: score,
       format: 'count',
-      change: 0,
+      change: null,
       changeSuffix: '',
       note: 'Citations',
       explanation: 'Share of directories showing the right details, weighted by authority.',
@@ -180,7 +173,7 @@ function localKpis(
       label: 'AI share of voice',
       value: aiShare,
       format: 'percent',
-      change: aiChange ?? 0,
+      change: aiChange ?? null,
       changeSuffix: ' pts',
       note: 'AI answers',
       explanation: 'Share of tracked AI answers that mention the client.',
@@ -198,59 +191,3 @@ const SOURCE_COLORS: Record<string, PaletteColor> = {
   Citations: 'chart-5',
   'AI answers': 'chart-6',
 };
-
-const SOURCE_KEYS = [
-  { key: 'google_analytics_4', name: 'Google Analytics 4' },
-  { key: 'google_search_console', name: 'Search Console' },
-  { key: 'google_business_profile', name: 'Business Profile' },
-  { key: 'google_ads', name: 'Google Ads' },
-] as const;
-
-function DataSources({
-  integrations,
-  listingCount,
-  directoryCount,
-}: {
-  integrations: readonly IntegrationConnection[];
-  listingCount: number;
-  directoryCount: number;
-}) {
-  return (
-    <Card>
-      <ul className={styles.sources} aria-label="Data sources">
-        {SOURCE_KEYS.map((source) => {
-          const connection = integrations.find((candidate) => candidate.providerKey === source.key);
-          const connected = isConnected(integrations, source.key);
-          return (
-            <li key={source.key} className={styles.source}>
-              <StatusDot color={connected ? 'success' : 'border-strong'} />
-              <span className={styles.sourceText}>
-                <span className={styles.sourceName}>{source.name}</span>
-                <Text variant="meta">{connected ? connection?.statusDetail || 'Connected' : 'Not connected'}</Text>
-              </span>
-              {!connected ? (
-                <ButtonLink size="sm" variant="ghost" href={routes.settings('integrations')}>
-                  Connect
-                </ButtonLink>
-              ) : null}
-            </li>
-          );
-        })}
-        <li className={styles.source}>
-          <StatusDot color={listingCount ? 'success' : 'border-strong'} />
-          <span className={styles.sourceText}>
-            <span className={styles.sourceName}>Listings</span>
-            <Text variant="meta">{pluralize(listingCount, 'listing')}</Text>
-          </span>
-        </li>
-        <li className={styles.source}>
-          <StatusDot color={directoryCount ? 'success' : 'border-strong'} />
-          <span className={styles.sourceText}>
-            <span className={styles.sourceName}>Citations</span>
-            <Text variant="meta">{pluralize(directoryCount, 'directory', 'directories')}</Text>
-          </span>
-        </li>
-      </ul>
-    </Card>
-  );
-}
