@@ -20,7 +20,7 @@ import { OutreachRepository } from './repositories/OutreachRepository';
 import { ReportRepository } from './repositories/ReportRepository';
 import { SessionRepository } from './repositories/SessionRepository';
 import { SettingsRepository } from './repositories/SettingsRepository';
-import { SiteIssueRepository } from './repositories/SiteIssueRepository';
+import { SiteAuditRepository } from './repositories/SiteAuditRepository';
 import { TaskRepository } from './repositories/TaskRepository';
 import { TeamRepository } from './repositories/TeamRepository';
 import { TrackedKeywordRepository } from './repositories/TrackedKeywordRepository';
@@ -43,7 +43,7 @@ export class RepositoryRegistry {
   readonly tasks: TaskRepository;
   readonly alerts: AlertRepository;
   readonly content: ContentRepository;
-  readonly siteIssues: SiteIssueRepository;
+  readonly siteAudits: SiteAuditRepository;
   readonly trackedKeywords: TrackedKeywordRepository;
   readonly competitors: CompetitorRepository;
   readonly outreach: OutreachRepository;
@@ -71,7 +71,7 @@ export class RepositoryRegistry {
     this.tasks = new TaskRepository(supabase);
     this.alerts = new AlertRepository(supabase);
     this.content = new ContentRepository(supabase);
-    this.siteIssues = new SiteIssueRepository(supabase);
+    this.siteAudits = new SiteAuditRepository(supabase);
     this.trackedKeywords = new TrackedKeywordRepository(supabase);
     this.competitors = new CompetitorRepository(supabase);
     this.outreach = new OutreachRepository(supabase);

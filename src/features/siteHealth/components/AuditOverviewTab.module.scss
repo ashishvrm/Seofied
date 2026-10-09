@@ -1,0 +1,117 @@
+@use 'abstracts' as *;
+
+.areas {
+  @include stack(space('md'));
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.area {
+  display: grid;
+  grid-template-columns: minmax(140px, 1.2fr) minmax(80px, 2fr) 32px;
+  align-items: center;
+  gap: space('lg');
+}
+
+.areaName {
+  color: $ink;
+  font-size: font-size('md');
+}
+
+.areaScore {
+  color: $text-muted;
+  font-size: font-size('md');
+  font-variant-numeric: tabular-nums;
+  text-align: right;
+}
+
+.topIssues {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.topIssue {
+  @include reset-button;
+  @include focus-ring;
+  display: grid;
+  grid-template-columns: 10px minmax(0, 1fr) auto;
+  align-items: center;
+  gap: space('md');
+  width: 100%;
+  padding: space('md') 0;
+  border-bottom: 1px solid $border;
+
+  &:hover .topIssueTitle {
+    text-decoration: underline;
+  }
+}
+
+.marker {
+  @include circle(10px);
+
+  &.error {
+    background: $danger;
+  }
+
+  &.warning {
+    background: $chart-4;
+  }
+}
+
+.topIssueTitle {
+  color: $ink;
+  font-size: font-size('md');
+}
+
+.topIssueCount {
+  color: $text-muted;
+  font-size: font-size('sm');
+  font-variant-numeric: tabular-nums;
+}
+
+.devices {
+  display: flex;
+  justify-content: space-around;
+  gap: space('xl');
+}
+
+.device {
+  @include stack(space('sm'));
+  align-items: center;
+}
+
+.link {
+  @include reset-button;
+  @include focus-ring;
+  color: $ink;
+  font-size: font-size('sm');
+}
+
+.facts {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+  gap: space('lg');
+  margin: 0;
+}
+
+.fact {
+  @include stack(space('3xs'));
+}
+
+.factLabel {
+  color: $text-muted;
+  font-size: font-size('sm');
+}
+
+.factValue {
+  margin: 0;
+  color: $ink;
+  font-size: font-size('2xl');
+  font-variant-numeric: tabular-nums;
+}
+
+.factBad {
+  color: $danger;
+}

@@ -1,0 +1,42 @@
+@use 'abstracts' as *;
+
+.tab {
+  @include stack(space('xl'));
+}
+
+.toolbar {
+  @include split(space('md'));
+  flex-wrap: wrap;
+}
+
+.list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.fixed {
+  @include stack(space('sm'));
+  margin: space('md') 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.fixedCheck {
+  @include cluster(space('sm'));
+  color: $ink;
+  font-size: font-size('md');
+}
+
+.fixedMark {
+  @include circle(18px);
+  @include center-content;
+  background: $success-soft;
+  color: $success;
+  font-size: font-size('2xs');
+}
+
+.fixedCount {
+  color: $text-muted;
+  font-size: font-size('sm');
+}

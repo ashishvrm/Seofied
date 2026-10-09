@@ -1,0 +1,31 @@
+@use 'abstracts' as *;
+
+.tab {
+  @include stack(space('xl'));
+}
+
+.status {
+  padding: 1px space('sm');
+  border-radius: radius('pill');
+  font-size: font-size('xs');
+}
+
+.completed {
+  background: $success-soft;
+  color: $success;
+}
+
+.running {
+  background: $tint;
+  color: $ink;
+}
+
+.failed {
+  background: $danger-soft;
+  color: $danger;
+}
+
+.cancelled {
+  background: $surface-muted;
+  color: $text-muted;
+}

@@ -1,15 +1,28 @@
 @use 'abstracts' as *;
 
-.section {
+.scoreVisual {
+  @include stack(space('sm'));
+  align-items: center;
+}
+
+.countWithChange {
+  @include cluster(space('sm'));
+}
+
+.progress {
+  @include stack(space('md'));
+}
+
+.progressText {
+  @include split(space('md'));
+  flex-wrap: wrap;
+}
+
+.firstAudit {
   @include stack(space('lg'));
+  max-width: 620px;
 }
 
-.sectionTitle {
-  @include card-title;
-  margin: 0;
-}
-
-.listHeader {
-  @include split;
-  padding: space('lg') space('xl');
+.tabs {
+  display: flex;
 }

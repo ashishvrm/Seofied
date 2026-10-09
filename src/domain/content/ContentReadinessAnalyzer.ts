@@ -183,7 +183,10 @@ export class ContentReadinessAnalyzer {
     const { mentions, density } = facts.keywordDensity;
     const missingTerms = facts.missingKeywordTerms;
     const findings: ReadinessFinding[] = [
-      { passed: facts.covers(facts.document.title), text: facts.covers(facts.document.title) ? 'The title uses the keyword.' : `Put “${this.targetKeyword}” in the title.` },
+      {
+        passed: facts.covers(facts.document.title),
+        text: facts.covers(facts.document.title) ? 'The title uses the keyword.' : `Put “${this.targetKeyword}” in the title.`,
+      },
       {
         passed: facts.covers(facts.opening),
         text: facts.covers(facts.opening) ? 'The keyword appears in the first 60 words.' : 'Use the keyword in the first 60 words.',
@@ -209,7 +212,10 @@ export class ContentReadinessAnalyzer {
       },
       {
         passed: lengthShare >= 0.9,
-        text: lengthShare >= 0.9 ? 'Long enough to cover the topic in depth.' : `${facts.words.length} of ~${this.targetWordCount} words — add depth where it's thin.`,
+        text:
+          lengthShare >= 0.9
+            ? 'Long enough to cover the topic in depth.'
+            : `${facts.words.length} of ~${this.targetWordCount} words — add depth where it's thin.`,
       },
     ];
     return this.dimension('searchFit', findings, 'Use the keyword early and cover the topic in depth.');
@@ -247,16 +253,25 @@ export class ContentReadinessAnalyzer {
       },
       {
         passed: longSentences.length === 0,
-        text: longSentences.length === 0 ? `No sentences over ${LONG_SENTENCE_WORDS} words.` : `${longSentences.length} sentences run over ${LONG_SENTENCE_WORDS} words — split them.`,
+        text:
+          longSentences.length === 0
+            ? `No sentences over ${LONG_SENTENCE_WORDS} words.`
+            : `${longSentences.length} sentences run over ${LONG_SENTENCE_WORDS} words — split them.`,
         examples: longSentences.slice(0, 3).map((sentence) => `${sentence.split(/\s+/).slice(0, 16).join(' ')}…`),
       },
       {
         passed: facts.longParagraphCount === 0,
-        text: facts.longParagraphCount === 0 ? 'Paragraphs are short enough to scan.' : `${facts.longParagraphCount} paragraphs are over ${LONG_PARAGRAPH_WORDS} words — break them up.`,
+        text:
+          facts.longParagraphCount === 0
+            ? 'Paragraphs are short enough to scan.'
+            : `${facts.longParagraphCount} paragraphs are over ${LONG_PARAGRAPH_WORDS} words — break them up.`,
       },
       {
         passed: facts.document.subheadings.length >= 3,
-        text: facts.document.subheadings.length >= 3 ? `${facts.document.subheadings.length} subheadings guide the reader.` : 'Add subheadings every few paragraphs.',
+        text:
+          facts.document.subheadings.length >= 3
+            ? `${facts.document.subheadings.length} subheadings guide the reader.`
+            : 'Add subheadings every few paragraphs.',
       },
     ];
     return this.dimension('readability', findings, `About ${wordsPerSentence} words per sentence; under ${WORDS_PER_SENTENCE_TARGET} reads easily.`);
@@ -266,7 +281,10 @@ export class ContentReadinessAnalyzer {
     const findings: ReadinessFinding[] = [
       {
         passed: facts.statisticCount >= 3,
-        text: facts.statisticCount >= 3 ? `${facts.statisticCount} specific numbers back up the points.` : 'Add specific numbers — first-party data beats generic claims.',
+        text:
+          facts.statisticCount >= 3
+            ? `${facts.statisticCount} specific numbers back up the points.`
+            : 'Add specific numbers — first-party data beats generic claims.',
       },
       {
         passed: facts.firstPartyMentions >= 3,

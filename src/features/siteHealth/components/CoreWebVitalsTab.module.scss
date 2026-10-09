@@ -1,0 +1,126 @@
+@use 'abstracts' as *;
+
+.tab {
+  @include stack(space('xl'));
+}
+
+.toolbar {
+  @include cluster(space('lg'));
+}
+
+.body {
+  display: flex;
+  align-items: flex-start;
+  gap: space('5xl');
+
+  @include below('md') {
+    flex-direction: column;
+  }
+}
+
+.score {
+  @include stack(space('sm'));
+  align-items: center;
+  flex: none;
+}
+
+.metrics {
+  @include stack(space('2xl'));
+  flex: 1;
+  min-width: 0;
+}
+
+.section {
+  @include stack(space('md'));
+}
+
+.sectionHeading {
+  @include cluster(space('md'));
+}
+
+.grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(170px, 1fr));
+  gap: space('md');
+}
+
+.vital {
+  @include stack(space('2xs'));
+  padding: space('lg');
+  border: 1px solid $border;
+  border-top-width: 3px;
+  border-radius: radius('md');
+
+  &.good {
+    border-top-color: $success;
+  }
+
+  &.needs_improvement {
+    border-top-color: $chart-4;
+  }
+
+  &.poor {
+    border-top-color: $danger;
+  }
+}
+
+.vitalName {
+  @include cluster(space('xs'));
+  color: $text-muted;
+  font-size: font-size('sm');
+}
+
+.core {
+  padding: 0 space('xs');
+  border-radius: radius('pill');
+  background: $tint;
+  color: $ink;
+  font-size: font-size('2xs');
+}
+
+.vitalValue {
+  color: $ink;
+  font-size: 22px;
+  font-variant-numeric: tabular-nums;
+}
+
+.rating {
+  align-self: flex-start;
+  padding: 1px space('sm');
+  border-radius: radius('pill');
+  font-size: font-size('xs');
+}
+
+.rating-good {
+  background: $success-soft;
+  color: $success;
+}
+
+.rating-needs_improvement {
+  background: soft($chart-4, 22%);
+  color: $ink;
+}
+
+.rating-poor {
+  background: $danger-soft;
+  color: $danger;
+}
+
+.opportunities {
+  @include stack(space('sm'));
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.opportunity {
+  @include split(space('md'));
+  color: $ink;
+  font-size: font-size('md');
+}
+
+.savings {
+  flex: none;
+  color: $text-muted;
+  font-size: font-size('sm');
+}

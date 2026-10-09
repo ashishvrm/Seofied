@@ -55,7 +55,7 @@ export function overviewSamples(): DatasetSample[] {
             effort: '5 min for a developer',
             actionLabel: 'Show me the fix',
             targetScreen: 'audit',
-            targetQuery: { issue: 'can' },
+            targetQuery: { tab: 'issues' },
           },
           {
             key: 'create-insurance-page',

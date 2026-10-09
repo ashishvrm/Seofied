@@ -5,6 +5,7 @@ import { useBusinessListingsQuery, useReviewsQuery } from '@/data/hooks/useBusin
 import { useDirectoryListingsQuery } from '@/data/hooks/useCitationQueries';
 import { useContentQuery } from '@/data/hooks/useContentQueries';
 import { useDatasetQuery } from '@/data/hooks/useDatasetQueries';
+import { useSiteAuditsQuery } from '@/data/hooks/useSiteAuditQueries';
 import { useTasksQuery } from '@/data/hooks/useTaskQueries';
 import { weightedRating } from '@/domain/businessProfiles/attentionItems';
 import { ratingDistribution } from '@/domain/businessProfiles/reviews';
@@ -17,11 +18,12 @@ import { linkProfileDataset } from '@/domain/datasets/linkDatasets';
 import { rankGridDataset } from '@/domain/datasets/localDatasets';
 import { overviewKpisDataset, overviewVisibilityTrendDataset } from '@/domain/datasets/overviewDatasets';
 import { rankingOverviewDataset } from '@/domain/datasets/rankingDatasets';
-import { siteHealthCrawlDataset } from '@/domain/datasets/siteHealthDatasets';
 import { RankGrid } from '@/domain/local/RankGrid';
 import { periodLabel, periodMonthCount, REPORT_COMPARISON_LABELS, type Report } from '@/domain/reports/report';
 import type { ReportData } from '@/domain/reports/reportData';
 import { reportWidgets } from '@/domain/reports/reportWidgets';
+import type { SiteAudit } from '@/domain/siteAudit/siteAudit';
+import { formatShortDate } from '@/lib/format/formatters';
 
 const MAX_LIST_ITEMS = 6;
 
@@ -37,7 +39,7 @@ export function useReportData(clientId: string, report: Report | undefined): Rep
   const businessProfile = useDatasetQuery(profilePerformanceDataset, clientId).data?.value;
   const rankGrid = useDatasetQuery(rankGridDataset, clientId).data?.value;
   const links = useDatasetQuery(linkProfileDataset, clientId).data?.value;
-  const siteHealth = useDatasetQuery(siteHealthCrawlDataset, clientId).data?.value;
+  const audits = useSiteAuditsQuery(clientId).data;
   const ads = useDatasetQuery(adOverviewDataset, clientId).data?.value;
   const reviews = useReviewsQuery(clientId).data;
   const listings = useBusinessListingsQuery(clientId).data;
@@ -123,8 +125,13 @@ export function useReportData(clientId: string, report: Report | undefined): Rep
         .map((item) => ({ title: item.title, stage: stageLabel(item.stage), score: item.readinessScore })),
     };
   }
-  if (widgets.has('siteHealth') && siteHealth) {
-    data.siteHealth = { score: siteHealth.score, labels: siteHealth.weeks.slice(-months * 4), scores: siteHealth.weeklyScores.slice(-months * 4) };
+  const healthHistory = completedAuditsSince(audits ?? [], generatedAt - months * 30 * 24 * 3_600_000);
+  if (widgets.has('siteHealth') && healthHistory.length) {
+    data.siteHealth = {
+      score: healthHistory.at(-1)?.healthScore ?? 0,
+      labels: healthHistory.map((audit) => formatShortDate(audit.startedAt)),
+      scores: healthHistory.map((audit) => audit.healthScore ?? 0),
+    };
   }
   if (widgets.has('ads') && ads) data.ads = { organicClicks: ads.monthlyClicks.organic, paidClicks: ads.monthlyClicks.paid };
   if (widgets.has('tasks') && tasks) {
@@ -137,4 +144,9 @@ export function useReportData(clientId: string, report: Report | undefined): Rep
     };
   }
   return data;
+}
+
+/** Completed site audits in the report period, oldest first (site health over time). */
+function completedAuditsSince(audits: readonly SiteAudit[], since: number): SiteAudit[] {
+  return audits.filter((audit) => audit.status === 'completed' && audit.healthScore !== null && new Date(audit.startedAt).getTime() >= since).reverse();
 }

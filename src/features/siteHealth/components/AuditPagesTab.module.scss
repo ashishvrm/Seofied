@@ -1,0 +1,102 @@
+@use 'abstracts' as *;
+
+.tab {
+  @include stack(space('lg'));
+}
+
+.toolbar {
+  @include cluster(space('md'));
+}
+
+.search {
+  flex: 1;
+  min-width: 220px;
+  max-width: 420px;
+}
+
+.page {
+  @include stack(space('3xs'));
+  min-width: 0;
+}
+
+.url {
+  overflow: hidden;
+  color: $ink;
+  text-decoration: none;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+
+  &:hover {
+    text-decoration: underline;
+  }
+}
+
+.title {
+  overflow: hidden;
+  color: $text-muted;
+  font-size: font-size('sm');
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.status {
+  padding: 1px space('sm');
+  border-radius: radius('pill');
+  font-size: font-size('xs');
+  font-variant-numeric: tabular-nums;
+}
+
+.ok {
+  background: $success-soft;
+  color: $success;
+}
+
+.redirect {
+  background: $tint;
+  color: $ink;
+}
+
+.bad {
+  background: $danger-soft;
+  color: $danger;
+}
+
+.clean {
+  color: $text-muted;
+  font-size: font-size('sm');
+}
+
+.counts {
+  @include cluster(space('2xs'));
+}
+
+.countPill {
+  min-width: 22px;
+  padding: 1px space('xs');
+  border-radius: radius('pill');
+  font-size: font-size('xs');
+  text-align: center;
+}
+
+.errorPill {
+  background: $danger-soft;
+  color: $danger;
+}
+
+.warningPill {
+  background: soft($chart-4);
+  color: $ink;
+}
+
+.noticePill {
+  background: $tint;
+  color: $ink;
+}
+
+.pager {
+  @include split(space('md'));
+}
+
+.pagerButtons {
+  @include cluster(space('xs'));
+}

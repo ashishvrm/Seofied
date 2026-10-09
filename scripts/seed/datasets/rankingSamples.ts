@@ -59,7 +59,7 @@ export function rankingSamples(): DatasetSample[] {
           text: '14 care-site keywords fell 9–12 places after the Sep 21 release. We found the cause.',
           actionLabel: 'Show the fix',
           targetScreen: 'audit',
-          targetQuery: { issue: 'can' },
+          targetQuery: { tab: 'issues' },
         },
         movers: {
           up: [

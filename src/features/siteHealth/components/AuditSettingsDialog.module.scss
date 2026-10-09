@@ -1,0 +1,32 @@
+@use 'abstracts' as *;
+
+.group {
+  @include stack(space('lg'));
+  margin: 0;
+  padding: 0 0 space('xl');
+  border: 0;
+  border-bottom: 1px solid $border;
+
+  &:last-of-type {
+    border-bottom: 0;
+  }
+}
+
+.legend {
+  @include text-eyebrow;
+  margin-bottom: space('sm');
+  padding: 0;
+}
+
+.ignored {
+  @include stack(space('xs'));
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.ignoredCheck {
+  @include split(space('md'));
+  color: $ink;
+  font-size: font-size('md');
+}

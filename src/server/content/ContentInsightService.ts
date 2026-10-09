@@ -37,7 +37,9 @@ export class ContentInsightService {
           text: [
             `Article: "${piece.title}". Target search: "${piece.targetKeyword}". Topic: ${piece.topic || 'n/a'}.`,
             `Review only its ${READINESS_DIMENSION_NAMES[request.dimension]}: ${DIMENSION_GOALS[request.dimension]}.`,
-            request.gaps.length ? `Automatic checks found these gaps:\n- ${request.gaps.join('\n- ')}` : 'Automatic checks found no gaps; look for what would make it outstanding.',
+            request.gaps.length
+              ? `Automatic checks found these gaps:\n- ${request.gaps.join('\n- ')}`
+              : 'Automatic checks found no gaps; look for what would make it outstanding.',
             'Return {"summary": string, "suggestions": [{"title": string, "detail": string, "example"?: string}], "keywordIdeas": []}.',
             'summary: one sentence, under 35 words.',
             'suggestions: 3–5, most valuable first; title under 10 words, detail under 60 words; "example" is a ready-to-paste sentence, heading or line when that helps.',

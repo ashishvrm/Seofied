@@ -29,7 +29,12 @@ export function NotificationsMenu() {
   const open = (notification: WorkspaceNotification) => {
     setIsOpen(false);
     if (!notification.isRead) markRead.mutate([notification.id]);
-    router.push(routes.screen(notification.targetScreen, clients.find((client) => client.id === notification.clientId)));
+    router.push(
+      routes.screen(
+        notification.targetScreen,
+        clients.find((client) => client.id === notification.clientId),
+      ),
+    );
   };
 
   return (

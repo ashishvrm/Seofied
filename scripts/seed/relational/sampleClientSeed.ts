@@ -64,7 +64,6 @@ export class SampleClientSeed implements SeedModule {
       context.sql.insert('alerts', rows(this.alerts)),
       context.sql.insert('alert_rules', rows(this.alertRules)),
       context.sql.insert('content_items', rows(this.contentItems)),
-      context.sql.insert('site_issues', rows(this.siteIssues)),
       // Locations first: listings, reviews, posts and questions point at them.
       ...new CitationSeed(client, context).statements(),
       ...new BusinessProfileSeed(client, context).statements(),
@@ -182,26 +181,6 @@ export class SampleClientSeed implements SeedModule {
         position,
       };
     });
-  }
-
-  private siteIssues(clientId: string): SqlRow[] {
-    return DEMO_CLIENT_DATA.ISSUES.map((issue, position) => ({
-      client_id: clientId,
-      issue_key: issue.id,
-      title: issue.t,
-      technical_name: issue.tech,
-      severity: SEVERITY[issue.sev as keyof typeof PRIORITY],
-      affected_pages: issue.pages,
-      monthly_visits_at_risk: issue.visits,
-      health_points: issue.pts,
-      effort_label: issue.effort,
-      location: issue.where,
-      explanation: issue.why,
-      fix_steps: issue.steps,
-      sample_urls: issue.urls,
-      fix_snippet: issue.fix,
-      position,
-    }));
   }
 
   private reviews(clientId: string, context: SeedContext): SqlRow[] {

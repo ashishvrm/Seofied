@@ -54,5 +54,6 @@
 
 .text {
   @include stack(space('xl'));
+  flex: 1;
   min-width: 0;
 }

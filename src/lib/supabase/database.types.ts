@@ -1685,6 +1685,379 @@ export type Database = {
           },
         ];
       };
+      site_audit_checks: {
+        Row: {
+          affected_count: number;
+          audit_id: string;
+          category: string;
+          check_key: string;
+          client_id: string;
+          severity: string;
+        };
+        Insert: {
+          affected_count: number;
+          audit_id: string;
+          category: string;
+          check_key: string;
+          client_id: string;
+          severity: string;
+        };
+        Update: {
+          affected_count?: number;
+          audit_id?: string;
+          category?: string;
+          check_key?: string;
+          client_id?: string;
+          severity?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: 'site_audit_checks_audit_id_fkey';
+            columns: ['audit_id'];
+            isOneToOne: false;
+            referencedRelation: 'site_audits';
+            referencedColumns: ['id'];
+          },
+          {
+            foreignKeyName: 'site_audit_checks_client_id_fkey';
+            columns: ['client_id'];
+            isOneToOne: false;
+            referencedRelation: 'clients';
+            referencedColumns: ['id'];
+          },
+        ];
+      };
+      site_audit_findings: {
+        Row: {
+          audit_id: string;
+          check_key: string;
+          client_id: string;
+          detail: string;
+          id: number;
+          url: string;
+        };
+        Insert: {
+          audit_id: string;
+          check_key: string;
+          client_id: string;
+          detail?: string;
+          id?: never;
+          url: string;
+        };
+        Update: {
+          audit_id?: string;
+          check_key?: string;
+          client_id?: string;
+          detail?: string;
+          id?: never;
+          url?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: 'site_audit_findings_audit_id_fkey';
+            columns: ['audit_id'];
+            isOneToOne: false;
+            referencedRelation: 'site_audits';
+            referencedColumns: ['id'];
+          },
+          {
+            foreignKeyName: 'site_audit_findings_client_id_fkey';
+            columns: ['client_id'];
+            isOneToOne: false;
+            referencedRelation: 'clients';
+            referencedColumns: ['id'];
+          },
+        ];
+      };
+      site_audit_page_speed: {
+        Row: {
+          audit_id: string;
+          client_id: string;
+          error: string;
+          field: Json;
+          lab: Json;
+          opportunities: Json;
+          performance_score: number | null;
+          strategy: string;
+          url: string;
+        };
+        Insert: {
+          audit_id: string;
+          client_id: string;
+          error?: string;
+          field?: Json;
+          lab?: Json;
+          opportunities?: Json;
+          performance_score?: number | null;
+          strategy: string;
+          url: string;
+        };
+        Update: {
+          audit_id?: string;
+          client_id?: string;
+          error?: string;
+          field?: Json;
+          lab?: Json;
+          opportunities?: Json;
+          performance_score?: number | null;
+          strategy?: string;
+          url?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: 'site_audit_page_speed_audit_id_fkey';
+            columns: ['audit_id'];
+            isOneToOne: false;
+            referencedRelation: 'site_audits';
+            referencedColumns: ['id'];
+          },
+          {
+            foreignKeyName: 'site_audit_page_speed_client_id_fkey';
+            columns: ['client_id'];
+            isOneToOne: false;
+            referencedRelation: 'clients';
+            referencedColumns: ['id'];
+          },
+        ];
+      };
+      site_audit_pages: {
+        Row: {
+          audit_id: string;
+          canonical_url: string;
+          client_id: string;
+          content_type: string;
+          depth: number;
+          error_count: number;
+          h1: string;
+          html_bytes: number;
+          inlinks: number;
+          is_indexable: boolean;
+          meta_description: string;
+          notice_count: number;
+          outlinks: number;
+          redirect_url: string;
+          response_ms: number;
+          status_code: number;
+          title: string;
+          url: string;
+          warning_count: number;
+          word_count: number;
+        };
+        Insert: {
+          audit_id: string;
+          canonical_url?: string;
+          client_id: string;
+          content_type?: string;
+          depth: number;
+          error_count?: number;
+          h1?: string;
+          html_bytes?: number;
+          inlinks?: number;
+          is_indexable?: boolean;
+          meta_description?: string;
+          notice_count?: number;
+          outlinks?: number;
+          redirect_url?: string;
+          response_ms?: number;
+          status_code: number;
+          title?: string;
+          url: string;
+          warning_count?: number;
+          word_count?: number;
+        };
+        Update: {
+          audit_id?: string;
+          canonical_url?: string;
+          client_id?: string;
+          content_type?: string;
+          depth?: number;
+          error_count?: number;
+          h1?: string;
+          html_bytes?: number;
+          inlinks?: number;
+          is_indexable?: boolean;
+          meta_description?: string;
+          notice_count?: number;
+          outlinks?: number;
+          redirect_url?: string;
+          response_ms?: number;
+          status_code?: number;
+          title?: string;
+          url?: string;
+          warning_count?: number;
+          word_count?: number;
+        };
+        Relationships: [
+          {
+            foreignKeyName: 'site_audit_pages_audit_id_fkey';
+            columns: ['audit_id'];
+            isOneToOne: false;
+            referencedRelation: 'site_audits';
+            referencedColumns: ['id'];
+          },
+          {
+            foreignKeyName: 'site_audit_pages_client_id_fkey';
+            columns: ['client_id'];
+            isOneToOne: false;
+            referencedRelation: 'clients';
+            referencedColumns: ['id'];
+          },
+        ];
+      };
+      site_audit_settings: {
+        Row: {
+          check_external_links: boolean;
+          client_id: string;
+          crawl_delay_ms: number;
+          created_at: string;
+          exclude_patterns: string[];
+          ignored_checks: string[];
+          include_patterns: string[];
+          include_subdomains: boolean;
+          max_depth: number;
+          max_pages: number;
+          next_run_at: string | null;
+          respect_robots: boolean;
+          schedule: string;
+          start_url: string;
+          updated_at: string;
+          user_agent: string;
+        };
+        Insert: {
+          check_external_links?: boolean;
+          client_id: string;
+          crawl_delay_ms?: number;
+          created_at?: string;
+          exclude_patterns?: string[];
+          ignored_checks?: string[];
+          include_patterns?: string[];
+          include_subdomains?: boolean;
+          max_depth?: number;
+          max_pages?: number;
+          next_run_at?: string | null;
+          respect_robots?: boolean;
+          schedule?: string;
+          start_url: string;
+          updated_at?: string;
+          user_agent?: string;
+        };
+        Update: {
+          check_external_links?: boolean;
+          client_id?: string;
+          crawl_delay_ms?: number;
+          created_at?: string;
+          exclude_patterns?: string[];
+          ignored_checks?: string[];
+          include_patterns?: string[];
+          include_subdomains?: boolean;
+          max_depth?: number;
+          max_pages?: number;
+          next_run_at?: string | null;
+          respect_robots?: boolean;
+          schedule?: string;
+          start_url?: string;
+          updated_at?: string;
+          user_agent?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: 'site_audit_settings_client_id_fkey';
+            columns: ['client_id'];
+            isOneToOne: true;
+            referencedRelation: 'clients';
+            referencedColumns: ['id'];
+          },
+        ];
+      };
+      site_audits: {
+        Row: {
+          category_scores: Json;
+          client_id: string;
+          created_at: string;
+          error_count: number;
+          failure_reason: string;
+          finished_at: string | null;
+          health_score: number | null;
+          id: string;
+          last_progress_at: string;
+          notice_count: number;
+          page_speed_note: string;
+          page_speed_status: string;
+          pages_crawled: number;
+          pages_discovered: number;
+          progress_message: string;
+          settings: Json;
+          started_at: string;
+          started_by: string | null;
+          status: string;
+          stopped_early_reason: string;
+          trigger: string;
+          warning_count: number;
+          worker_token_expires_at: string | null;
+          worker_token_hash: string | null;
+        };
+        Insert: {
+          category_scores?: Json;
+          client_id: string;
+          created_at?: string;
+          error_count?: number;
+          failure_reason?: string;
+          finished_at?: string | null;
+          health_score?: number | null;
+          id?: string;
+          last_progress_at?: string;
+          notice_count?: number;
+          page_speed_note?: string;
+          page_speed_status?: string;
+          pages_crawled?: number;
+          pages_discovered?: number;
+          progress_message?: string;
+          settings: Json;
+          started_at?: string;
+          started_by?: string | null;
+          status?: string;
+          stopped_early_reason?: string;
+          trigger: string;
+          warning_count?: number;
+          worker_token_expires_at?: string | null;
+          worker_token_hash?: string | null;
+        };
+        Update: {
+          category_scores?: Json;
+          client_id?: string;
+          created_at?: string;
+          error_count?: number;
+          failure_reason?: string;
+          finished_at?: string | null;
+          health_score?: number | null;
+          id?: string;
+          last_progress_at?: string;
+          notice_count?: number;
+          page_speed_note?: string;
+          page_speed_status?: string;
+          pages_crawled?: number;
+          pages_discovered?: number;
+          progress_message?: string;
+          settings?: Json;
+          started_at?: string;
+          started_by?: string | null;
+          status?: string;
+          stopped_early_reason?: string;
+          trigger?: string;
+          warning_count?: number;
+          worker_token_expires_at?: string | null;
+          worker_token_hash?: string | null;
+        };
+        Relationships: [
+          {
+            foreignKeyName: 'site_audits_client_id_fkey';
+            columns: ['client_id'];
+            isOneToOne: false;
+            referencedRelation: 'clients';
+            referencedColumns: ['id'];
+          },
+        ];
+      };
       site_issues: {
         Row: {
           affected_pages: number;
@@ -2097,6 +2470,15 @@ export type Database = {
       };
       api_clients: { Args: { p_key_hash: string }; Returns: Json };
       can_edit_client: { Args: { p_client_id: string }; Returns: boolean };
+      cancel_site_audit: { Args: { p_audit_id: string }; Returns: undefined };
+      claim_scheduled_site_audit: {
+        Args: { p_job_secret: string };
+        Returns: {
+          audit_id: string;
+          settings: Json;
+          worker_token: string;
+        }[];
+      };
       create_citation_campaign: {
         Args: {
           p_campaign_type: Database['public']['Enums']['citation_campaign_type'];
@@ -2140,6 +2522,55 @@ export type Database = {
       shared_report: {
         Args: { p_password?: string; p_token: string };
         Returns: Json;
+      };
+      site_audit_worker_fail: {
+        Args: { p_audit_id: string; p_reason: string; p_token: string };
+        Returns: undefined;
+      };
+      site_audit_worker_finish: {
+        Args: { p_audit_id: string; p_summary: Json; p_token: string };
+        Returns: undefined;
+      };
+      site_audit_worker_progress: {
+        Args: {
+          p_audit_id: string;
+          p_message: string;
+          p_pages_crawled: number;
+          p_pages_discovered: number;
+          p_token: string;
+        };
+        Returns: undefined;
+      };
+      site_audit_worker_save_checks: {
+        Args: {
+          p_audit_id: string;
+          p_checks: Json;
+          p_findings: Json;
+          p_token: string;
+        };
+        Returns: undefined;
+      };
+      site_audit_worker_save_page_speed: {
+        Args: {
+          p_audit_id: string;
+          p_note: string;
+          p_results: Json;
+          p_status: string;
+          p_token: string;
+        };
+        Returns: undefined;
+      };
+      site_audit_worker_save_pages: {
+        Args: { p_audit_id: string; p_pages: Json; p_token: string };
+        Returns: undefined;
+      };
+      start_site_audit: {
+        Args: { p_client_id: string };
+        Returns: {
+          audit_id: string;
+          settings: Json;
+          worker_token: string;
+        }[];
       };
     };
     Enums: {

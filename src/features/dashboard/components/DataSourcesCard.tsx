@@ -43,7 +43,16 @@ export function DataSourcesCard({ integrations, listingCount, directoryCount }: 
       const connection = integrations.find((candidate) => candidate.providerKey === tool.key && candidate.isConnected);
       const name = findIntegration(tool.key)?.name ?? tool.key;
       if (!connection) {
-        return { key: tool.key, name, monogram: tool.monogram, state: 'off' as const, stateLabel: 'Not connected', detail: 'Connect to bring its numbers in.', href: routes.settings('integrations'), actionLabel: 'Connect' };
+        return {
+          key: tool.key,
+          name,
+          monogram: tool.monogram,
+          state: 'off' as const,
+          stateLabel: 'Not connected',
+          detail: 'Connect to bring its numbers in.',
+          href: routes.settings('integrations'),
+          actionLabel: 'Connect',
+        };
       }
       return {
         key: tool.key,
@@ -107,7 +116,12 @@ export function DataSourcesCard({ integrations, listingCount, directoryCount }: 
             </div>
             <p className={styles.detail}>{source.detail}</p>
             <ButtonLink
-              className={styles.action} size="sm" variant={source.state === 'off' ? 'primary' : 'secondary'} href={source.href} aria-label={`${source.actionLabel}: ${source.name}`}>
+              className={styles.action}
+              size="sm"
+              variant={source.state === 'off' ? 'primary' : 'secondary'}
+              href={source.href}
+              aria-label={`${source.actionLabel}: ${source.name}`}
+            >
               {source.actionLabel}
             </ButtonLink>
           </li>

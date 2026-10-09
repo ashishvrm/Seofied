@@ -17,6 +17,8 @@ npm run dev                    # http://localhost:3000
 | `GEMINI_API_KEY`                                                   | Seofied's built-in AI: Copilot, writing, research, replies, report summaries (server only) |
 | `GEMINI_MODEL`, `GEMINI_FALLBACK_MODEL`                            | Optional, default to `gemini-flash-latest` and `gemini-flash-lite-latest`                  |
 | `SECRETS_ENCRYPTION_KEY`                                           | Encrypts AI provider keys saved in Settings (32 random bytes, base64; keep it stable)      |
+| `CRON_SECRET`                                                      | Lets the scheduler run background jobs such as scheduled site audits (see below)           |
+| `GOOGLE_API_KEY`                                                   | PageSpeed Insights for Core Web Vitals in Site health (without it Google rate-limits)      |
 | `LOG_LEVEL`, `LOG_DIR`                                             | Optional server logging settings                                                           |
 
 ## Sign in
@@ -69,6 +71,29 @@ Add the `export` line to `~/.zshrc` to make it permanent. Never set `NODE_TLS_RE
 - The audit log is written by database triggers, so it can't be skipped or forged.
 - API keys and report share links are stored only as SHA-256 hashes; share passwords as bcrypt.
 - AI provider keys are encrypted with AES-256-GCM on the server before they're stored.
+
+### Site audits and background jobs
+
+Site health runs a real crawl of the client's site (robots.txt, sitemaps, every page up to the
+limit), 45+ checks grouped as errors, warnings and notices, and PageSpeed Insights for Core Web
+Vitals. The crawl runs on the app server after the request returns (`after()`); it writes results
+only through `site_audit_worker_*` database functions using a one-time token tied to that audit,
+and it refuses private-network addresses.
+
+Scheduled audits (weekly or monthly, set with the gear on Site health) need a scheduler to call
+`GET /api/jobs/site-audits` with `Authorization: Bearer $CRON_SECRET`. On Vercel, `vercel.json`
+already does this hourly (Vercel sends the secret automatically). The database checks the secret
+against a stored hash, so set both when you deploy:
+
+```bash
+openssl rand -hex 32            # → CRON_SECRET in the deployment's environment
+```
+
+```sql
+insert into private.job_secrets (name, secret_hash)
+values ('cron', encode(extensions.digest('<the same secret>', 'sha256'), 'hex'))
+on conflict (name) do update set secret_hash = excluded.secret_hash, updated_at = now();
+```
 
 ### Public API
 

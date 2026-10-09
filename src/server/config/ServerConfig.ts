@@ -20,6 +20,10 @@ const serverEnvironmentSchema = z.object({
   LOG_RETENTION_DAYS: z.coerce.number().int().positive().optional(),
   /** 32 random bytes, base64: encrypts workspace secrets such as AI provider keys. */
   SECRETS_ENCRYPTION_KEY: z.string().trim().optional(),
+  /** Presented by the scheduler (e.g. Vercel Cron) to run background jobs; its hash lives in the database. */
+  CRON_SECRET: z.string().trim().optional(),
+  /** A Google Cloud API key with the PageSpeed Insights API enabled (Core Web Vitals in Site health). */
+  GOOGLE_API_KEY: z.string().trim().optional(),
 });
 
 type ServerEnvironment = z.infer<typeof serverEnvironmentSchema>;
@@ -57,6 +61,14 @@ export class ServerConfig {
   static get secretsEncryptionKey(): Buffer | null {
     const encoded = ServerConfig.environment.SECRETS_ENCRYPTION_KEY;
     return encoded ? Buffer.from(encoded, 'base64') : null;
+  }
+
+  static get cronSecret(): string | null {
+    return ServerConfig.environment.CRON_SECRET || null;
+  }
+
+  static get googleApiKey(): string | null {
+    return ServerConfig.environment.GOOGLE_API_KEY || null;
   }
 
   static get logLevel(): LogLevel {

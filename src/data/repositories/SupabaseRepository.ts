@@ -34,6 +34,16 @@ export abstract class SupabaseRepository {
     return count ?? 0;
   }
 
+  /** For `select(..., { count: 'exact' })` queries over a range: the rows and the total matching. */
+  protected async rowsWithTotal<TRow>(
+    operation: string,
+    query: PromiseLike<{ data: TRow[] | null; count: number | null; error: PostgrestError | null }>,
+  ): Promise<{ rows: TRow[]; total: number }> {
+    const { data, count, error } = await query;
+    if (error) throw this.failure(operation, error);
+    return { rows: data ?? [], total: count ?? 0 };
+  }
+
   /** For writes whose result is not needed. */
   protected async execute(operation: string, query: PromiseLike<{ error: PostgrestError | null }>): Promise<void> {
     const { error } = await query;

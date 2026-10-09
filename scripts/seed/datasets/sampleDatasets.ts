@@ -10,7 +10,6 @@ import { opportunitySamples } from './opportunitySamples';
 import { overviewSamples } from './overviewSamples';
 import { pageSamples } from './pageSamples';
 import { rankingSamples } from './rankingSamples';
-import { siteHealthSamples } from './siteHealthSamples';
 import { visibilitySamples } from './visibilitySamples';
 
 /**
@@ -20,7 +19,6 @@ import { visibilitySamples } from './visibilitySamples';
 export const SAMPLE_DATASETS: DatasetSample[] = [
   ...visibilitySamples(),
   ...overviewSamples(),
-  ...siteHealthSamples(),
   ...pageSamples(),
   ...rankingSamples(),
   ...opportunitySamples(),

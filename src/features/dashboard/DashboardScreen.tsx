@@ -11,12 +11,7 @@ import { useIntegrationsQuery } from '@/data/hooks/useIntegrationQueries';
 import { useOutreachProspectsQuery } from '@/data/hooks/useOutreachQueries';
 import { useSetting } from '@/data/hooks/useSettingQueries';
 import { activeCampaigns } from '@/domain/analytics/activeCampaigns';
-import {
-  DASHBOARD_SECTION_LABELS,
-  DASHBOARD_SECTIONS,
-  dashboardPreferencesSetting,
-  type DashboardSection,
-} from '@/domain/analytics/analyticsRange';
+import { DASHBOARD_SECTION_LABELS, DASHBOARD_SECTIONS, dashboardPreferencesSetting, type DashboardSection } from '@/domain/analytics/analyticsRange';
 import { sourceKpis } from '@/domain/analytics/dashboardKpis';
 import { weightedRating } from '@/domain/businessProfiles/attentionItems';
 import { consistencyScore } from '@/domain/citations/citations';

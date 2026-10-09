@@ -10,10 +10,7 @@ const COUNT_ONLY = { count: 'exact', head: true } as const;
 export class WorkloadRepository extends SupabaseRepository {
   async countOpenItems(clientId: string): Promise<ScreenWorkload> {
     const [audit, tasks, content, gbp, alerts, agents] = await Promise.all([
-      this.countRows(
-        'Count urgent site issues',
-        this.supabase.from('site_issues').select('id', COUNT_ONLY).eq('client_id', clientId).eq('status', 'open').in('severity', ['urgent', 'high']),
-      ),
+      this.latestAuditErrorChecks(clientId),
       this.countRows(
         'Count priority tasks',
         this.supabase.from('tasks').select('id', COUNT_ONLY).eq('client_id', clientId).is('completed_at', null).in('priority', ['urgent', 'high']),
@@ -33,5 +30,25 @@ export class WorkloadRepository extends SupabaseRepository {
       ),
     ]);
     return { audit, tasks, content, gbp, alerts, agents };
+  }
+
+  /** Error checks failing in the latest finished site audit. */
+  private async latestAuditErrorChecks(clientId: string): Promise<number> {
+    const latest = await this.optional(
+      'Find latest site audit',
+      this.supabase
+        .from('site_audits')
+        .select('id')
+        .eq('client_id', clientId)
+        .eq('status', 'completed')
+        .order('started_at', { ascending: false })
+        .limit(1)
+        .maybeSingle(),
+    );
+    if (!latest) return 0;
+    return this.countRows(
+      'Count site audit errors',
+      this.supabase.from('site_audit_checks').select('check_key', COUNT_ONLY).eq('audit_id', latest.id).eq('severity', 'error'),
+    );
   }
 }

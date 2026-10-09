@@ -13,7 +13,7 @@ export const routes = {
   settings: (tab?: string) => (tab ? `/settings?tab=${encodeURIComponent(tab)}` : '/settings'),
   onboarding: () => '/onboarding',
   onboardingBuild: (client: ClientLinkTarget) => `/onboarding/building?client=${encodeURIComponent(client.slug)}`,
-  /** A client screen, optionally with a query that opens one item (`{ issue: 'can' }`). */
+  /** A client screen, optionally with a query that opens one item (`{ tab: 'issues', check: 'missing_title' }`). */
   clientScreen: (client: ClientLinkTarget, screen: AppScreen, query?: Record<string, string>) =>
     `/clients/${encodeURIComponent(client.slug)}/${screen}${query && Object.keys(query).length ? `?${new URLSearchParams(query).toString()}` : ''}`,
 

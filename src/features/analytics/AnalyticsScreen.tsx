@@ -22,12 +22,7 @@ import {
 } from '@/components/ui';
 import { useDatasetQuery } from '@/data/hooks/useDatasetQueries';
 import { useSetting } from '@/data/hooks/useSettingQueries';
-import {
-  analyticsViewSetting,
-  rangeMonthCount,
-  summarizeMetric,
-  type AnalyticsView,
-} from '@/domain/analytics/analyticsRange';
+import { analyticsViewSetting, rangeMonthCount, summarizeMetric, type AnalyticsView } from '@/domain/analytics/analyticsRange';
 import { ga4Dataset, searchConsoleDataset, type AnalyticsSource, type MetricSeries } from '@/domain/datasets/analyticsDatasets';
 import { routes } from '@/domain/navigation/routes';
 import { formatMetric } from '@/lib/format/formatters';
