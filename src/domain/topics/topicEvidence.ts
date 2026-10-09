@@ -1,4 +1,4 @@
-import { parseDisplayNumber } from '../funnels/funnelAdvice';
+import { parseCompactNumber } from '@/lib/format/formatters';
 
 const STOP_WORDS = new Set([
   'the',
@@ -64,7 +64,7 @@ export function topicEvidence(keyword: string, sources: EvidenceSources): TopicE
   return {
     queries: sources.queryRows
       .filter((row) => matchesTopic(keyword, row.label))
-      .map((row) => ({ query: row.label, clicks: parseDisplayNumber(row.values[0] ?? '0'), impressions: parseDisplayNumber(row.values[1] ?? '0') }))
+      .map((row) => ({ query: row.label, clicks: parseCompactNumber(row.values[0] ?? '0') ?? 0, impressions: parseCompactNumber(row.values[1] ?? '0') ?? 0 }))
       .sort((first, second) => second.clicks - first.clicks)
       .slice(0, MAX_ITEMS),
     rankings: sources.rankings

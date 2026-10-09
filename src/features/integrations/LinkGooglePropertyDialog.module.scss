@@ -1,0 +1,35 @@
+@use 'abstracts' as *;
+
+.options {
+  @include stack(space('xs'));
+  max-height: 360px;
+  margin: 0;
+  padding: 0;
+  overflow: auto;
+  list-style: none;
+}
+
+.option {
+  @include reset-button;
+  @include focus-ring;
+  @include stack(space('3xs'));
+  width: 100%;
+  padding: space('md') space('lg');
+  border: 1.5px solid $border;
+  border-radius: radius('md');
+
+  &:hover {
+    border-color: $border-strong;
+  }
+}
+
+.chosen {
+  border-color: $ink;
+  background: $surface-muted;
+}
+
+.name {
+  color: $ink;
+  font-size: font-size('base');
+  overflow-wrap: anywhere;
+}

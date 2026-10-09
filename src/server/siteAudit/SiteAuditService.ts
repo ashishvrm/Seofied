@@ -1,8 +1,6 @@
 import 'server-only';
-import { timingSafeEqual } from 'node:crypto';
 import { z } from 'zod';
 import { storedAuditSettingsSchema } from '@/domain/siteAudit/auditSettings';
-import { ServerConfig } from '@/server/config/ServerConfig';
 import { ConflictError, ForbiddenError, NotFoundError, UnauthorizedError, UpstreamError } from '@/server/http/ApiError';
 import type { ServerSupabase } from '@/server/supabase/createServerSupabase';
 import type { ClaimedAudit } from './SiteAuditWorker';
@@ -40,16 +38,6 @@ export class SiteAuditService {
         ? new UnauthorizedError('The job secret was rejected.')
         : new UpstreamError('We couldn’t check for scheduled audits.', error);
     return data?.length ? SiteAuditService.toClaim(data[0]) : null;
-  }
-
-  /** The configured cron secret when the request presents it (compared in constant time), otherwise null. */
-  static verifiedCronSecret(authorization: string | null): string | null {
-    const secret = ServerConfig.cronSecret;
-    const presented = authorization?.match(/^Bearer\s+(\S+)$/i)?.[1];
-    if (!secret || !presented) return null;
-    const expected = Buffer.from(secret);
-    const actual = Buffer.from(presented);
-    return expected.length === actual.length && timingSafeEqual(expected, actual) ? secret : null;
   }
 
   private static toClaim(row: unknown): ClaimedAudit {

@@ -47,11 +47,3 @@ export const searchIntentClassificationSchema = z.object({
   insight: aiText(600, 5),
   gaps: aiList(z.object({ stage: z.enum(FUNNEL_STAGE_KEYS), idea: aiText(300, 5) }), 0, 6),
 });
-
-/** "14.2K" → 14200, "1,320" → 1320, "4.1M" → 4100000 (synced breakdown tables store display strings). */
-export function parseDisplayNumber(text: string): number {
-  const match = text.replace(/,/g, '').match(/(-?\d+(?:\.\d+)?)\s*([KkMm]?)/);
-  if (!match) return 0;
-  const multiplier = match[2].toLowerCase() === 'm' ? 1_000_000 : match[2].toLowerCase() === 'k' ? 1_000 : 1;
-  return Math.round(Number(match[1]) * multiplier);
-}

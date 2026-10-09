@@ -880,6 +880,60 @@ export type Database = {
           },
         ];
       };
+      client_google_properties: {
+        Row: {
+          client_id: string;
+          connection_id: string;
+          created_at: string;
+          last_sync_error: string;
+          last_sync_status: string;
+          last_synced_at: string | null;
+          product: string;
+          property_id: string;
+          property_name: string;
+          updated_at: string;
+        };
+        Insert: {
+          client_id: string;
+          connection_id: string;
+          created_at?: string;
+          last_sync_error?: string;
+          last_sync_status?: string;
+          last_synced_at?: string | null;
+          product: string;
+          property_id: string;
+          property_name?: string;
+          updated_at?: string;
+        };
+        Update: {
+          client_id?: string;
+          connection_id?: string;
+          created_at?: string;
+          last_sync_error?: string;
+          last_sync_status?: string;
+          last_synced_at?: string | null;
+          product?: string;
+          property_id?: string;
+          property_name?: string;
+          updated_at?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: 'client_google_properties_client_id_fkey';
+            columns: ['client_id'];
+            isOneToOne: false;
+            referencedRelation: 'clients';
+            referencedColumns: ['id'];
+          },
+          {
+            foreignKeyName: 'client_google_properties_connection_id_fkey';
+            columns: ['connection_id'];
+            isOneToOne: false;
+            referencedRelation: 'google_connections';
+            referencedColumns: ['id'];
+          },
+        ];
+      };
       client_settings: {
         Row: {
           client_id: string;
@@ -1177,6 +1231,53 @@ export type Database = {
             columns: ['location_id'];
             isOneToOne: false;
             referencedRelation: 'business_locations';
+            referencedColumns: ['id'];
+          },
+        ];
+      };
+      google_connections: {
+        Row: {
+          connected_by: string | null;
+          created_at: string;
+          encrypted_refresh_token: string;
+          google_email: string;
+          id: string;
+          last_error: string;
+          scopes: string[];
+          status: string;
+          updated_at: string;
+          workspace_id: string;
+        };
+        Insert: {
+          connected_by?: string | null;
+          created_at?: string;
+          encrypted_refresh_token: string;
+          google_email: string;
+          id?: string;
+          last_error?: string;
+          scopes?: string[];
+          status?: string;
+          updated_at?: string;
+          workspace_id: string;
+        };
+        Update: {
+          connected_by?: string | null;
+          created_at?: string;
+          encrypted_refresh_token?: string;
+          google_email?: string;
+          id?: string;
+          last_error?: string;
+          scopes?: string[];
+          status?: string;
+          updated_at?: string;
+          workspace_id?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: 'google_connections_workspace_id_fkey';
+            columns: ['workspace_id'];
+            isOneToOne: false;
+            referencedRelation: 'workspaces';
             referencedColumns: ['id'];
           },
         ];
@@ -2609,6 +2710,59 @@ export type Database = {
       decide_agent_approval: {
         Args: { p_approval_id: string; p_approve: boolean };
         Returns: undefined;
+      };
+      google_connection_credentials: {
+        Args: { p_connection_id: string };
+        Returns: {
+          encrypted_refresh_token: string;
+          google_email: string;
+          workspace_id: string;
+        }[];
+      };
+      google_sync_credentials: {
+        Args: { p_client_id: string; p_product: string };
+        Returns: {
+          connection_id: string;
+          encrypted_refresh_token: string;
+          google_email: string;
+          property_id: string;
+          workspace_id: string;
+        }[];
+      };
+      job_google_sync_targets: {
+        Args: { p_job_secret: string; p_limit?: number };
+        Returns: {
+          client_id: string;
+          connection_id: string;
+          encrypted_refresh_token: string;
+          google_email: string;
+          product: string;
+          property_id: string;
+          workspace_id: string;
+        }[];
+      };
+      job_mark_google_connection_failed: {
+        Args: { p_connection_id: string; p_error: string; p_job_secret: string };
+        Returns: undefined;
+      };
+      job_save_google_sync: {
+        Args: {
+          p_client_id: string;
+          p_datasets: Json;
+          p_error: string;
+          p_job_secret: string;
+          p_product: string;
+        };
+        Returns: undefined;
+      };
+      save_google_connection: {
+        Args: {
+          p_email: string;
+          p_encrypted_token: string;
+          p_scopes: string[];
+          p_workspace_id: string;
+        };
+        Returns: string;
       };
       shared_report: {
         Args: { p_password?: string; p_token: string };

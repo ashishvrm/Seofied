@@ -15,7 +15,7 @@ import { CompetitorRepository } from './repositories/CompetitorRepository';
 import { ContentRepository } from './repositories/ContentRepository';
 import { DatasetRepository } from './repositories/DatasetRepository';
 import { FunnelRepository } from './repositories/FunnelRepository';
-import { IntegrationRepository } from './repositories/IntegrationRepository';
+import { GoogleRepository } from './repositories/GoogleRepository';
 import { NotificationRepository } from './repositories/NotificationRepository';
 import { OutreachRepository } from './repositories/OutreachRepository';
 import { ReportRepository } from './repositories/ReportRepository';
@@ -49,7 +49,6 @@ export class RepositoryRegistry {
   readonly trackedKeywords: TrackedKeywordRepository;
   readonly competitors: CompetitorRepository;
   readonly outreach: OutreachRepository;
-  readonly integrations: IntegrationRepository;
   readonly citations: CitationRepository;
   readonly reviews: ReviewRepository;
   readonly businessListings: BusinessListingRepository;
@@ -61,6 +60,7 @@ export class RepositoryRegistry {
   readonly reports: ReportRepository;
   readonly funnels: FunnelRepository;
   readonly topicMaps: TopicMapRepository;
+  readonly google: GoogleRepository;
   readonly workspaceAdmin: WorkspaceAdminRepository;
 
   constructor(supabase: BrowserSupabase) {
@@ -79,7 +79,6 @@ export class RepositoryRegistry {
     this.trackedKeywords = new TrackedKeywordRepository(supabase);
     this.competitors = new CompetitorRepository(supabase);
     this.outreach = new OutreachRepository(supabase);
-    this.integrations = new IntegrationRepository(supabase);
     this.citations = new CitationRepository(supabase);
     this.reviews = new ReviewRepository(supabase);
     this.businessListings = new BusinessListingRepository(supabase);
@@ -91,6 +90,7 @@ export class RepositoryRegistry {
     this.reports = new ReportRepository(supabase);
     this.funnels = new FunnelRepository(supabase);
     this.topicMaps = new TopicMapRepository(supabase);
+    this.google = new GoogleRepository(supabase);
     this.workspaceAdmin = new WorkspaceAdminRepository(supabase);
   }
 }

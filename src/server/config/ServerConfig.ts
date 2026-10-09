@@ -24,6 +24,9 @@ const serverEnvironmentSchema = z.object({
   CRON_SECRET: z.string().trim().optional(),
   /** A Google Cloud API key with the PageSpeed Insights API enabled (Core Web Vitals in Site health). */
   GOOGLE_API_KEY: z.string().trim().optional(),
+  /** The Google Cloud OAuth client (Web application) used to connect Analytics, Search Console and more. */
+  GOOGLE_OAUTH_CLIENT_ID: z.string().trim().optional(),
+  GOOGLE_OAUTH_CLIENT_SECRET: z.string().trim().optional(),
 });
 
 type ServerEnvironment = z.infer<typeof serverEnvironmentSchema>;
@@ -69,6 +72,12 @@ export class ServerConfig {
 
   static get googleApiKey(): string | null {
     return ServerConfig.environment.GOOGLE_API_KEY || null;
+  }
+
+  /** The OAuth client id and secret, or null until both are configured. */
+  static get googleOAuthClient(): { clientId: string; clientSecret: string } | null {
+    const { GOOGLE_OAUTH_CLIENT_ID: clientId, GOOGLE_OAUTH_CLIENT_SECRET: clientSecret } = ServerConfig.environment;
+    return clientId && clientSecret ? { clientId, clientSecret } : null;
   }
 
   static get logLevel(): LogLevel {

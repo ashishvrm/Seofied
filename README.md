@@ -19,6 +19,7 @@ npm run dev                    # http://localhost:3000
 | `SECRETS_ENCRYPTION_KEY`                                           | Encrypts AI provider keys saved in Settings (32 random bytes, base64; keep it stable)      |
 | `CRON_SECRET`                                                      | Lets the scheduler run background jobs such as scheduled site audits (see below)           |
 | `GOOGLE_API_KEY`                                                   | PageSpeed Insights for Core Web Vitals in Site health (without it Google rate-limits)      |
+| `GOOGLE_OAUTH_CLIENT_ID`, `GOOGLE_OAUTH_CLIENT_SECRET`             | Real Google sign-in for GA4, Search Console, Business Profile and Ads (see below)          |
 | `LOG_LEVEL`, `LOG_DIR`                                             | Optional server logging settings                                                           |
 
 ## Sign in
@@ -94,6 +95,32 @@ insert into private.job_secrets (name, secret_hash)
 values ('cron', encode(extensions.digest('<the same secret>', 'sha256'), 'hex'))
 on conflict (name) do update set secret_hash = excluded.secret_hash, updated_at = now();
 ```
+
+### Google integrations
+
+An admin connects Google once in Settings → Integrations (OAuth with PKCE, read-only scopes). The
+refresh token is encrypted with `SECRETS_ENCRYPTION_KEY` before it is stored and is never readable
+through the API. Each client then links its GA4 property and Search Console site from Dashboard →
+Data sources; data syncs immediately and then daily (`/api/jobs/google-sync`, scheduled in
+`vercel.json`). Business Profile and Google Ads connect the same way, but Google must approve
+Business Profile API access and Ads needs a developer token before their data can sync.
+
+Google Cloud setup (once):
+
+1. Create a project at console.cloud.google.com.
+2. APIs & Services → Library: enable **Google Analytics Data API**, **Google Analytics Admin API**,
+   **Google Search Console API** and **PageSpeed Insights API** (and the Business Profile / Google Ads
+   APIs if you need them).
+3. Google Auth Platform → Branding: app name, support email, logo, home page, privacy policy, terms,
+   authorized domain. Audience: External. Data access: add the scopes `analytics.readonly`,
+   `webmasters.readonly` (plus `business.manage` / `adwords` if used).
+4. Clients → Create client → Web application. Authorized redirect URIs:
+   `http://localhost:3000/api/integrations/google/callback` and
+   `https://<your-domain>/api/integrations/google/callback`.
+5. Put the client id and secret in `GOOGLE_OAUTH_CLIENT_ID` / `GOOGLE_OAUTH_CLIENT_SECRET`, and an
+   API key (restricted to PageSpeed Insights) in `GOOGLE_API_KEY`.
+6. While the app is in Testing mode only listed test users can connect and tokens expire after 7
+   days; submit it for verification (sensitive scopes) before onboarding real clients.
 
 ### Public API
 

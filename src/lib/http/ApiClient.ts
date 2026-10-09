@@ -16,6 +16,10 @@ export class ApiRequestError extends Error {
 
 /** Calls this app's own API routes and unwraps their `{ data }` / `{ error }` envelope. */
 export class ApiClient {
+  async get<TResponse>(path: string): Promise<TResponse> {
+    return this.request<TResponse>(path, { method: 'GET' });
+  }
+
   async post<TResponse>(path: string, body: unknown): Promise<TResponse> {
     return this.request<TResponse>(path, { method: 'POST', body: JSON.stringify(body) });
   }

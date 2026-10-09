@@ -7,7 +7,6 @@ import { Accent, ButtonLink, Button, Checkbox, Page, ScreenHero } from '@/compon
 import { useBusinessListingsQuery, useReviewRequestsQuery, useReviewsQuery } from '@/data/hooks/useBusinessProfileQueries';
 import { useCitationCampaignsQuery, useDirectoryListingsQuery } from '@/data/hooks/useCitationQueries';
 import { useDatasetQuery } from '@/data/hooks/useDatasetQueries';
-import { useIntegrationsQuery } from '@/data/hooks/useIntegrationQueries';
 import { useOutreachProspectsQuery } from '@/data/hooks/useOutreachQueries';
 import { useSetting } from '@/data/hooks/useSettingQueries';
 import { activeCampaigns } from '@/domain/analytics/activeCampaigns';
@@ -42,7 +41,6 @@ export function DashboardScreen() {
   const performance = useDatasetQuery(profilePerformanceDataset, client.id).data?.value;
   const aiVisibility = useDatasetQuery(aiVisibilityDataset, client.id).data?.value;
   const events = useDatasetQuery(overviewEventsDataset, client.id).data?.value.items ?? [];
-  const integrations = useIntegrationsQuery(session.membership.workspaceId).data ?? [];
   const reviews = useReviewsQuery(client.id).data ?? [];
   const listings = useBusinessListingsQuery(client.id).data ?? [];
   const directoryListings = useDirectoryListingsQuery(client.id).data ?? [];
@@ -107,11 +105,7 @@ export function DashboardScreen() {
         ) : null}
       </ScreenHero>
 
-      <DataSourcesCard
-        integrations={integrations}
-        listingCount={listings.length}
-        directoryCount={new Set(directoryListings.map((listing) => listing.directoryKey)).size}
-      />
+      <DataSourcesCard listingCount={listings.length} directoryCount={new Set(directoryListings.map((listing) => listing.directoryKey)).size} />
 
       {shows('kpis') && kpis.length ? <HeadlineKpiTiles kpis={kpis} colors={kpis.map((kpi) => SOURCE_COLORS[kpi.note] ?? 'chart-3')} /> : null}
       {shows('ga4') && ga4 ? <TrafficSection source={ga4} range={range} comparison={comparison} /> : null}

@@ -6,8 +6,9 @@ import { Button, Card, ConfirmDialog, EmptyState, LoadingState, Text, useToast }
 import { useFunnelMutations, useFunnelsQuery } from '@/data/hooks/useFunnelQueries';
 import { ANALYTICS_RANGE_LABELS, rangeMonthCount, type AnalyticsComparison, type AnalyticsRange } from '@/domain/analytics/analyticsRange';
 import type { Funnel, SearchIntentAnalysis } from '@/domain/funnels/funnel';
-import { parseDisplayNumber, type FunnelSuggestion } from '@/domain/funnels/funnelAdvice';
+import type { FunnelSuggestion } from '@/domain/funnels/funnelAdvice';
 import { FunnelMetricValues } from '@/domain/funnels/FunnelCalculator';
+import { parseCompactNumber } from '@/lib/format/formatters';
 import { apiClient } from '@/lib/http/ApiClient';
 import { useActiveClient } from '../../workspace/ActiveClientProvider';
 import { useWorkspace } from '../../workspace/WorkspaceProvider';
@@ -65,8 +66,8 @@ export function FunnelsPanel() {
         period: sources.searchConsole?.breakdownPeriod ?? 'Latest sync',
         queries: queryRows.slice(0, MAX_INTENT_QUERIES).map((row) => ({
           query: row.label,
-          clicks: parseDisplayNumber(row.values[0] ?? '0'),
-          impressions: parseDisplayNumber(row.values[1] ?? '0'),
+          clicks: parseCompactNumber(row.values[0] ?? '0') ?? 0,
+          impressions: parseCompactNumber(row.values[1] ?? '0') ?? 0,
         })),
       });
       const changes = { name: 'Search intent funnel', description: 'Top queries by buying stage', stages: [], searchIntent: analysis };

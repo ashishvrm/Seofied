@@ -83,3 +83,21 @@
 .rowSelect {
   min-width: 170px;
 }
+
+.googleConnect {
+  @include stack(space('md'));
+  align-items: flex-start;
+  padding-top: space('md');
+  border-top: 1px solid $border;
+}
+
+.googleProducts {
+  @include cluster(space('lg'));
+}
+
+.googleProduct {
+  @include cluster(space('sm'));
+  color: $ink;
+  font-size: font-size('md');
+  cursor: pointer;
+}

@@ -86,6 +86,10 @@
   line-height: 1.5;
 }
 
-.action {
-  align-self: flex-start;
+.actions {
+  @include cluster(space('xs'));
+}
+
+.attention .state {
+  color: $chart-4;
 }

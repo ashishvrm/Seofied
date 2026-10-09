@@ -2,8 +2,8 @@
 
 import { useSearchParams } from 'next/navigation';
 import { Accent, ButtonLink, Card, CardHeader, EmptyState, LoadingState, ScreenHero, Text } from '@/components/ui';
-import { useIntegrationsQuery } from '@/data/hooks/useIntegrationQueries';
-import { isConnected } from '@/domain/integrations/integrationCatalog';
+import { useGoogleConnectionsQuery } from '@/data/hooks/useGoogleQueries';
+import { connectionCovers } from '@/domain/integrations/googleProducts';
 import { routes } from '@/domain/navigation/routes';
 import { useWorkspace } from '../workspace/WorkspaceProvider';
 import styles from './Onboarding.module.scss';
@@ -15,7 +15,7 @@ type NextStep = { title: string; detail: string; href: string; action: string; d
 export function ClientReadyScreen() {
   const clientSlug = useSearchParams().get('client') ?? '';
   const { session, clients, isLoadingClients } = useWorkspace();
-  const integrations = useIntegrationsQuery(session.membership.workspaceId).data ?? [];
+  const googleConnections = useGoogleConnectionsQuery(session.membership.workspaceId).data ?? [];
   const client = clients.find((candidate) => candidate.slug === clientSlug);
 
   if (isLoadingClients)
@@ -31,17 +31,17 @@ export function ClientReadyScreen() {
       </OnboardingFrame>
     );
 
-  const searchConsoleConnected = isConnected(integrations, 'google_search_console');
-  const analyticsConnected = isConnected(integrations, 'google_analytics_4');
+  const searchConsoleConnected = googleConnections.some((connection) => connectionCovers(connection, 'search_console'));
+  const analyticsConnected = googleConnections.some((connection) => connectionCovers(connection, 'ga4'));
   const steps: NextStep[] = [
     {
       title: 'Connect Search Console and Google Analytics',
       detail:
         searchConsoleConnected && analyticsConnected
-          ? 'Both are connected for the workspace; add this client’s properties there.'
+          ? 'Google is connected for the workspace; link this client’s GA4 property and Search Console site from its Dashboard.'
           : 'Clicks, rankings and traffic come from these. One connection covers every client.',
-      href: routes.settings('integrations'),
-      action: searchConsoleConnected && analyticsConnected ? 'Review' : 'Connect',
+      href: searchConsoleConnected && analyticsConnected ? routes.clientScreen(client, 'dashboard') : routes.settings('integrations'),
+      action: searchConsoleConnected && analyticsConnected ? 'Link properties' : 'Connect',
       done: searchConsoleConnected && analyticsConnected,
     },
     {
