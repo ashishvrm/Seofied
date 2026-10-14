@@ -70,13 +70,36 @@ export function defaultAuditSettings(primaryDomain: string | null): SiteAuditSet
   };
 }
 
-/** True when the URL matches a pattern, where * stands for any run of characters. */
+/**
+ * True when the URL contains the pattern, where * stands for any run of characters (case-insensitive).
+ * Matched with a linear wildcard scan rather than a regular expression, so a pattern like
+ * "*a*a*a*a*b" can't make the crawler backtrack for minutes on a long URL.
+ */
 export function matchesUrlPattern(url: string, pattern: string): boolean {
-  const expression = pattern
-    .split('*')
-    .map((part) => part.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'))
-    .join('.*');
-  return new RegExp(expression, 'i').test(url);
+  const text = url.toLowerCase();
+  const glob = `*${pattern.toLowerCase()}*`;
+  let textIndex = 0;
+  let globIndex = 0;
+  let starIndex = -1;
+  let resumeAt = 0;
+  while (textIndex < text.length) {
+    if (globIndex < glob.length && glob[globIndex] !== '*' && glob[globIndex] === text[textIndex]) {
+      textIndex += 1;
+      globIndex += 1;
+    } else if (globIndex < glob.length && glob[globIndex] === '*') {
+      starIndex = globIndex;
+      resumeAt = textIndex;
+      globIndex += 1;
+    } else if (starIndex !== -1) {
+      globIndex = starIndex + 1;
+      resumeAt += 1;
+      textIndex = resumeAt;
+    } else {
+      return false;
+    }
+  }
+  while (globIndex < glob.length && glob[globIndex] === '*') globIndex += 1;
+  return globIndex === glob.length;
 }
 
 /** Settings as the database stores them (a settings row, or the snapshot on an audit), read into the domain shape. */
