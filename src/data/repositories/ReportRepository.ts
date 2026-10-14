@@ -1,4 +1,4 @@
-import type { NewReport, Report, ReportSchedule, ReportSettings, ReportShare } from '@/domain/reports/report';
+import type { NewReport, Report, ReportDelivery, ReportSchedule, ReportScheduleInput, ReportSettings, ReportShare } from '@/domain/reports/report';
 import { reportDataSchema, type ReportData } from '@/domain/reports/reportData';
 import { clientLogger } from '@/lib/logging/ClientLogger';
 import type { Json, Tables, TablesUpdate } from '@/lib/supabase/database.types';
@@ -7,7 +7,9 @@ import { SupabaseRepository } from './SupabaseRepository';
 const REPORT_COLUMNS =
   'id, title, period, period_start, period_end, comparison, writing_style, status, sections, narrative, next_steps, white_label, snapshot, approved_at, sent_at, open_count, updated_at';
 const SHARE_COLUMNS = 'id, report_id, token_hint, has_password, expires_at, revoked_at, view_count, last_viewed_at, created_at';
-const SCHEDULE_COLUMNS = 'id, cadence, format, recipients';
+const SCHEDULE_COLUMNS = 'id, cadence, format, recipients, is_paused, next_send_at, last_sent_at';
+const DELIVERY_COLUMNS = 'id, status, detail, recipients, format, created_at, sent_at';
+const DELIVERIES_SHOWN = 8;
 
 type ReportRow = Pick<
   Tables<'reports'>,
@@ -129,11 +131,11 @@ export class ReportRepository extends SupabaseRepository {
       'Load report schedule',
       this.supabase.from('report_schedules').select(SCHEDULE_COLUMNS).eq('client_id', clientId).order('position').limit(1).maybeSingle(),
     );
-    return row ? { id: row.id, cadence: row.cadence, format: row.format, recipients: row.recipients } : null;
+    return row ? toSchedule(row) : null;
   }
 
-  async saveSchedule(clientId: string, schedule: Omit<ReportSchedule, 'id'> & { id: string | null }): Promise<ReportSchedule> {
-    const values = { cadence: schedule.cadence, format: schedule.format, recipients: [...schedule.recipients] };
+  async saveSchedule(clientId: string, schedule: ReportScheduleInput): Promise<ReportSchedule> {
+    const values = { cadence: schedule.cadence, format: schedule.format, recipients: [...schedule.recipients], is_paused: schedule.isPaused };
     const row = await this.required(
       'Save report schedule',
       schedule.id
@@ -144,7 +146,29 @@ export class ReportRepository extends SupabaseRepository {
             .select(SCHEDULE_COLUMNS)
             .single(),
     );
-    return { id: row.id, cadence: row.cadence, format: row.format, recipients: row.recipients };
+    return toSchedule(row);
+  }
+
+  /** The latest scheduled emails, newest first. */
+  async loadDeliveries(clientId: string): Promise<ReportDelivery[]> {
+    const rows = await this.required(
+      'Load report deliveries',
+      this.supabase
+        .from('report_deliveries')
+        .select(DELIVERY_COLUMNS)
+        .eq('client_id', clientId)
+        .order('created_at', { ascending: false })
+        .limit(DELIVERIES_SHOWN),
+    );
+    return rows.map((row) => ({
+      id: row.id,
+      status: row.status as ReportDelivery['status'],
+      detail: row.detail,
+      recipientCount: row.recipients.length,
+      format: row.format,
+      createdAt: row.created_at,
+      sentAt: row.sent_at,
+    }));
   }
 
   private async update(operation: string, reportId: string, changes: TablesUpdate<'reports'>): Promise<Report> {
@@ -188,5 +212,25 @@ function toShare(row: ShareRow): ReportShare {
     viewCount: row.view_count,
     lastViewedAt: row.last_viewed_at,
     createdAt: row.created_at,
+  };
+}
+
+function toSchedule(row: {
+  id: string;
+  cadence: ReportSchedule['cadence'];
+  format: ReportSchedule['format'];
+  recipients: string[];
+  is_paused: boolean;
+  next_send_at: string | null;
+  last_sent_at: string | null;
+}): ReportSchedule {
+  return {
+    id: row.id,
+    cadence: row.cadence,
+    format: row.format,
+    recipients: row.recipients,
+    isPaused: row.is_paused,
+    nextSendAt: row.next_send_at,
+    lastSentAt: row.last_sent_at,
   };
 }

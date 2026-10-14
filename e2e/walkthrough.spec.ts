@@ -105,3 +105,14 @@ test('business profiles and pages provenance', async ({ page }, testInfo) => {
   await page.goto(`${client}/pages`);
   await shot(page, 'pages', theme);
 });
+
+test('reports: delivery schedule with history', async ({ page }, testInfo) => {
+  const theme = String(testInfo.project.metadata.theme);
+  await page.goto(`${client}/reports`);
+  await page.getByRole('button', { name: 'Schedule', exact: true }).first().click();
+  const dialog = page.getByRole('dialog', { name: 'Report schedule' });
+  await expect(dialog).toBeVisible();
+  await expect(dialog.getByRole('switch', { name: 'Pause emails' })).toBeVisible();
+  await shot(page, 'report-schedule', theme);
+  await page.keyboard.press('Escape');
+});

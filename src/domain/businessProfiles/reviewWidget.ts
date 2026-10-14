@@ -1,4 +1,5 @@
 import { z } from 'zod';
+import { escapeHtml } from '@/lib/html/escapeHtml';
 import { clientSetting } from '../settings/SettingDefinition';
 import { starsLabel, type Review } from './reviews';
 
@@ -48,8 +49,6 @@ export function publicReviewerName(authorName: string): string {
   const initial = last?.replace(/\./g, '')[0];
   return initial ? `${first} ${initial}.` : first;
 }
-
-const escapeHtml = (text: string) => text.replace(/[&<>"']/g, (character) => `&#${character.charCodeAt(0)};`);
 
 const THEME_COLORS = {
   light: { background: '#ffffff', text: '#273869', muted: '#5d6986', border: '#e3e8f0', star: '#d79a3b' },

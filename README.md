@@ -23,6 +23,8 @@ npm run dev                    # http://localhost:3000
 | `LOG_LEVEL`, `LOG_DIR`                                             | Optional server logging settings                                                           |
 | `JOB_EXECUTION`                                                    | `inline` (default) or `worker`: where long jobs like site audits run (see below)           |
 | `WORKER_CONCURRENCY`, `WORKER_ID`                                  | Worker service only: jobs per process (default 4) and a name for its job records           |
+| `APP_URL`                                                          | Worker service: the app's public address, for links in emails and rendering report PDFs    |
+| `RESEND_API_KEY`, `EMAIL_FROM`                                     | Worker service: sends scheduled report emails via Resend (otherwise written to the logs)   |
 
 ## Sign in
 
@@ -126,6 +128,17 @@ gcloud run deploy seofied-worker --image <region>-docker.pkg.dev/<project>/<repo
   --set-env-vars JOB_EXECUTION=worker,WORKER_CONCURRENCY=4 \
   --set-secrets CRON_SECRET=seofied-cron-secret:latest
 ```
+
+### Scheduled report emails
+
+Each client's report schedule (Reports → Schedule) emails the latest **approved** report weekly
+(Monday 09:00 UTC), monthly (the 1st) or quarterly, to its recipients: a branded email with a
+30-day link to the live report and, for PDF schedules, the report as an A4 PDF rendered from that
+page in headless Chromium. A schedule never sends the same report twice — if nothing new was
+approved, the run is skipped and the schedule's history says why. White-labelled reports carry
+only the client's name. The worker service does the sending, so it needs `APP_URL`, plus
+`RESEND_API_KEY` and `EMAIL_FROM` (a sender on a domain verified with Resend). Without an email
+provider, emails and PDFs are written to `<log folder>/emails` instead, which is handy locally.
 
 ### Google integrations
 

@@ -7,14 +7,18 @@
 import { hostname } from 'node:os';
 import { JobQueue } from '@/server/jobs/JobQueue';
 import { JobRunner } from '@/server/jobs/JobRunner';
+import { createEmailSender } from '@/server/email/createEmailSender';
+import { ReportDeliveryJobHandler } from '@/server/jobs/handlers/ReportDeliveryJobHandler';
 import { SiteAuditJobHandler } from '@/server/jobs/handlers/SiteAuditJobHandler';
 import { WorkerService } from '@/server/jobs/WorkerService';
 import { ServerConfig } from '@/server/config/ServerConfig';
 import { logger } from '@/server/logging';
+import { ReportPdfRenderer } from '@/server/reports/ReportPdfRenderer';
 import { SiteAuditService } from '@/server/siteAudit/SiteAuditService';
 import { createJobSupabase } from '@/server/supabase/createJobSupabase';
 
 const SCHEDULE_CHECK_MS = 60_000;
+const DELIVERY_CHECK_MS = 5 * 60_000;
 const MAX_SCHEDULED_PER_CHECK = 20;
 
 async function main(): Promise<void> {
@@ -28,7 +32,17 @@ async function main(): Promise<void> {
   const workerId = ServerConfig.workerId ?? `${hostname()}:${process.pid}`;
   const supabase = createJobSupabase();
   const queue = new JobQueue(supabase, jobSecret, workerId);
-  const runner = new JobRunner(queue, [new SiteAuditJobHandler(supabase, jobSecret, workerId)], log, { concurrency: ServerConfig.workerConcurrency });
+  const appUrl = ServerConfig.appUrl;
+  if (!appUrl) log.warn('APP_URL is not set: scheduled report emails will fail until it is');
+  const pdf = new ReportPdfRenderer(appUrl ?? 'http://localhost:3000', log.child('pdf'));
+  const email = createEmailSender(log.child('email'));
+  if (!email.isLive) log.warn('No email provider configured (RESEND_API_KEY, EMAIL_FROM): emails are written to the log folder');
+  const runner = new JobRunner(
+    queue,
+    [new SiteAuditJobHandler(supabase, jobSecret, workerId), new ReportDeliveryJobHandler(supabase, jobSecret, workerId, { email, pdf, appUrl })],
+    log,
+    { concurrency: ServerConfig.workerConcurrency },
+  );
   const audits = new SiteAuditService(supabase);
   const service = new WorkerService(
     runner,
@@ -41,8 +55,18 @@ async function main(): Promise<void> {
             log.info('Scheduled site audit queued');
         },
       },
+      {
+        name: 'queue due report emails',
+        everyMs: DELIVERY_CHECK_MS,
+        run: async () => {
+          const { data, error } = await supabase.rpc('job_queue_due_report_deliveries', { p_job_secret: jobSecret });
+          if (error) throw new Error(`Queueing report emails failed: ${error.message}`);
+          if (data) log.info('Report emails queued', { count: data });
+        },
+      },
     ],
     log,
+    [() => pdf.close()],
   );
 
   for (const signal of ['SIGTERM', 'SIGINT'] as const) {

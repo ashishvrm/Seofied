@@ -20,6 +20,8 @@ export class WorkerService {
     private readonly runner: JobRunner,
     private readonly tasks: readonly PeriodicTask[],
     private readonly log: Logger,
+    /** Run after the last job finished, e.g. closing the PDF browser. */
+    private readonly onStopped: readonly (() => Promise<void>)[] = [],
   ) {}
 
   async start(port: number): Promise<void> {
@@ -47,6 +49,7 @@ export class WorkerService {
       this.log.info('Worker stopping');
       for (const timer of this.timers) clearInterval(timer);
       await this.runner.stop();
+      for (const cleanUp of this.onStopped) await cleanUp().catch((error: unknown) => this.log.error('Cleaning up after the worker failed', error));
       await new Promise<void>((resolve) => (this.server ? this.server.close(() => resolve()) : resolve()));
       this.log.info('Worker stopped');
     })();

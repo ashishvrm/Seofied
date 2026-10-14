@@ -1555,6 +1555,73 @@ export type Database = {
         };
         Relationships: [];
       };
+      report_deliveries: {
+        Row: {
+          client_id: string;
+          created_at: string;
+          detail: string;
+          format: Database['public']['Enums']['report_format'];
+          id: string;
+          provider_message_id: string | null;
+          recipients: string[];
+          report_id: string | null;
+          schedule_id: string | null;
+          sent_at: string | null;
+          status: string;
+          updated_at: string;
+        };
+        Insert: {
+          client_id: string;
+          created_at?: string;
+          detail?: string;
+          format: Database['public']['Enums']['report_format'];
+          id?: string;
+          provider_message_id?: string | null;
+          recipients?: string[];
+          report_id?: string | null;
+          schedule_id?: string | null;
+          sent_at?: string | null;
+          status?: string;
+          updated_at?: string;
+        };
+        Update: {
+          client_id?: string;
+          created_at?: string;
+          detail?: string;
+          format?: Database['public']['Enums']['report_format'];
+          id?: string;
+          provider_message_id?: string | null;
+          recipients?: string[];
+          report_id?: string | null;
+          schedule_id?: string | null;
+          sent_at?: string | null;
+          status?: string;
+          updated_at?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: 'report_deliveries_client_id_fkey';
+            columns: ['client_id'];
+            isOneToOne: false;
+            referencedRelation: 'clients';
+            referencedColumns: ['id'];
+          },
+          {
+            foreignKeyName: 'report_deliveries_report_id_fkey';
+            columns: ['report_id'];
+            isOneToOne: false;
+            referencedRelation: 'reports';
+            referencedColumns: ['id'];
+          },
+          {
+            foreignKeyName: 'report_deliveries_schedule_id_fkey';
+            columns: ['schedule_id'];
+            isOneToOne: false;
+            referencedRelation: 'report_schedules';
+            referencedColumns: ['id'];
+          },
+        ];
+      };
       report_schedules: {
         Row: {
           cadence: Database['public']['Enums']['report_cadence'];
@@ -1562,6 +1629,9 @@ export type Database = {
           created_at: string;
           format: Database['public']['Enums']['report_format'];
           id: string;
+          is_paused: boolean;
+          last_sent_at: string | null;
+          next_send_at: string | null;
           position: number;
           recipients: string[];
           updated_at: string;
@@ -1572,6 +1642,9 @@ export type Database = {
           created_at?: string;
           format?: Database['public']['Enums']['report_format'];
           id?: string;
+          is_paused?: boolean;
+          last_sent_at?: string | null;
+          next_send_at?: string | null;
           position?: number;
           recipients?: string[];
           updated_at?: string;
@@ -1582,6 +1655,9 @@ export type Database = {
           created_at?: string;
           format?: Database['public']['Enums']['report_format'];
           id?: string;
+          is_paused?: boolean;
+          last_sent_at?: string | null;
+          next_send_at?: string | null;
           position?: number;
           recipients?: string[];
           updated_at?: string;
@@ -2885,9 +2961,28 @@ export type Database = {
         Args: { p_connection_id: string; p_error: string; p_job_secret: string };
         Returns: undefined;
       };
+      job_queue_due_report_deliveries: {
+        Args: { p_job_secret: string };
+        Returns: number;
+      };
       job_queue_scheduled_site_audit: {
         Args: { p_job_secret: string };
         Returns: string;
+      };
+      job_record_report_delivery: {
+        Args: {
+          p_detail?: string;
+          p_job_id: string;
+          p_job_secret: string;
+          p_provider_message_id?: string;
+          p_status: string;
+          p_worker: string;
+        };
+        Returns: undefined;
+      };
+      job_report_delivery_details: {
+        Args: { p_job_id: string; p_job_secret: string; p_worker: string };
+        Returns: Json;
       };
       job_save_google_sync: {
         Args: {

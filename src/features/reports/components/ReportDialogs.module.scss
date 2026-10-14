@@ -34,3 +34,34 @@
   @include stack(space('2xs'));
   color: $ink;
 }
+
+.deliveries {
+  @include stack(space('sm'));
+  padding-top: space('md');
+  border-top: 1px solid $border;
+}
+
+.deliveryList {
+  @include stack(space('xs'));
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.delivery {
+  display: grid;
+  grid-template-columns: auto auto minmax(0, 1fr);
+  align-items: center;
+  gap: space('sm');
+  font-size: font-size('sm');
+}
+
+.deliveryWhen {
+  color: $text-muted;
+  white-space: nowrap;
+}
+
+.deliveryDetail {
+  @include truncate;
+  color: $text;
+}

@@ -36,6 +36,17 @@ const serverEnvironmentSchema = z.object({
   WORKER_CONCURRENCY: z.coerce.number().int().min(1).max(32).default(4),
   /** Worker service: a name for this process in job records (defaults to host and pid). */
   WORKER_ID: z.string().trim().max(120).optional(),
+  /** The app's public address (https://app.example.com): links in emails, and where the worker renders PDFs. */
+  APP_URL: z
+    .string()
+    .trim()
+    .url()
+    .optional()
+    .or(z.literal('').transform(() => undefined)),
+  /** Resend API key for outgoing email (scheduled reports). Without it, emails are written to the log folder. */
+  RESEND_API_KEY: z.string().trim().optional(),
+  /** Sender, e.g. "Northwind Reports <reports@northwind.agency>" — the domain must be verified with Resend. */
+  EMAIL_FROM: z.string().trim().optional(),
 });
 
 type ServerEnvironment = z.infer<typeof serverEnvironmentSchema>;
@@ -99,6 +110,16 @@ export class ServerConfig {
 
   static get workerId(): string | undefined {
     return ServerConfig.environment.WORKER_ID || undefined;
+  }
+
+  static get appUrl(): string | null {
+    return ServerConfig.environment.APP_URL?.replace(/\/$/, '') ?? null;
+  }
+
+  /** Resend credentials and sender, or null when email isn't configured. */
+  static get email(): { apiKey: string; from: string } | null {
+    const { RESEND_API_KEY: apiKey, EMAIL_FROM: from } = ServerConfig.environment;
+    return apiKey && from ? { apiKey, from } : null;
   }
 
   static get logLevel(): LogLevel {

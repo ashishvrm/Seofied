@@ -47,7 +47,39 @@ export type ReportSettings = Pick<Report, 'title' | 'period' | 'periodStart' | '
 
 export type NewReport = Pick<Report, 'title' | 'period' | 'periodStart' | 'periodEnd' | 'writingStyle'>;
 
-export type ReportSchedule = { id: string; cadence: ReportCadence; format: ReportFormat; recipients: string[] };
+export type ReportSchedule = {
+  id: string;
+  cadence: ReportCadence;
+  format: ReportFormat;
+  recipients: string[];
+  isPaused: boolean;
+  /** When the next email goes out (set by the database from the cadence). */
+  nextSendAt: string | null;
+  lastSentAt: string | null;
+};
+
+export type ReportScheduleInput = Pick<ReportSchedule, 'cadence' | 'format' | 'recipients' | 'isPaused'> & { id: string | null };
+
+export const REPORT_DELIVERY_STATUSES = ['queued', 'sent', 'failed', 'skipped'] as const;
+export type ReportDeliveryStatus = (typeof REPORT_DELIVERY_STATUSES)[number];
+
+/** One scheduled email: what happened, and why when it didn't go out. */
+export type ReportDelivery = {
+  id: string;
+  status: ReportDeliveryStatus;
+  detail: string;
+  recipientCount: number;
+  format: ReportFormat;
+  createdAt: string;
+  sentAt: string | null;
+};
+
+export const REPORT_DELIVERY_STATUS_INFO: Record<ReportDeliveryStatus, { label: string; color: PaletteColor }> = {
+  queued: { label: 'Sending', color: 'chart-4' },
+  sent: { label: 'Sent', color: 'success' },
+  failed: { label: 'Failed', color: 'danger' },
+  skipped: { label: 'Skipped', color: 'muted' },
+};
 
 export type ReportShare = {
   id: string;

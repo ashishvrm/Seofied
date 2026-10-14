@@ -2,7 +2,7 @@
 
 import { useToast } from '@/components/ui';
 import { useReportMutations } from '@/data/hooks/useReportQueries';
-import type { NewReport, Report, ReportSchedule, ReportSettings } from '@/domain/reports/report';
+import type { NewReport, Report, ReportScheduleInput, ReportSettings } from '@/domain/reports/report';
 import type { ReportData } from '@/domain/reports/reportData';
 import type { ReportSummary } from '@/domain/reports/reportSummary';
 import { ApiRequestError, apiClient } from '@/lib/http/ApiClient';
@@ -72,7 +72,7 @@ export function useReportActions() {
   const revokeShareLink = (shareId: string) =>
     mutations.revokeShare.mutate(shareId, { onSuccess: () => showToast('Link turned off. Anyone using it now sees “no longer available”.'), onError: failed });
 
-  const saveSchedule = (schedule: Omit<ReportSchedule, 'id'> & { id: string | null }, callbacks?: Callbacks) =>
+  const saveSchedule = (schedule: ReportScheduleInput, callbacks?: Callbacks) =>
     mutations.saveSchedule.mutate(schedule, {
       onSuccess: () => {
         showToast('Delivery schedule saved.');
