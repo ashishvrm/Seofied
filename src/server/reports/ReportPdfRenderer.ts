@@ -41,7 +41,8 @@ export class ReportPdfRenderer implements ReportPdfRendering {
         footerTemplate: `<div style="width:100%;padding:0 12mm;font-family:Helvetica,Arial,sans-serif;font-size:8px;color:#5d6986;display:flex;justify-content:space-between"><span>${escapeHtml(brand)}</span><span>Page <span class="pageNumber"></span> of <span class="totalPages"></span></span></div>`,
       });
     } finally {
-      await context.close();
+      // Never let cleanup hide the error that actually stopped the render.
+      await context.close().catch(() => undefined);
     }
   }
 
@@ -53,7 +54,8 @@ export class ReportPdfRenderer implements ReportPdfRendering {
   }
 
   private launch(): Promise<Browser> {
-    this.browser ??= chromium.launch({ headless: true }).then((browser) => {
+    // Containers give /dev/shm only 64 MB, which crashes Chromium on long pages; use /tmp instead.
+    this.browser ??= chromium.launch({ headless: true, args: ['--disable-dev-shm-usage'] }).then((browser) => {
       browser.on('disconnected', () => {
         this.browser = null;
         if (!this.isClosing) this.log.warn('The PDF browser closed unexpectedly; it will start again for the next job');
