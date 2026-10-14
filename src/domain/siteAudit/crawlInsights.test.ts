@@ -36,7 +36,7 @@ describe('crawlInsights', () => {
     expect(insights.orphanCount).toBe(1);
     expect(insights.deepCount).toBe(2);
     expect(countOf(insights.depth, 'Start page')).toBe(1);
-    expect(countOf(insights.depth, 'Orphan (sitemap only)')).toBe(1);
+    expect(countOf(insights.depth, 'Orphans')).toBe(1);
   });
 
   it('flags weakly linked indexable pages but not the start page', () => {
@@ -52,7 +52,7 @@ describe('crawlInsights', () => {
       page({ wordCount: THIN_CONTENT_WORDS }),
     ]);
     expect(insights.thinCount).toBe(1);
-    expect(countOf(insights.wordCounts, `Under ${THIN_CONTENT_WORDS} words`)).toBe(2);
+    expect(countOf(insights.wordCounts, `Under ${THIN_CONTENT_WORDS}`)).toBe(2);
   });
 
   it('lists the slowest OK pages first and computes the median', () => {

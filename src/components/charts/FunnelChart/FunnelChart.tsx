@@ -34,6 +34,9 @@ const VERTICAL_ROW = 84;
 const VERTICAL_WIDTH = 360;
 const HORIZONTAL_COLUMN = 200;
 const HORIZONTAL_HEIGHT = 220;
+/** Rough width of one uppercase label character at the segment label's size, for fitting labels. */
+const LABEL_CHARACTER_WIDTH = 8.4;
+const LABEL_PADDING = 16;
 
 /**
  * Funnels span thousands to millions, so sizes follow a log scale with a floor: every stage stays
@@ -111,7 +114,8 @@ function VerticalFunnel({ stages, shares, label }: { stages: readonly FunnelChar
             <g key={`${stage.name}-${index}`} className={styles.segment} style={cssVariables({ '--stage-color': paletteColorValue(stage.color) })}>
               <polygon points={points.map((point) => point.join(',')).join(' ')} className={stage.value === null ? styles.emptySegment : undefined} />
               <text x={VERTICAL_WIDTH / 2} y={y + VERTICAL_ROW / 2} className={styles.segmentLabel} dominantBaseline="middle" textAnchor="middle">
-                {stage.name}
+                {/* A name wider than the segment at its middle shows the stage number, matching the card beside it. */}
+                {labelFits(stage.name, (top + bottom) / 2) ? stage.name : index + 1}
               </text>
             </g>
           );
@@ -134,10 +138,11 @@ function HorizontalFunnel({
 }) {
   const width = stages.length * HORIZONTAL_COLUMN;
   const topOf = (index: number) => HORIZONTAL_HEIGHT * (1 - (shares[index] ?? MIN_SHARE));
+  /** People lost between a stage and the next; negative when the next stage counts more (different people). */
   const dropOffAfter = (index: number) => {
     const stage = stages[index];
     const next = stages[index + 1];
-    return next && stage.value !== null && next.value !== null ? Math.max(0, stage.value - next.value) : null;
+    return next && stage.value !== null && next.value !== null ? stage.value - next.value : null;
   };
   return (
     <div className={styles.horizontal} style={cssVariables({ '--columns': stages.length })}>
@@ -176,7 +181,13 @@ function HorizontalFunnel({
               {dropOff !== null ? (
                 <>
                   <span className={styles.dropOffLabel}>Drop-off</span>
-                  <span className={styles.dropOffValue}>{formatCount(dropOff)}</span>
+                  {dropOff >= 0 ? (
+                    <span className={styles.dropOffValue}>{formatCount(dropOff)}</span>
+                  ) : (
+                    <span className={styles.dropOffValue} title="The next stage counts different people, so there's no drop-off to show.">
+                      —
+                    </span>
+                  )}
                 </>
               ) : null}
             </li>
@@ -185,4 +196,8 @@ function HorizontalFunnel({
       </ul>
     </div>
   );
+}
+
+function labelFits(name: string, segmentWidth: number): boolean {
+  return name.length * LABEL_CHARACTER_WIDTH + LABEL_PADDING <= segmentWidth;
 }

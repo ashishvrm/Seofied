@@ -25,7 +25,7 @@ export function KeywordTagEditor({ keyword, tags, knownTags, onChange }: Keyword
       </button>
       <Modal isOpen={isOpen} onClose={() => setIsOpen(false)} label={`Tags for ${keyword}`} width="sm">
         <div className={styles.tagPanel}>
-          <h2 className={styles.tagTitle}>Tags for “{keyword}”</h2>
+          <h2 className={styles.dialogTitle}>Tags for “{keyword}”</h2>
           <Text variant="caption">Tags group keywords for filtering and reports. Changes save straight away.</Text>
           <TagInput
             values={tags}

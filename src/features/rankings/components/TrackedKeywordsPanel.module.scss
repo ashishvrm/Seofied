@@ -9,6 +9,14 @@
   @include split;
 }
 
+.usageActions {
+  @include cluster(space('sm'));
+}
+
+.addDialog {
+  @include stack(space('lg'));
+}
+
 .keyword {
   color: $ink;
 }
@@ -66,7 +74,7 @@
   padding: space('5xl') 30px;
 }
 
-.tagTitle {
+.dialogTitle {
   @include metric(24px, 1.15);
   margin: 0;
 }

@@ -1,7 +1,7 @@
 'use client';
 
 import { useRef, useState, type ChangeEvent } from 'react';
-import { Button, Card, Field, FormError, SegmentedControl, Select, Text, TextArea, TextInput, useToast } from '@/components/ui';
+import { Button, Field, FormError, SegmentedControl, Select, Text, TextArea, TextInput, useToast } from '@/components/ui';
 import {
   CHECK_FREQUENCIES,
   parseKeywordList,
@@ -25,10 +25,12 @@ type TrackKeywordsFormProps = {
   /** How many more keywords the plan allows. */
   remainingAllowance: number;
   onTrack: (keywords: NewTrackedKeyword[]) => Promise<{ added: number }>;
+  /** Called after keywords were added (the dialog closes). */
+  onTracked?: () => void;
 };
 
 /** Add keywords to track by typing, pasting, uploading a CSV or asking the AI for ideas. */
-export function TrackKeywordsForm({ clientId, existingTags, remainingAllowance, onTrack }: TrackKeywordsFormProps) {
+export function TrackKeywordsForm({ clientId, existingTags, remainingAllowance, onTrack, onTracked }: TrackKeywordsFormProps) {
   const { showToast } = useToast();
   const fileInput = useRef<HTMLInputElement>(null);
   const [text, setText] = useState('');
@@ -52,6 +54,7 @@ export function TrackKeywordsForm({ clientId, existingTags, remainingAllowance, 
       const skipped = entries.length - added;
       showToast(`${pluralize(added, 'keyword')} added — first positions arrive after the next check.${skipped ? ` ${skipped} already tracked.` : ''}`);
       setText('');
+      onTracked?.();
     } catch {
       setError('We couldn’t add those keywords. Please try again.');
     } finally {
@@ -87,8 +90,7 @@ export function TrackKeywordsForm({ clientId, existingTags, remainingAllowance, 
   };
 
   return (
-    <Card grow={1} basis={340}>
-      <Text variant="label">Add keywords to track</Text>
+    <div className={styles.form}>
       <TextArea
         value={text}
         onChange={(event) => setText(event.target.value)}
@@ -130,7 +132,7 @@ export function TrackKeywordsForm({ clientId, existingTags, remainingAllowance, 
         {keywords.length ? `Track ${pluralize(keywords.length, 'keyword')}` : 'Track keywords'}
       </Button>
       <Text variant="caption">CSV columns: keyword, tag, location, device — up to 5,000 rows.</Text>
-    </Card>
+    </div>
   );
 }
 

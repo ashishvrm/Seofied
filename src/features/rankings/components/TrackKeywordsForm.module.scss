@@ -1,5 +1,9 @@
 @use 'abstracts' as *;
 
+.form {
+  @include stack(space('md'));
+}
+
 .sources {
   @include cluster(space('sm'));
 }

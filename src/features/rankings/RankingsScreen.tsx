@@ -1,8 +1,9 @@
 'use client';
 
 import { DatasetBoundary } from '@/components/data/DatasetBoundary';
-import { Accent, Button, Page, ScreenHero, SegmentedControl, StackedBar } from '@/components/ui';
+import { Accent, ButtonLink, Page, ScreenHero, SegmentedControl, StackedBar } from '@/components/ui';
 import { rankingChangesDataset, rankingOverviewDataset } from '@/domain/datasets/rankingDatasets';
+import { routes } from '@/domain/navigation/routes';
 import { positionBandColor } from '@/domain/rankings/searchClicks';
 import { formatNumber } from '@/lib/format/formatters';
 import { useUrlTab } from '@/lib/hooks/useUrlTab';
@@ -52,9 +53,9 @@ export function RankingsScreen() {
             <div className={styles.tabs}>
               <SegmentedControl options={TABS} value={tab} onChange={openTab} label="Rankings view" />
               {permissions.canEditClientData && tab !== 'tracked' ? (
-                <Button size="sm" onClick={() => openTab('tracked')}>
+                <ButtonLink size="sm" href={routes.clientScreen(client, 'rankings', { tab: 'tracked', add: 'keywords' })}>
                   + Track keywords
-                </Button>
+                </ButtonLink>
               ) : null}
             </div>
 

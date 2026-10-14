@@ -84,7 +84,6 @@ export function PagesScreen() {
 
   return (
     <Page>
-      <DataProvenance items={provenance} />
       <DatasetBoundary definition={pageInventoryDataset} ownerId={client.id}>
         {(storedInventory) => {
           const inventory = { ...storedInventory, items: withSearchKeywords(storedInventory.items, queryPagesSnapshot?.value.rows ?? []) };
@@ -120,6 +119,7 @@ export function PagesScreen() {
                   </Card>
                 ) : null}
               </CardRow>
+              <DataProvenance items={provenance} />
               <PageExplorer pages={inventory.items} weeks={inventory.weeks} competingQueries={competingQueries} />
             </>
           );

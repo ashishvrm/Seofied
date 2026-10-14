@@ -52,7 +52,7 @@ export function crawlInsights(pages: readonly CrawledPageStats[]): CrawlInsights
     statusCodes: [
       { label: '2xx OK', count: ok.length },
       { label: '3xx Redirect', count: pages.filter((page) => page.statusCode >= 300 && page.statusCode < 400).length },
-      { label: '4xx Not found / blocked', count: pages.filter((page) => page.statusCode >= 400 && page.statusCode < 500).length },
+      { label: '4xx Not found', count: pages.filter((page) => page.statusCode >= 400 && page.statusCode < 500).length },
       { label: '5xx Server error', count: pages.filter((page) => page.statusCode >= 500).length },
       { label: 'No response', count: pages.filter((page) => page.statusCode === 0).length },
     ],
@@ -62,7 +62,7 @@ export function crawlInsights(pages: readonly CrawledPageStats[]): CrawlInsights
       { label: '2 clicks', count: pages.filter((page) => page.depth === 2).length },
       { label: '3 clicks', count: pages.filter((page) => page.depth === 3).length },
       { label: `${DEEP_PAGE_DEPTH}+ clicks`, count: pages.filter((page) => page.depth !== null && page.depth >= DEEP_PAGE_DEPTH).length },
-      { label: 'Orphan (sitemap only)', count: pages.filter((page) => page.depth === null).length },
+      { label: 'Orphans', count: pages.filter((page) => page.depth === null).length },
     ],
     responseTimes: [
       { label: 'Under 300 ms', count: ok.filter((page) => page.responseMs < 300).length },
@@ -71,7 +71,7 @@ export function crawlInsights(pages: readonly CrawledPageStats[]): CrawlInsights
       { label: 'Over 1.5 s', count: ok.filter((page) => page.responseMs >= 1_500).length },
     ],
     wordCounts: [
-      { label: `Under ${THIN_CONTENT_WORDS} words`, count: html.filter((page) => page.wordCount < THIN_CONTENT_WORDS).length },
+      { label: `Under ${THIN_CONTENT_WORDS}`, count: html.filter((page) => page.wordCount < THIN_CONTENT_WORDS).length },
       { label: '300–800', count: html.filter((page) => page.wordCount >= THIN_CONTENT_WORDS && page.wordCount < 800).length },
       { label: '800–1,500', count: html.filter((page) => page.wordCount >= 800 && page.wordCount < 1_500).length },
       { label: '1,500+', count: html.filter((page) => page.wordCount >= 1_500).length },

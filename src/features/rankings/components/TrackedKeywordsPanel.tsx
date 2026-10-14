@@ -9,10 +9,10 @@ import {
   Button,
   ButtonLink,
   Card,
-  CardRow,
   DataTable,
   DeltaBadge,
   FilterChips,
+  Modal,
   ProgressBar,
   Select,
   StatusDot,
@@ -33,6 +33,7 @@ import { keywordLimitSetting } from '@/domain/rankings/rankingSettings';
 import { deviceLabel, frequencyLabel } from '@/domain/rankings/trackedKeyword';
 import { trackedKeywordRows, type TrackedKeywordRow } from '@/domain/rankings/trackedKeywordRows';
 import { formatCompact, formatNumber } from '@/lib/format/formatters';
+import { useUrlParam } from '@/lib/hooks/useUrlParam';
 import { categoryColor, type PaletteColor } from '@/lib/ui/paletteColor';
 import { KeywordTagEditor } from './KeywordTagEditor';
 import { TrackKeywordsForm } from './TrackKeywordsForm';
@@ -90,6 +91,9 @@ export function TrackedKeywordsPanel({ clientId, canEdit, syncedKeywordCount, sy
   const [search, setSearch] = useState('');
   const [tagFilter, setTagFilter] = useState(ALL_TAGS);
   const [sort, setSort] = useState<Sort>('traffic');
+  // ?add=keywords opens the dialog, so "+ Track keywords" elsewhere on the screen lands here ready to type.
+  const [addParam, setAddParam] = useUrlParam('add');
+  const isAdding = canEdit && addParam === 'keywords';
 
   const rankState = snapshotState(rankSnapshot);
   const provenance: ProvenanceItem[] = [
@@ -240,22 +244,21 @@ export function TrackedKeywordsPanel({ clientId, canEdit, syncedKeywordCount, sy
         ];
 
         return (
-          <CardRow align="start">
-            {canEdit ? (
-              <TrackKeywordsForm
-                clientId={clientId}
-                existingTags={tags}
-                remainingAllowance={Math.max(0, limit - used)}
-                onTrack={async (entries) => ({ added: (await add.mutateAsync(entries)).length })}
-              />
-            ) : null}
-            <Card padding="list" stacked={false} grow={2.2} basis={560}>
+          <>
+            <Card padding="list" stacked={false}>
               <div className={styles.usage}>
                 <div className={styles.usageHeader}>
                   <Text variant="label">{`${formatNumber(used)} of ${formatNumber(limit)} keywords for this client`}</Text>
-                  <ButtonLink size="sm" variant="ghost" href={routes.settings('plan')}>
-                    Adjust limit →
-                  </ButtonLink>
+                  <span className={styles.usageActions}>
+                    <ButtonLink size="sm" variant="ghost" href={routes.settings('plan')}>
+                      Adjust limit →
+                    </ButtonLink>
+                    {canEdit ? (
+                      <Button size="sm" variant="primary" onClick={() => setAddParam('keywords')}>
+                        Track keywords +
+                      </Button>
+                    ) : null}
+                  </span>
                 </div>
                 <ProgressBar value={(used / limit) * 100} color={used / limit > 0.9 ? 'danger' : 'ink'} thickness="thin" label="Keyword allowance used" />
                 <DataProvenance items={provenance} label="Where these numbers come from" />
@@ -280,10 +283,28 @@ export function TrackedKeywordsPanel({ clientId, canEdit, syncedKeywordCount, sy
                 rows={rows}
                 rowKey={(row) => row.tracked.id}
                 minWidth={1040}
-                emptyMessage={query || tagFilter !== ALL_TAGS ? 'No tracked keywords match these filters.' : 'No keywords tracked yet — add some on the left.'}
+                emptyMessage={
+                  query || tagFilter !== ALL_TAGS
+                    ? 'No tracked keywords match these filters.'
+                    : canEdit
+                      ? 'No keywords tracked yet — use Track keywords + to add some.'
+                      : 'No keywords tracked yet.'
+                }
               />
             </Card>
-          </CardRow>
+            <Modal isOpen={isAdding} onClose={() => setAddParam(null)} label="Add keywords to track" width="md">
+              <div className={styles.addDialog}>
+                <h2 className={styles.dialogTitle}>Add keywords to track</h2>
+                <TrackKeywordsForm
+                  clientId={clientId}
+                  existingTags={tags}
+                  remainingAllowance={Math.max(0, limit - used)}
+                  onTrack={async (entries) => ({ added: (await add.mutateAsync(entries)).length })}
+                  onTracked={() => setAddParam(null)}
+                />
+              </div>
+            </Modal>
+          </>
         );
       }}
     </QueryBoundary>
