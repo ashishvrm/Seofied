@@ -1,6 +1,6 @@
 import { z } from 'zod';
 import { clientSetting } from '../settings/SettingDefinition';
-import type { Review } from './reviews';
+import { starsLabel, type Review } from './reviews';
 
 export const WIDGET_STYLES = ['carousel', 'grid', 'badge'] as const;
 export const WIDGET_THEMES = ['light', 'dark'] as const;
@@ -44,7 +44,9 @@ export function widgetReviews(reviews: readonly Review[], settings: WidgetSettin
 /** Customers are shown by first name and initial only. */
 export function publicReviewerName(authorName: string): string {
   const [first, last] = authorName.trim().split(/\s+/);
-  return last ? `${first} ${last[0].replace('.', '')}.` : first;
+  if (!first) return 'A customer';
+  const initial = last?.replace(/\./g, '')[0];
+  return initial ? `${first} ${initial}.` : first;
 }
 
 const escapeHtml = (text: string) => text.replace(/[&<>"']/g, (character) => `&#${character.charCodeAt(0)};`);
@@ -66,7 +68,6 @@ export function buildWidgetSnippet(input: {
   reviewCount: number;
 }): string {
   const colors = THEME_COLORS[input.settings.theme];
-  const stars = (rating: number) => '★'.repeat(rating) + '☆'.repeat(5 - rating);
   const summary =
     input.settings.showSummary && input.rating !== null
       ? `<p style="margin:0 0 12px;font-weight:500">${escapeHtml(input.businessName)} · <span style="color:${colors.star}">★ ${input.rating.toFixed(1)}</span> · ${input.reviewCount.toLocaleString('en-US')} reviews</p>`
@@ -78,7 +79,7 @@ export function buildWidgetSnippet(input: {
   const cards = input.reviews
     .map(
       (review) =>
-        `<figure style="margin:0;padding:14px;border:1px solid ${colors.border};border-radius:12px"><div style="color:${colors.star}">${stars(review.rating)}</div><blockquote style="margin:8px 0;font-size:14px;line-height:1.5">${escapeHtml(review.body)}</blockquote><figcaption style="color:${colors.muted};font-size:12px">${escapeHtml(publicReviewerName(review.authorName))} · ${escapeHtml(review.platform)}</figcaption></figure>`,
+        `<figure style="margin:0;padding:14px;border:1px solid ${colors.border};border-radius:12px"><div style="color:${colors.star}">${starsLabel(review.rating)}</div><blockquote style="margin:8px 0;font-size:14px;line-height:1.5">${escapeHtml(review.body)}</blockquote><figcaption style="color:${colors.muted};font-size:12px">${escapeHtml(publicReviewerName(review.authorName))} · ${escapeHtml(review.platform)}</figcaption></figure>`,
     )
     .join('');
   return `<section aria-label="Reviews of ${escapeHtml(input.businessName)}" style="padding:16px;border-radius:16px;background:${colors.background};color:${colors.text};font-family:system-ui,sans-serif">${summary}<div style="display:grid;gap:12px;grid-template-columns:${columns};overflow-x:auto">${cards}</div></section>`;

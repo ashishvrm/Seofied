@@ -1,6 +1,6 @@
 import type { Database } from '@/lib/supabase/database.types';
 import type { PaletteColor } from '@/lib/ui/paletteColor';
-import { DIRECTORY_CATALOG, directoryOf } from './directoryCatalog';
+import { DIRECTORY_CATALOG, findDirectory } from './directoryCatalog';
 
 export type CitationStatus = Database['public']['Enums']['citation_status'];
 export type CampaignDirectoryStatus = Database['public']['Enums']['campaign_directory_status'];
@@ -107,19 +107,20 @@ export function needsFix(listing: Pick<DirectoryListing, 'status'>): boolean {
 
 /**
  * How consistently a location is listed, 0–100: the authority-weighted share of directories that
- * show the right details. A fix that's been sent but not yet verified counts half.
+ * show the right details. A fix that's been sent but not yet verified counts half. Directories no
+ * longer in the catalogue are left out rather than breaking the score.
  */
 export function consistencyScore(listings: readonly Pick<DirectoryListing, 'directoryKey' | 'status'>[]): number {
-  if (listings.length === 0) return 0;
   let earned = 0;
   let possible = 0;
   for (const listing of listings) {
-    const { authority } = directoryOf(listing.directoryKey);
+    const authority = findDirectory(listing.directoryKey)?.authority;
+    if (!authority) continue;
     possible += authority;
     if (listing.status === 'accurate') earned += authority;
     if (listing.status === 'pending') earned += authority / 2;
   }
-  return Math.round((earned / possible) * 100);
+  return possible ? Math.round((earned / possible) * 100) : 0;
 }
 
 export function countByStatus(listings: readonly Pick<DirectoryListing, 'status'>[]): Record<CitationStatus, number> {

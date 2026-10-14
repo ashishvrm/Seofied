@@ -40,8 +40,21 @@ export const DIRECTORY_CATALOG: readonly Directory[] = [
 
 const DIRECTORY_BY_KEY = new Map(DIRECTORY_CATALOG.map((directory) => [directory.key, directory]));
 
+/** The directory for a key, or undefined for keys no longer in the catalogue. */
+export function findDirectory(key: string): Directory | undefined {
+  return DIRECTORY_BY_KEY.get(key);
+}
+
+/**
+ * The directory for a key. A key no longer in the catalogue (a retired directory still on old
+ * listings) gets a readable stand-in with no authority instead of breaking the screen.
+ */
 export function directoryOf(key: string): Directory {
-  const directory = DIRECTORY_BY_KEY.get(key);
-  if (!directory) throw new Error(`Unknown directory "${key}"`);
-  return directory;
+  return DIRECTORY_BY_KEY.get(key) ?? { key, name: readableKey(key), category: 'Directory', authority: 0 };
+}
+
+/** "yellow_pages" → "Yellow pages". */
+function readableKey(key: string): string {
+  const words = key.replace(/[_-]+/g, ' ').trim();
+  return words ? words.charAt(0).toUpperCase() + words.slice(1) : 'Unknown directory';
 }

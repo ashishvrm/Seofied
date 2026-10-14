@@ -65,8 +65,10 @@ export function averageReplyHours(reviews: readonly Review[]): number | null {
   return Math.max(0, totalHours / replied.length);
 }
 
+/** "★★★★☆". Ratings are rounded and kept within 0–5, so bad data can't break the page. */
 export function starsLabel(rating: number): string {
-  return '★'.repeat(rating) + '☆'.repeat(5 - rating);
+  const stars = Number.isFinite(rating) ? Math.min(5, Math.max(0, Math.round(rating))) : 0;
+  return '★'.repeat(stars) + '☆'.repeat(5 - stars);
 }
 
 /** The task an approver gets for a reply awaiting sign-off; posting the reply completes it. */
