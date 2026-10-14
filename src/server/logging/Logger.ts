@@ -57,7 +57,7 @@ export class Logger {
     const record: LogRecord = {
       timestamp: new Date().toISOString(),
       level,
-      message,
+      message: LogRedactor.redactText(message),
       source: this.options.source ?? 'server',
       scope: this.options.scope,
       requestId: request?.requestId,
