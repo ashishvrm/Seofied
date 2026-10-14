@@ -31,8 +31,8 @@ export function trackedKeywordRows(
   const rankedByKeyword = new Map(ranked.map((entry) => [entry.keyword.toLowerCase(), entry]));
   const researchByKeyword = new Map(research.map((entry) => [entry.keyword.toLowerCase(), entry]));
   return tracked.map((keyword) => {
-    const rank = rankedByKeyword.get(keyword.keyword);
-    const researched = researchByKeyword.get(keyword.keyword);
+    const rank = rankedByKeyword.get(keyword.keyword.toLowerCase());
+    const researched = researchByKeyword.get(keyword.keyword.toLowerCase());
     const position = rank?.position ?? researched?.position ?? null;
     const monthlyVolume = rank?.monthlyVolume ?? researched?.monthlyVolume ?? null;
     const difficulty = rank?.difficulty ?? researched?.difficulty ?? null;
