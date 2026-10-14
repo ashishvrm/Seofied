@@ -4,10 +4,13 @@ const PAGE_TWO_CLICK_THROUGH = 0.01;
 const DEEPER_CLICK_THROUGH = 0.002;
 const PAGE_SIZE = 10;
 
+/** Expected share of clicks at a position. Averages (Search Console's 2.4) round to the nearest slot; 0 or below means not ranking. */
 export function clickThroughRate(position: number | null): number {
-  if (position === null) return 0;
-  if (position <= PAGE_SIZE) return CLICK_THROUGH_BY_POSITION[position];
-  return position <= PAGE_SIZE * 2 ? PAGE_TWO_CLICK_THROUGH : DEEPER_CLICK_THROUGH;
+  if (position === null || !Number.isFinite(position)) return 0;
+  const slot = Math.round(position);
+  if (slot < 1) return 0;
+  if (slot <= PAGE_SIZE) return CLICK_THROUGH_BY_POSITION[slot];
+  return slot <= PAGE_SIZE * 2 ? PAGE_TWO_CLICK_THROUGH : DEEPER_CLICK_THROUGH;
 }
 
 /** Estimated monthly visits gained (or lost) by moving between two positions. */

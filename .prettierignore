@@ -3,3 +3,8 @@ node_modules
 logs
 supabase/seed.sql
 package-lock.json
+# Generated or rewritten by tools (Next rewrites tsconfig; Claude skills; static map page)
+tsconfig.json
+.claude
+public
+coverage
