@@ -61,7 +61,7 @@ export async function buildGa4Dataset(client: GoogleAnalyticsClient, propertyId:
   });
   const byMonth = new Map(monthly.map((row) => [row.dimensions[0], row.metrics]));
   const column = (index: number, scale = 1) => window.yearMonthKeys.map((key) => round((byMonth.get(key)?.[index] ?? 0) * scale));
-  const hasFullYearBefore = window.yearMonthKeys.slice(0, MONTHS_SHOWN).every((key) => (byMonth.get(key)?.[0] ?? 0) > 0);
+  const priorYearStart = priorYearCoverage(window.yearMonthKeys.map((key) => (byMonth.get(key)?.[0] ?? 0) > 0));
 
   const series = (key: string, label: string, format: MetricSeries['format'], aggregation: MetricSeries['aggregation'], values: number[]): MetricSeries => ({
     key,
@@ -70,7 +70,7 @@ export async function buildGa4Dataset(client: GoogleAnalyticsClient, propertyId:
     aggregation,
     lowerIsBetter: false,
     values: values.slice(-MONTHS_SHOWN),
-    previousYearValues: hasFullYearBefore ? values.slice(0, MONTHS_SHOWN) : [],
+    previousYearValues: values.slice(priorYearStart, MONTHS_SHOWN),
   });
 
   const ranges = window.breakdownRanges();
@@ -144,7 +144,7 @@ export async function buildSearchConsoleDataset(client: SearchConsoleClient, sit
     });
   }
   const months = window.yearMonthKeys.map((key) => monthly.get(key) ?? { clicks: 0, impressions: 0, positionWeight: 0 });
-  const hasFullYearBefore = months.slice(0, MONTHS_SHOWN).every((month) => month.impressions > 0);
+  const priorYearStart = priorYearCoverage(months.map((month) => month.impressions > 0));
   const series = (
     key: string,
     label: string,
@@ -159,7 +159,7 @@ export async function buildSearchConsoleDataset(client: SearchConsoleClient, sit
     aggregation,
     lowerIsBetter,
     values: values.slice(-MONTHS_SHOWN),
-    previousYearValues: hasFullYearBefore ? values.slice(0, MONTHS_SHOWN) : [],
+    previousYearValues: values.slice(priorYearStart, MONTHS_SHOWN),
   });
 
   const range = window.breakdownRanges().current;
@@ -246,6 +246,18 @@ function searchBreakdown(key: string, label: string, rows: readonly SearchAnalyt
         change: 0,
       })),
   };
+}
+
+/**
+ * Where the usable prior-year months start: the latest unbroken run of months with data in the
+ * year before the shown one. Search Console keeps 16 months, so only the latest four prior-year
+ * months exist — enough to compare "last month" or "last 3 months" with the year before. Comparisons
+ * read these values from the end, so a shorter list stays aligned with the shown months.
+ */
+export function priorYearCoverage(hasData: readonly boolean[]): number {
+  let start = MONTHS_SHOWN;
+  while (start > 0 && hasData[start - 1]) start -= 1;
+  return start;
 }
 
 function isoDate(date: Date): string {
