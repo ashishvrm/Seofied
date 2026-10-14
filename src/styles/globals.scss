@@ -67,6 +67,20 @@ textarea::placeholder {
 
 // Printing a report (Download PDF) prints only the report itself.
 @media print {
+  // Reports always print on white, whichever theme the reader uses on screen.
+  :root[data-theme] {
+    @include themes.light-theme;
+  }
+
+  @page {
+    size: A4;
+    margin: 14mm 12mm;
+  }
+
+  body {
+    background: #ffffff;
+  }
+
   body * {
     visibility: hidden;
   }

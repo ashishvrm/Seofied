@@ -5,6 +5,12 @@
   padding: space('7xl') space('7xl');
   border-radius: radius('card');
   background: $surface;
+
+  // On paper the page margins replace the card's padding and corners.
+  @media print {
+    padding: 0;
+    border-radius: 0;
+  }
   box-shadow: $shadow-card;
   color: $text;
 
@@ -45,6 +51,7 @@
 }
 
 .sectionTitle {
+  break-after: avoid;
   @include text-label;
   margin: 0;
   padding-bottom: space('sm');
