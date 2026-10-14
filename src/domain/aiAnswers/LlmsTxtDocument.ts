@@ -13,7 +13,7 @@ export class LlmsTxtDocument {
   private constructor(readonly text: string) {}
 
   static build({ clientName, industry, primaryDomain, pages }: LlmsTxtSource): LlmsTxtDocument {
-    const origin = `https://${primaryDomain}`;
+    const origin = LlmsTxtDocument.originOf(primaryDomain);
     const bySection = new Map<string, PageSummary[]>();
     [...pages]
       .sort((first, second) => second.monthlyVisits - first.monthlyVisits)
@@ -23,13 +23,13 @@ export class LlmsTxtDocument {
     const lines = [
       `# ${clientName}`,
       '',
-      `> ${clientName} is a ${industry.toLowerCase()} provider. The pages below are its most visited and most authoritative content.`,
+      `> ${LlmsTxtDocument.summaryOf(clientName, industry)} The pages below are its most visited and most authoritative content.`,
       '',
     ];
     for (const [section, sectionPages] of bySection) {
       lines.push(`## ${section}`, '');
       for (const page of sectionPages) {
-        const url = page.path.startsWith('/') ? `${origin}${page.path}` : `https://${page.path}`;
+        const url = page.path.startsWith('/') ? `${origin}${page.path}` : `https://${page.path.replace(/^https?:\/\//, '')}`;
         lines.push(`- [${LlmsTxtDocument.titleFor(page)}](${url}): ${page.section.toLowerCase()} · ranks for ${formatNumber(page.rankingKeywords)} keywords`);
       }
       lines.push('');
@@ -37,8 +37,24 @@ export class LlmsTxtDocument {
     return new LlmsTxtDocument(lines.join('\n').trimEnd() + '\n');
   }
 
-  /** The page's main search, as a title: "online therapy for anxiety" → "Online therapy for anxiety". */
+  /** The page's main search, as a title: "online therapy for anxiety" → "Online therapy for anxiety"; the path when it has none. */
   private static titleFor(page: PageSummary): string {
-    return page.topKeyword.charAt(0).toUpperCase() + page.topKeyword.slice(1);
+    const title = page.topKeyword.trim() || page.path;
+    return (title.charAt(0).toUpperCase() + title.slice(1)).replace(/[[\]]/g, '');
+  }
+
+  /** "halcyon.com", "https://halcyon.com/" and "" all give a usable origin ("" keeps paths relative). */
+  private static originOf(primaryDomain: string): string {
+    const host = primaryDomain
+      .trim()
+      .replace(/^https?:\/\//i, '')
+      .replace(/\/.*$/, '');
+    return host ? `https://${host}` : '';
+  }
+
+  private static summaryOf(clientName: string, industry: string): string {
+    const kind = industry.trim().toLowerCase();
+    if (!kind) return `${clientName}.`;
+    return `${clientName} is ${/^[aeiou]/.test(kind) ? 'an' : 'a'} ${kind} provider.`;
   }
 }
