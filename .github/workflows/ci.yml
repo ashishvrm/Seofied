@@ -30,3 +30,17 @@ jobs:
       - run: npm run test:coverage
       - name: Dependency audit (high and critical)
         run: npm audit --omit=dev --audit-level=high
+
+  database:
+    name: Database security tests (RLS, tenant isolation, gated functions)
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: supabase/setup-cli@v1
+        with:
+          version: 2.48.3
+      - name: Start a local database with every migration
+        run: supabase db start
+      - name: Run pgTAP tests
+        run: supabase test db

@@ -14,7 +14,8 @@
     "db:seed": "tsx scripts/seed/generateSeed.ts",
     "test": "vitest run",
     "test:watch": "vitest",
-    "test:coverage": "vitest run --coverage"
+    "test:coverage": "vitest run --coverage",
+    "test:db": "npx -y supabase@2.48.3 test db"
   },
   "dependencies": {
     "@google/genai": "^2.27.0",
