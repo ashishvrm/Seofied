@@ -2,6 +2,8 @@
 
 .scroller {
   overflow-x: auto;
+  border-radius: radius('sm');
+  @include focus-ring;
 }
 
 .table {

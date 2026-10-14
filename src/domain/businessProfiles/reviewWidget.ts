@@ -52,7 +52,7 @@ export function publicReviewerName(authorName: string): string {
 const escapeHtml = (text: string) => text.replace(/[&<>"']/g, (character) => `&#${character.charCodeAt(0)};`);
 
 const THEME_COLORS = {
-  light: { background: '#ffffff', text: '#273869', muted: '#6a7794', border: '#e3e8f0', star: '#d79a3b' },
+  light: { background: '#ffffff', text: '#273869', muted: '#5d6986', border: '#e3e8f0', star: '#d79a3b' },
   dark: { background: '#141b2e', text: '#eef2fb', muted: '#9aa6c2', border: '#2a3350', star: '#e8b25a' },
 } as const;
 

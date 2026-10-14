@@ -1,6 +1,6 @@
 'use client';
 
-import { useState, type FormEvent, type KeyboardEvent } from 'react';
+import { useState, type FormEvent } from 'react';
 import { TrendChart } from '@/components/charts';
 import { DatasetBoundary } from '@/components/data/DatasetBoundary';
 import { QueryBoundary } from '@/components/data/QueryBoundary';
@@ -172,29 +172,19 @@ function WatchList({ cards, selectedDomain = null, onSelect }: WatchListProps) {
         <Card
           key={watched.id}
           className={classNames(styles.card, onSelect && metrics && styles.selectable, selectedDomain === watched.domain && styles.selected)}
-          {...(metrics && onSelect ? selectableProps(() => onSelect(watched.domain), selectedDomain === watched.domain) : {})}
         >
-          <span className={styles.domain}>{watched.domain}</span>
-          {metrics ? (
-            <>
-              <div className={styles.visibility}>
-                <span className={styles.visibilityValue}>{metrics.visibility}%</span>
-                <DeltaBadge value={metrics.visibilityChange} suffix=" pts" />
-              </div>
-              <Text variant="caption">
-                {formatNumber(metrics.pageOneKeywords)} on page one · {metrics.aiAnswerShare}% in AI
-              </Text>
-              <p className={styles.note}>{metrics.latestMove}</p>
-            </>
+          {metrics && onSelect ? (
+            <button type="button" className={styles.select} aria-pressed={selectedDomain === watched.domain} onClick={() => onSelect(watched.domain)}>
+              <CompetitorSummary domain={watched.domain} metrics={metrics} />
+            </button>
           ) : (
-            <Text variant="caption">Collecting data — the first comparison arrives after the next daily check.</Text>
+            <CompetitorSummary domain={watched.domain} metrics={metrics} />
           )}
           {permissions.canEditClientData ? (
             <Button
               size="sm"
               variant="ghost"
-              onClick={(event) => {
-                event.stopPropagation();
+              onClick={() => {
                 stopWatching.mutate(watched.id, { onSuccess: () => showToast(`Stopped watching ${watched.domain}.`) });
               }}
             >
@@ -225,19 +215,27 @@ function WatchList({ cards, selectedDomain = null, onSelect }: WatchListProps) {
   );
 }
 
-/** Makes a card behave like a toggle button for mouse and keyboard. */
-function selectableProps(onSelect: () => void, isSelected: boolean) {
-  return {
-    role: 'button',
-    tabIndex: 0,
-    'aria-pressed': isSelected,
-    onClick: onSelect,
-    onKeyDown: (event: KeyboardEvent<HTMLElement>) => {
-      if (event.key !== 'Enter' && event.key !== ' ') return;
-      event.preventDefault();
-      onSelect();
-    },
-  };
+/** A watched competitor's domain and headline numbers, or a note that data is still being collected. */
+function CompetitorSummary({ domain, metrics }: { domain: string; metrics: CompetitorCard['metrics'] }) {
+  return (
+    <>
+      <span className={styles.domain}>{domain}</span>
+      {metrics ? (
+        <>
+          <div className={styles.visibility}>
+            <span className={styles.visibilityValue}>{metrics.visibility}%</span>
+            <DeltaBadge value={metrics.visibilityChange} suffix=" pts" />
+          </div>
+          <Text variant="caption">
+            {formatNumber(metrics.pageOneKeywords)} on page one · {metrics.aiAnswerShare}% in AI
+          </Text>
+          <p className={styles.note}>{metrics.latestMove}</p>
+        </>
+      ) : (
+        <Text variant="caption">Collecting data — the first comparison arrives after the next daily check.</Text>
+      )}
+    </>
+  );
 }
 
 function capitalize(text: string): string {

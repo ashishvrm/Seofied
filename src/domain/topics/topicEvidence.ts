@@ -44,6 +44,8 @@ export type EvidenceSources = {
   content: readonly { title: string; targetKeyword: string; stage: string; slug: string }[];
 };
 
+const STEM_LENGTH = 5;
+
 function terms(text: string): string[] {
   return text
     .toLowerCase()
@@ -51,12 +53,15 @@ function terms(text: string): string[] {
     .filter((term) => term.length > 1 && !STOP_WORDS.has(term));
 }
 
-/** True when most of the topic's meaningful words appear in the text (stems by prefix, so "therapist" matches "therapy"). */
+/** A crude stem: the first five letters, or the whole word when it's shorter ("therapist" and "therapy" share "thera"). */
+const stemOf = (term: string) => term.slice(0, STEM_LENGTH);
+
+/** True when most of the topic's meaningful words appear in the text, compared by stem. Short words must match whole, so "on" never matches "online". */
 export function matchesTopic(topicKeyword: string, text: string): boolean {
   const wanted = terms(topicKeyword);
   if (!wanted.length) return false;
-  const found = terms(text);
-  const hits = wanted.filter((term) => found.some((candidate) => candidate.startsWith(term.slice(0, 5)) || term.startsWith(candidate.slice(0, 5))));
+  const found = new Set(terms(text).map(stemOf));
+  const hits = wanted.filter((term) => found.has(stemOf(term)));
   return hits.length / wanted.length >= MATCH_SHARE;
 }
 

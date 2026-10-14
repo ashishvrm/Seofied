@@ -19,6 +19,17 @@
   border-color: $ink;
 }
 
+/* The card's summary is the toggle; "Stop watching" stays a separate button beside it. */
+.select {
+  @include reset-button;
+  @include stack(space('xs'));
+  @include focus-ring;
+  width: 100%;
+  border-radius: radius('sm');
+  text-align: start;
+  cursor: pointer;
+}
+
 .stopWatching {
   align-self: flex-start;
   margin-top: auto;

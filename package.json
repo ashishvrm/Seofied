@@ -15,7 +15,10 @@
     "test": "vitest run",
     "test:watch": "vitest",
     "test:coverage": "vitest run --coverage",
-    "test:db": "npx -y supabase@2.48.3 test db"
+    "test:db": "npx -y supabase@2.48.3 test db",
+    "e2e": "playwright test",
+    "db:start": "npx -y supabase@2.48.3 start -x studio,imgproxy,edge-runtime,logflare,vector,realtime,supavisor,mailpit,postgres-meta",
+    "db:stop": "npx -y supabase@2.48.3 stop"
   },
   "dependencies": {
     "@google/genai": "^2.27.0",
@@ -37,6 +40,8 @@
     "zod": "^4.6.5"
   },
   "devDependencies": {
+    "@axe-core/playwright": "^4.10.2",
+    "@playwright/test": "1.55.0",
     "@types/node": "^20",
     "@types/react": "^19",
     "@types/react-dom": "^19",
@@ -48,5 +53,10 @@
     "tsx": "^4.23.15",
     "typescript": "^5",
     "vitest": "^3.2.4"
+  },
+  "overrides": {
+    "@axe-core/playwright": {
+      "playwright-core": "1.55.0"
+    }
   }
 }

@@ -8,14 +8,14 @@
   --color-ink-soft: #405881;
   --color-on-ink: #ffffff;
   --color-text: #1e2742;
-  --color-text-muted: #6a7794;
+  --color-text-muted: #5d6986; // 4.8:1 on the background, 5.5:1 on surfaces (WCAG AA)
   --color-border: #e3e8ef;
   --color-border-strong: #d2dae5;
   --color-tint: #e8edf5;
   --color-tint-strong: #d6e0ef;
   --color-danger: #b23e4c;
   --color-danger-soft: #fbeef0;
-  --color-success: #2f8f6a;
+  --color-success: #1f7a57; // 4.6:1 on success-soft, 5.3:1 on surfaces (WCAG AA)
   --color-success-soft: #e4f3ec;
   --color-overlay: rgba(20, 28, 52, 0.3);
 
