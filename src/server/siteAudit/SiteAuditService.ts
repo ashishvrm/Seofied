@@ -40,6 +40,32 @@ export class SiteAuditService {
     return data?.length ? SiteAuditService.toClaim(data[0]) : null;
   }
 
+  /** Swaps a claimed site_audit job for the audit's credentials; null when the audit was stopped first. */
+  async handOffToWorker(jobSecret: string, jobId: string, workerId: string): Promise<ClaimedAudit | null> {
+    const { data, error } = await this.supabase.rpc('job_site_audit_handoff', { p_job_secret: jobSecret, p_job_id: jobId, p_worker: workerId });
+    if (error)
+      throw error.code === '42501'
+        ? new UnauthorizedError('This audit job is not ours to run.')
+        : new UpstreamError('Handing the audit to the worker failed.', error);
+    return data?.length ? SiteAuditService.toClaim(data[0]) : null;
+  }
+
+  /** Puts an audit an editor just started on the worker queue (when jobs run on the worker service). */
+  async queueOnWorker(auditId: string): Promise<void> {
+    const { error } = await this.supabase.rpc('queue_site_audit_run', { p_audit_id: auditId });
+    if (error) throw new UpstreamError('We couldn’t queue the audit.', error);
+  }
+
+  /** For the worker's scheduler: opens the next due scheduled audit and queues it; false when none are due. */
+  async queueNextScheduled(jobSecret: string): Promise<boolean> {
+    const { data, error } = await this.supabase.rpc('job_queue_scheduled_site_audit', { p_job_secret: jobSecret });
+    if (error)
+      throw error.code === '42501'
+        ? new UnauthorizedError('The job secret was rejected.')
+        : new UpstreamError('We couldn’t check for scheduled audits.', error);
+    return data !== null;
+  }
+
   private static toClaim(row: unknown): ClaimedAudit {
     const parsed = claimSchema.safeParse(row);
     if (!parsed.success) throw new UpstreamError('The audit started but its details couldn’t be read.', parsed.error);

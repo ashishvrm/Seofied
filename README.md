@@ -21,6 +21,8 @@ npm run dev                    # http://localhost:3000
 | `GOOGLE_API_KEY`                                                   | PageSpeed Insights for Core Web Vitals in Site health (without it Google rate-limits)      |
 | `GOOGLE_OAUTH_CLIENT_ID`, `GOOGLE_OAUTH_CLIENT_SECRET`             | Real Google sign-in for GA4, Search Console, Business Profile and Ads (see below)          |
 | `LOG_LEVEL`, `LOG_DIR`                                             | Optional server logging settings                                                           |
+| `JOB_EXECUTION`                                                    | `inline` (default) or `worker`: where long jobs like site audits run (see below)           |
+| `WORKER_CONCURRENCY`, `WORKER_ID`                                  | Worker service only: jobs per process (default 4) and a name for its job records           |
 
 ## Sign in
 
@@ -94,6 +96,35 @@ openssl rand -hex 32            # → CRON_SECRET in the deployment's environmen
 insert into private.job_secrets (name, secret_hash)
 values ('cron', encode(extensions.digest('<the same secret>', 'sha256'), 'hex'))
 on conflict (name) do update set secret_hash = excluded.secret_hash, updated_at = now();
+```
+
+### The worker service (large crawls, Google Cloud Run)
+
+Inside the web server a crawl gets about ten minutes. For larger sites, run long jobs on the worker
+service instead: a separate process (`workers/main.ts`) that pulls jobs from the `background_jobs`
+queue. Jobs are claimed with row locks and a lease, so several workers can run side by side and a
+crashed worker's job is picked up again; failures retry with backoff. Like the cron route, the
+worker holds no service key — it presents `CRON_SECRET`, and every queue function checks it.
+
+1. Set `JOB_EXECUTION=worker` on the web app. "Run audit" then queues the audit instead of crawling
+   in the request, and the hourly cron route leaves scheduled audits to the worker.
+2. Run the worker with the app's `NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY`,
+   `CRON_SECRET` (and `GOOGLE_API_KEY` for Core Web Vitals):
+
+```bash
+npm run worker                                   # locally; health check on http://localhost:8080/healthz
+docker build -f workers/Dockerfile -t seofied-worker .
+```
+
+On Google Cloud Run, deploy the image as a service with **CPU always allocated** and at least one
+instance (it polls the queue rather than serving requests), and give it a generous termination
+grace so deploys let running jobs finish or hand them back:
+
+```bash
+gcloud run deploy seofied-worker --image <region>-docker.pkg.dev/<project>/<repo>/seofied-worker \
+  --no-cpu-throttling --min-instances 1 --max-instances 3 --memory 1Gi --timeout 3600 \
+  --set-env-vars JOB_EXECUTION=worker,WORKER_CONCURRENCY=4 \
+  --set-secrets CRON_SECRET=seofied-cron-secret:latest
 ```
 
 ### Google integrations

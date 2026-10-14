@@ -10,8 +10,8 @@ import { PageSpeedClient, PageSpeedQuotaError } from './PageSpeedClient';
 import { SafeHttpClient } from './SafeHttpClient';
 import { CrawlCancelledError, runPool, SiteCrawler, type CrawlResult } from './SiteCrawler';
 
-/** Leaves time inside the route's 800-second limit for PageSpeed and saving. */
-const CRAWL_BUDGET_MS = 10 * 60_000;
+/** Inside the web server: leaves time within the route's 800-second limit for PageSpeed and saving. */
+export const INLINE_CRAWL_BUDGET_MS = 10 * 60_000;
 const PAGE_BATCH = 500;
 const FINDING_BATCH = 2_000;
 /** Each check keeps this many example URLs; its count still covers every page. */
@@ -21,6 +21,13 @@ const PAGES_MEASURED = 3;
 export type ClaimedAudit = { auditId: string; workerToken: string; settings: SiteAuditSettings };
 
 type PageSpeedOutcome = { results: PageSpeedMeasurement[]; status: 'complete' | 'unavailable'; note: string };
+
+export type SiteAuditWorkerOptions = {
+  crawlBudgetMs?: number;
+  /** On the worker service: aborted at shutdown or when the job is taken over. The audit is left for the retry. */
+  signal?: AbortSignal;
+  onProgress?: (crawled: number, discovered: number, message: string) => void;
+};
 
 /**
  * Runs one audit end to end in the background: crawl, Core Web Vitals, checks, score, save. It
@@ -33,6 +40,7 @@ export class SiteAuditWorker {
   constructor(
     private readonly supabase: ServerSupabase,
     private readonly audit: ClaimedAudit,
+    private readonly options: SiteAuditWorkerOptions = {},
   ) {
     this.log = logger.child('siteAudit.worker');
   }
@@ -43,10 +51,15 @@ export class SiteAuditWorker {
     this.log.info('Audit started', { auditId, startUrl: settings.startUrl, maxPages: settings.maxPages });
     try {
       SafeHttpClient.assertFetchable(settings.startUrl);
-      const crawl = await new SiteCrawler(settings, new SafeHttpClient(), this.log, CRAWL_BUDGET_MS).crawl((crawled, discovered, message) =>
-        this.progress(crawled, discovered, message),
+      const crawl = await new SiteCrawler(settings, new SafeHttpClient(), this.log, this.options.crawlBudgetMs ?? INLINE_CRAWL_BUDGET_MS).crawl(
+        (crawled, discovered, message) => this.progress(crawled, discovered, message),
       );
       if (!crawl.pages.size) throw new Error(crawl.blockedByRobots.length ? 'robots.txt blocks the start page.' : 'No pages could be crawled.');
+      const reached = [...crawl.pages.values()].some((page) => page.statusCode > 0);
+      if (!reached)
+        throw new Error(
+          `The site couldn’t be reached: ${(crawl.pages.get(crawl.startUrl)?.failure || 'no response').replace(/\.$/, '')}. Check the address in Settings.`,
+        );
       await this.progress(crawl.pages.size, crawl.pages.size, 'Measuring Core Web Vitals…');
       const pageSpeed = await this.measurePageSpeed(crawl);
       await this.progress(crawl.pages.size, crawl.pages.size, 'Running checks…');
@@ -58,6 +71,10 @@ export class SiteAuditWorker {
         this.log.info('Audit stopped by the team', { auditId });
         return;
       }
+      if (this.options.signal?.aborted && error === this.options.signal.reason) {
+        this.log.info('Audit interrupted; the job will run it again', { auditId });
+        throw error;
+      }
       this.log.error('Audit failed', error, { auditId });
       await this.supabase.rpc('site_audit_worker_fail', {
         p_audit_id: auditId,
@@ -68,6 +85,8 @@ export class SiteAuditWorker {
   }
 
   private async progress(crawled: number, discovered: number, message: string): Promise<void> {
+    this.options.signal?.throwIfAborted();
+    this.options.onProgress?.(crawled, discovered, message);
     const { error } = await this.supabase.rpc('site_audit_worker_progress', {
       p_audit_id: this.audit.auditId,
       p_token: this.audit.workerToken,

@@ -27,6 +27,15 @@ const serverEnvironmentSchema = z.object({
   /** The Google Cloud OAuth client (Web application) used to connect Analytics, Search Console and more. */
   GOOGLE_OAUTH_CLIENT_ID: z.string().trim().optional(),
   GOOGLE_OAUTH_CLIENT_SECRET: z.string().trim().optional(),
+  /**
+   * Where long jobs run. `inline` (default): inside the web server after the response, within the
+   * platform's time limit. `worker`: queued for the worker service (`npm run worker`, Cloud Run).
+   */
+  JOB_EXECUTION: z.enum(['inline', 'worker']).default('inline'),
+  /** Worker service: how many jobs one process runs at once. */
+  WORKER_CONCURRENCY: z.coerce.number().int().min(1).max(32).default(4),
+  /** Worker service: a name for this process in job records (defaults to host and pid). */
+  WORKER_ID: z.string().trim().max(120).optional(),
 });
 
 type ServerEnvironment = z.infer<typeof serverEnvironmentSchema>;
@@ -78,6 +87,18 @@ export class ServerConfig {
   static get googleOAuthClient(): { clientId: string; clientSecret: string } | null {
     const { GOOGLE_OAUTH_CLIENT_ID: clientId, GOOGLE_OAUTH_CLIENT_SECRET: clientSecret } = ServerConfig.environment;
     return clientId && clientSecret ? { clientId, clientSecret } : null;
+  }
+
+  static get runsJobsOnWorker(): boolean {
+    return ServerConfig.environment.JOB_EXECUTION === 'worker';
+  }
+
+  static get workerConcurrency(): number {
+    return ServerConfig.environment.WORKER_CONCURRENCY;
+  }
+
+  static get workerId(): string | undefined {
+    return ServerConfig.environment.WORKER_ID || undefined;
   }
 
   static get logLevel(): LogLevel {

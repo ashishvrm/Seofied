@@ -54,8 +54,9 @@ select is(
      from pg_proc p join pg_namespace n on n.oid = p.pronamespace
     where n.nspname = 'public' and has_function_privilege('anon', p.oid, 'execute')),
   array[
-    'api_client_keywords', 'api_clients', 'claim_scheduled_site_audit', 'job_google_sync_targets',
-    'job_mark_google_connection_failed', 'job_save_google_sync', 'shared_report', 'site_audit_worker_fail',
+    'api_client_keywords', 'api_clients', 'claim_scheduled_site_audit', 'job_claim', 'job_complete', 'job_fail',
+    'job_google_sync_targets', 'job_heartbeat', 'job_mark_google_connection_failed', 'job_queue_scheduled_site_audit', 'job_save_google_sync',
+    'job_site_audit_handoff', 'shared_report', 'site_audit_worker_fail',
     'site_audit_worker_finish', 'site_audit_worker_progress', 'site_audit_worker_save_checks',
     'site_audit_worker_save_page_speed', 'site_audit_worker_save_pages'
   ]::text[],

@@ -1,11 +1,8 @@
+// Generated from the Supabase schema by scripts/db/write-types.mjs. Do not edit by hand.
+
 export type Json = string | number | boolean | null | { [key: string]: Json | undefined } | Json[];
 
 export type Database = {
-  // Allows to automatically instantiate createClient with right options
-  // instead of createClient<Database, { PostgrestVersion: 'XX' }>(URL, KEY)
-  __InternalSupabase: {
-    PostgrestVersion: '14.18';
-  };
   public: {
     Tables: {
       agent_activity: {
@@ -406,6 +403,93 @@ export type Database = {
           },
           {
             foreignKeyName: 'audit_events_workspace_id_fkey';
+            columns: ['workspace_id'];
+            isOneToOne: false;
+            referencedRelation: 'workspaces';
+            referencedColumns: ['id'];
+          },
+        ];
+      };
+      background_jobs: {
+        Row: {
+          attempts: number;
+          client_id: string | null;
+          created_at: string;
+          created_by: string | null;
+          dedupe_key: string | null;
+          finished_at: string | null;
+          id: string;
+          kind: string;
+          last_error: string;
+          lease_expires_at: string | null;
+          max_attempts: number;
+          payload: Json;
+          priority: number;
+          progress: Json;
+          result: Json | null;
+          run_after: string;
+          started_at: string | null;
+          status: string;
+          updated_at: string;
+          worker_id: string | null;
+          workspace_id: string;
+        };
+        Insert: {
+          attempts?: number;
+          client_id?: string | null;
+          created_at?: string;
+          created_by?: string | null;
+          dedupe_key?: string | null;
+          finished_at?: string | null;
+          id?: string;
+          kind: string;
+          last_error?: string;
+          lease_expires_at?: string | null;
+          max_attempts?: number;
+          payload?: Json;
+          priority?: number;
+          progress?: Json;
+          result?: Json | null;
+          run_after?: string;
+          started_at?: string | null;
+          status?: string;
+          updated_at?: string;
+          worker_id?: string | null;
+          workspace_id: string;
+        };
+        Update: {
+          attempts?: number;
+          client_id?: string | null;
+          created_at?: string;
+          created_by?: string | null;
+          dedupe_key?: string | null;
+          finished_at?: string | null;
+          id?: string;
+          kind?: string;
+          last_error?: string;
+          lease_expires_at?: string | null;
+          max_attempts?: number;
+          payload?: Json;
+          priority?: number;
+          progress?: Json;
+          result?: Json | null;
+          run_after?: string;
+          started_at?: string | null;
+          status?: string;
+          updated_at?: string;
+          worker_id?: string | null;
+          workspace_id?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: 'background_jobs_client_id_fkey';
+            columns: ['client_id'];
+            isOneToOne: false;
+            referencedRelation: 'clients';
+            referencedColumns: ['id'];
+          },
+          {
+            foreignKeyName: 'background_jobs_workspace_id_fkey';
             columns: ['workspace_id'];
             isOneToOne: false;
             referencedRelation: 'workspaces';
@@ -2660,9 +2744,18 @@ export type Database = {
         Args: { p_client_id: string; p_key_hash: string };
         Returns: Json;
       };
-      api_clients: { Args: { p_key_hash: string }; Returns: Json };
-      can_edit_client: { Args: { p_client_id: string }; Returns: boolean };
-      cancel_site_audit: { Args: { p_audit_id: string }; Returns: undefined };
+      api_clients: {
+        Args: { p_key_hash: string };
+        Returns: Json;
+      };
+      can_edit_client: {
+        Args: { p_client_id: string };
+        Returns: boolean;
+      };
+      cancel_site_audit: {
+        Args: { p_audit_id: string };
+        Returns: undefined;
+      };
       claim_scheduled_site_audit: {
         Args: { p_job_secret: string };
         Returns: {
@@ -2729,6 +2822,43 @@ export type Database = {
           workspace_id: string;
         }[];
       };
+      job_claim: {
+        Args: {
+          p_job_secret: string;
+          p_kinds: string[];
+          p_lease_seconds?: number;
+          p_limit?: number;
+          p_worker: string;
+        };
+        Returns: {
+          attempts: number;
+          client_id: string;
+          id: string;
+          kind: string;
+          max_attempts: number;
+          payload: Json;
+          workspace_id: string;
+        }[];
+      };
+      job_complete: {
+        Args: {
+          p_job_id: string;
+          p_job_secret: string;
+          p_result?: Json;
+          p_worker: string;
+        };
+        Returns: boolean;
+      };
+      job_fail: {
+        Args: {
+          p_error: string;
+          p_job_id: string;
+          p_job_secret: string;
+          p_retryable?: boolean;
+          p_worker: string;
+        };
+        Returns: string;
+      };
       job_google_sync_targets: {
         Args: { p_job_secret: string; p_limit?: number };
         Returns: {
@@ -2741,9 +2871,23 @@ export type Database = {
           workspace_id: string;
         }[];
       };
+      job_heartbeat: {
+        Args: {
+          p_job_id: string;
+          p_job_secret: string;
+          p_lease_seconds?: number;
+          p_progress?: Json;
+          p_worker: string;
+        };
+        Returns: boolean;
+      };
       job_mark_google_connection_failed: {
         Args: { p_connection_id: string; p_error: string; p_job_secret: string };
         Returns: undefined;
+      };
+      job_queue_scheduled_site_audit: {
+        Args: { p_job_secret: string };
+        Returns: string;
       };
       job_save_google_sync: {
         Args: {
@@ -2754,6 +2898,18 @@ export type Database = {
           p_product: string;
         };
         Returns: undefined;
+      };
+      job_site_audit_handoff: {
+        Args: { p_job_id: string; p_job_secret: string; p_worker: string };
+        Returns: {
+          audit_id: string;
+          settings: Json;
+          worker_token: string;
+        }[];
+      };
+      queue_site_audit_run: {
+        Args: { p_audit_id: string };
+        Returns: string;
       };
       save_google_connection: {
         Args: {

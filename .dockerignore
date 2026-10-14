@@ -1,0 +1,12 @@
+node_modules
+.next
+.next-e2e
+coverage
+e2e
+logs
+.env*
+.git
+supabase
+docs
+public
+*.md
