@@ -1,0 +1,195 @@
+@use 'abstracts' as *;
+
+// Grid
+
+.grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: space('3xl');
+  margin: 0;
+  padding: 0;
+  list-style: none;
+
+  @include below('md') {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+.widget {
+  @include stack(space('sm'));
+  min-width: 0;
+}
+
+.full {
+  grid-column: 1 / -1;
+}
+
+.editing {
+  padding: space('sm');
+  border: 1px dashed $border-strong;
+  border-radius: radius('card');
+}
+
+.toolbar {
+  @include split(space('sm'));
+  flex-wrap: wrap;
+  padding: 0 space('sm');
+}
+
+.toolbarTitle {
+  @include text-label;
+}
+
+.toolbarActions {
+  @include cluster(space('3xs'));
+}
+
+// The + card
+
+.addCard {
+  @include reset-button;
+  @include stack(space('sm'));
+  @include transition(border-color, background-color);
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  min-height: 220px;
+  height: 100%;
+  padding: space('4xl');
+  border: 1.5px dashed $border-strong;
+  border-radius: radius('card');
+  color: $text-muted;
+  text-align: center;
+  cursor: pointer;
+
+  &:hover {
+    border-color: $ink-soft;
+    background: $tint;
+    color: $text;
+
+    .addIcon {
+      background: $ink;
+      color: $on-ink;
+    }
+  }
+
+  @include focus-ring;
+}
+
+.addIcon {
+  @include circle(56px);
+  @include center-content;
+  @include transition(background-color, color);
+  background: $surface-muted;
+  color: $ink;
+  font-size: 30px;
+  font-weight: weight('light');
+  line-height: 1;
+}
+
+.addTitle {
+  color: $ink;
+  font-size: font-size('xl');
+}
+
+.addHint {
+  @include text-caption;
+  max-width: 300px;
+}
+
+// Add widget dialog
+
+.dialog {
+  @include stack(space('2xl'));
+  padding: space('5xl') 30px;
+}
+
+.dialogHeading {
+  @include stack(space('xs'));
+  align-items: flex-start;
+}
+
+.dialogTitle {
+  @include metric(30px, 1.1);
+  margin: 0;
+}
+
+.dialogDescription {
+  @include text-body;
+  margin: 0;
+  color: $text-muted;
+}
+
+.group {
+  @include stack(space('sm'));
+}
+
+.groupTitle {
+  @include text-eyebrow;
+  margin: 0;
+}
+
+.options {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
+  gap: space('sm');
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.option {
+  @include reset-button;
+  @include stack(space('2xs'));
+  @include transition(border-color, background-color);
+  width: 100%;
+  height: 100%;
+  padding: space('lg') space('xl');
+  border: 1px solid $border;
+  border-radius: radius('lg');
+  background: $surface;
+  text-align: left;
+  cursor: pointer;
+
+  &:hover:not(:disabled) {
+    border-color: $ink-soft;
+    background: $tint;
+  }
+
+  @include focus-ring;
+
+  &:disabled {
+    cursor: default;
+    opacity: 0.6;
+  }
+}
+
+.optionTitle {
+  @include cluster(space('xs'));
+  color: $ink;
+  font-size: font-size('base');
+  font-weight: weight('medium');
+}
+
+.optionArrow {
+  margin-left: auto;
+  color: $text-muted;
+  font-size: font-size('xs');
+  font-weight: weight('regular');
+}
+
+.optionDescription {
+  @include text-caption;
+}
+
+.noFunnels {
+  @include surface-inset(space('lg') space('xl'));
+  margin: 0;
+  color: $text-muted;
+  font-size: font-size('base');
+}
+
+.dialogActions {
+  display: flex;
+  justify-content: flex-end;
+}

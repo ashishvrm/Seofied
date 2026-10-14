@@ -15,6 +15,11 @@ export function estimatedVisitsChange(monthlyVolume: number, from: number | null
   return Math.round(monthlyVolume * (clickThroughRate(to) - clickThroughRate(from)));
 }
 
+/** Estimated monthly visits from ranking at a position for a keyword with this search volume. */
+export function estimatedVisits(monthlyVolume: number, position: number | null): number {
+  return Math.round(monthlyVolume * clickThroughRate(position));
+}
+
 export function isOnPageOne(position: number | null): boolean {
   return position !== null && position <= PAGE_SIZE;
 }

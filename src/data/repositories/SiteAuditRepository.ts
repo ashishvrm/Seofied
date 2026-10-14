@@ -2,6 +2,7 @@ import { z } from 'zod';
 import { AUDIT_CATEGORIES, AUDIT_SEVERITIES } from '@/domain/siteAudit/auditChecks';
 import { storedAuditSettingsSchema, type SiteAuditSettings } from '@/domain/siteAudit/auditSettings';
 import { PAGE_SPEED_STRATEGIES, type PageSpeedMeasurement } from '@/domain/siteAudit/coreWebVitals';
+import type { CrawledPageStats } from '@/domain/siteAudit/crawlInsights';
 import type { AuditCheckResult, AuditFinding, AuditPage, AuditPageQuery, SiteAudit } from '@/domain/siteAudit/siteAudit';
 import type { Tables } from '@/lib/supabase/database.types';
 import { SupabaseRepository } from './SupabaseRepository';
@@ -12,6 +13,10 @@ const PAGE_COLUMNS =
   'url, status_code, depth, content_type, title, word_count, response_ms, html_bytes, is_indexable, inlinks, error_count, warning_count, notice_count';
 const AUDIT_HISTORY_LIMIT = 24;
 const FINDINGS_LIMIT = 500;
+const STATS_COLUMNS = 'url, status_code, depth, is_indexable, response_ms, inlinks, word_count, error_count, warning_count';
+/** PostgREST returns at most this many rows per request. */
+const STATS_BATCH = 1000;
+const STATS_MAX_ROWS = 10_000;
 
 type AuditRow = Pick<
   Tables<'site_audits'>,
@@ -154,6 +159,37 @@ export class SiteAuditRepository extends SupabaseRepository {
         noticeCount: row.notice_count,
       })),
     };
+  }
+
+  /** A few columns for every crawled page (in batches), for the crawl insights and the pages export. */
+  async crawlStats(auditId: string): Promise<CrawledPageStats[]> {
+    const stats: CrawledPageStats[] = [];
+    for (let from = 0; from < STATS_MAX_ROWS; from += STATS_BATCH) {
+      const rows = await this.required(
+        'Read crawl stats',
+        this.supabase
+          .from('site_audit_pages')
+          .select(STATS_COLUMNS)
+          .eq('audit_id', auditId)
+          .order('url')
+          .range(from, from + STATS_BATCH - 1),
+      );
+      stats.push(
+        ...rows.map((row) => ({
+          url: row.url,
+          statusCode: row.status_code,
+          depth: row.depth,
+          isIndexable: row.is_indexable,
+          responseMs: row.response_ms,
+          inlinks: row.inlinks,
+          wordCount: row.word_count,
+          errorCount: row.error_count,
+          warningCount: row.warning_count,
+        })),
+      );
+      if (rows.length < STATS_BATCH) break;
+    }
+    return stats;
   }
 
   async pageSpeed(auditId: string): Promise<PageSpeedMeasurement[]> {

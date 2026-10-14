@@ -20,10 +20,18 @@ import {
   type DataTableColumn,
 } from '@/components/ui';
 import { useDatasetQuery } from '@/data/hooks/useDatasetQueries';
+import { DataProvenance } from '@/components/data/DataProvenance/DataProvenance';
+import { useSiteAuditsQuery } from '@/data/hooks/useSiteAuditQueries';
+import { aiVisibilityDataset } from '@/domain/datasets/aiAnswerDatasets';
+import { searchConsoleQueryPagesDataset } from '@/domain/datasets/analyticsDatasets';
 import { pageInventoryDataset, type PageStatus, type PageSummary } from '@/domain/datasets/pageDatasets';
+import { snapshotState, type ProvenanceItem } from '@/domain/datasets/provenance';
+import { withSearchKeywords } from '@/domain/pages/pageKeywords';
+import { reportedAudits } from '@/domain/siteAudit/siteAudit';
 import { overviewTrafficBySectionDataset } from '@/domain/datasets/overviewDatasets';
 import { routes } from '@/domain/navigation/routes';
 import { isSlipping, pageStatusInfo } from '@/domain/pages/pageHealth';
+import { cannibalizedPaths, findCannibalization } from '@/domain/rankings/cannibalization';
 import { formatCompact, formatNumber, pluralize } from '@/lib/format/formatters';
 import { categoryColor } from '@/lib/ui/paletteColor';
 import { useActiveClient } from '../workspace/ActiveClientProvider';
@@ -46,11 +54,40 @@ export function PagesScreen() {
   const trafficQuery = useDatasetQuery(overviewTrafficBySectionDataset, client.id);
   const sections = trafficQuery.data?.value.sections ?? [];
   const totalMonthlyVisits = sections.reduce((total, section) => total + section.monthlyVisits, 0);
+  const inventorySnapshot = useDatasetQuery(pageInventoryDataset, client.id).data;
+  const queryPagesSnapshot = useDatasetQuery(searchConsoleQueryPagesDataset, client.id).data;
+  const aiSnapshot = useDatasetQuery(aiVisibilityDataset, client.id).data;
+  const latestAudit = reportedAudits(useSiteAuditsQuery(client.id).data ?? []).current;
+  const competingQueries = cannibalizedPaths(findCannibalization(queryPagesSnapshot?.value.rows ?? []));
+
+  const provenance: ProvenanceItem[] = [
+    {
+      label: 'Page list & visits',
+      source: 'Google Analytics 4 · landing pages',
+      state: snapshotState(inventorySnapshot),
+      refreshedAt: inventorySnapshot?.refreshedAt,
+    },
+    {
+      label: 'Keywords per page',
+      source: 'Search Console · queries × pages',
+      state: snapshotState(queryPagesSnapshot ?? inventorySnapshot),
+      refreshedAt: (queryPagesSnapshot ?? inventorySnapshot)?.refreshedAt,
+    },
+    { label: 'AI citations', source: 'AI answer tracking', state: snapshotState(aiSnapshot), refreshedAt: aiSnapshot?.refreshedAt },
+    {
+      label: 'Technical issues',
+      source: latestAudit ? `Site audit · ${formatNumber(latestAudit.pagesCrawled)} pages crawled` : 'Site audit',
+      state: latestAudit ? 'live' : 'missing',
+      refreshedAt: latestAudit?.finishedAt,
+    },
+  ];
 
   return (
     <Page>
+      <DataProvenance items={provenance} />
       <DatasetBoundary definition={pageInventoryDataset} ownerId={client.id}>
-        {(inventory) => {
+        {(storedInventory) => {
+          const inventory = { ...storedInventory, items: withSearchKeywords(storedInventory.items, queryPagesSnapshot?.value.rows ?? []) };
           const topVisits = inventory.items.reduce((total, page) => total + page.monthlyVisits, 0);
           const slipping = inventory.items.filter(isSlipping).length;
           return (
@@ -83,7 +120,7 @@ export function PagesScreen() {
                   </Card>
                 ) : null}
               </CardRow>
-              <PageExplorer pages={inventory.items} weeks={inventory.weeks} />
+              <PageExplorer pages={inventory.items} weeks={inventory.weeks} competingQueries={competingQueries} />
             </>
           );
         }}
@@ -92,7 +129,14 @@ export function PagesScreen() {
   );
 }
 
-function PageExplorer({ pages, weeks }: { pages: readonly PageSummary[]; weeks: readonly string[] }) {
+type PageExplorerProps = {
+  pages: readonly PageSummary[];
+  weeks: readonly string[];
+  /** Paths that compete with another page in Google, and for how many queries. */
+  competingQueries: ReadonlyMap<string, number>;
+};
+
+function PageExplorer({ pages, weeks, competingQueries }: PageExplorerProps) {
   const client = useActiveClient();
   const { permissions } = useWorkspace();
   const { addContentIdea, isSaving } = useWorkActions();
@@ -115,7 +159,12 @@ function PageExplorer({ pages, weeks }: { pages: readonly PageSummary[]; weeks: 
       render: (page) => (
         <>
           <span className={styles.path}>{page.path}</span>
-          <span className={styles.section}>{page.section}</span>
+          <span className={styles.section}>
+            {page.section}
+            {competingQueries.has(page.path) ? (
+              <span className={styles.competing}> · competes for {pluralize(competingQueries.get(page.path) ?? 0, 'query', 'queries')}</span>
+            ) : null}
+          </span>
         </>
       ),
     },
@@ -190,6 +239,16 @@ function PageExplorer({ pages, weeks }: { pages: readonly PageSummary[]; weeks: 
             height={160}
           />
           <AiInsight>{pageStatusInfo(selected.status).advice}</AiInsight>
+          {competingQueries.has(selected.path) ? (
+            <div className={styles.competingNote}>
+              <Text variant="caption">
+                Another of your pages competes with this one for {pluralize(competingQueries.get(selected.path) ?? 0, 'query', 'queries')} in Google.
+              </Text>
+              <ButtonLink size="sm" variant="ghost" href={routes.clientScreen(client, 'rankings', { tab: 'cannibalization' })}>
+                See cannibalization →
+              </ButtonLink>
+            </div>
+          ) : null}
           {pageStatusInfo(selected.status).action === 'openFix' ? (
             <ButtonLink variant="primary" href={routes.clientScreen(client, 'audit', selected.issueKey ? { issue: selected.issueKey } : undefined)}>
               Open the fix

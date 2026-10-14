@@ -7,17 +7,3 @@
 .actions {
   @include cluster(space('sm'));
 }
-
-.customize {
-  @include surface-inset(space('lg') space('xl'));
-  display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
-  gap: space('sm');
-}
-
-.section {
-  @include cluster(space('md'));
-  color: $text;
-  font-size: font-size('base');
-  cursor: pointer;
-}

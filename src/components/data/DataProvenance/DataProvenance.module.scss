@@ -1,0 +1,57 @@
+@use 'abstracts' as *;
+
+.strip {
+  @include surface-card(space('lg') space('2xl'));
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: space('md') space('3xl');
+}
+
+.heading {
+  @include text-eyebrow;
+}
+
+.items {
+  display: flex;
+  flex-wrap: wrap;
+  gap: space('md') space('3xl');
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.item {
+  display: flex;
+  align-items: flex-start;
+  gap: space('sm');
+}
+
+.dot {
+  @include circle(8px);
+  flex: none;
+  margin-top: 5px;
+  background: $border-strong;
+
+  .live & {
+    background: $success;
+  }
+
+  .sample & {
+    background: $chart-4;
+  }
+}
+
+.text {
+  @include stack(0);
+}
+
+.label {
+  color: $ink;
+  font-size: font-size('md');
+}
+
+.source {
+  color: $text-muted;
+  font-size: font-size('xs');
+}

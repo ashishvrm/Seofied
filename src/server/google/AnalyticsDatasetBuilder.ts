@@ -1,5 +1,5 @@
 import 'server-only';
-import type { AnalyticsBreakdown, AnalyticsSource, MetricSeries } from '@/domain/datasets/analyticsDatasets';
+import type { AnalyticsBreakdown, AnalyticsSource, MetricSeries, QueryPageRow } from '@/domain/datasets/analyticsDatasets';
 import { formatCompact } from '@/lib/format/formatters';
 import type { GoogleAnalyticsClient, ReportRow, SearchAnalyticsRow, SearchConsoleClient } from './GoogleApiClients';
 
@@ -211,6 +211,25 @@ export async function buildSearchConsoleDataset(client: SearchConsoleClient, sit
     ],
     breakdowns,
     breakdownPeriod: `Last ${BREAKDOWN_MONTHS} months`,
+  };
+}
+
+/** The top query × page pairs for the breakdown period (cannibalization, page keywords). */
+export async function buildSearchConsoleQueryPages(
+  client: SearchConsoleClient,
+  siteUrl: string,
+  window: MonthWindow,
+): Promise<{ period: string; rows: QueryPageRow[] }> {
+  const rows = await client.query(siteUrl, { ...window.breakdownRanges().current, dimensions: ['query', 'page'], rowLimit: 5_000 });
+  return {
+    period: `Last ${BREAKDOWN_MONTHS} months`,
+    rows: rows.map((row) => ({
+      query: row.keys[0] ?? '',
+      page: row.keys[1] ?? '',
+      clicks: row.clicks,
+      impressions: row.impressions,
+      position: round(row.position),
+    })),
   };
 }
 

@@ -16,3 +16,97 @@
 .tags {
   @include cluster(space('2xs'));
 }
+
+.filters {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: space('sm');
+
+  @include below('sm') {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+.keywordCell {
+  @include stack(space('2xs'));
+  min-width: 0;
+}
+
+.meta {
+  @include text-caption;
+}
+
+.tagChip {
+  font-size: font-size('2xs');
+}
+
+.tagEditor {
+  display: inline-flex;
+}
+
+.tagButton {
+  @include reset-button;
+  @include focus-ring;
+  padding: 0 space('xs');
+  border: 1px dashed $border-strong;
+  border-radius: radius('pill');
+  color: $text-muted;
+  font-size: font-size('2xs');
+  line-height: 18px;
+  cursor: pointer;
+
+  &:hover {
+    border-color: $ink-soft;
+    color: $ink;
+  }
+}
+
+.tagPanel {
+  @include stack(space('lg'));
+  padding: space('5xl') 30px;
+}
+
+.tagTitle {
+  @include metric(24px, 1.15);
+  margin: 0;
+}
+
+.tagActions {
+  display: flex;
+  justify-content: flex-end;
+}
+
+.tagSuggestions {
+  @include stack(space('xs'));
+}
+
+.difficulty {
+  @include cluster(space('xs'));
+  color: $ink;
+  font-variant-numeric: tabular-nums;
+}
+
+.difficultyLabel {
+  color: $text-muted;
+  font-size: font-size('xs');
+}
+
+.number {
+  color: $ink;
+  font-variant-numeric: tabular-nums;
+}
+
+.position {
+  @include cluster(space('xs'));
+  justify-content: flex-end;
+}
+
+.positionValue {
+  color: $ink;
+  font-variant-numeric: tabular-nums;
+  font-weight: weight('medium');
+}
+
+.missing {
+  color: $text-muted;
+}

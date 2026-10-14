@@ -67,7 +67,14 @@ export class GoogleAnalyticsClient {
   /** Runs a report; with two date ranges GA4 adds a trailing "dateRange" dimension to every row. */
   async report(
     propertyId: string,
-    request: { dateRanges: { startDate: string; endDate: string }[]; dimensions: string[]; metrics: string[]; limit?: number },
+    request: {
+      dateRanges: { startDate: string; endDate: string }[];
+      dimensions: string[];
+      metrics: string[];
+      limit?: number;
+      /** Keeps only rows whose dimension is one of these values. */
+      onlyValues?: { dimension: string; values: string[] };
+    },
   ): Promise<ReportRow[]> {
     const body = {
       dateRanges: request.dateRanges,
@@ -75,6 +82,9 @@ export class GoogleAnalyticsClient {
       metrics: request.metrics.map((name) => ({ name })),
       limit: request.limit ?? 1000,
       keepEmptyRows: false,
+      ...(request.onlyValues
+        ? { dimensionFilter: { filter: { fieldName: request.onlyValues.dimension, inListFilter: { values: request.onlyValues.values } } } }
+        : {}),
     };
     const parsed = runReportSchema.parse(await googleJson(this.accessToken, `${ANALYTICS_DATA}/${propertyId}:runReport`, { method: 'POST', body }));
     return parsed.rows.map((row) => ({

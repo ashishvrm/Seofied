@@ -37,7 +37,7 @@ export const GET = new ApiRoute({ name: 'jobs.googleSync', auth: 'none', rateLim
     const product = row.product;
     if (!isSyncedGoogleProduct(product)) continue;
     try {
-      const dataset = await sync.fetch({
+      const datasets = await sync.fetch({
         clientId: row.client_id,
         product,
         workspaceId: row.workspace_id,
@@ -50,7 +50,7 @@ export const GET = new ApiRoute({ name: 'jobs.googleSync', auth: 'none', rateLim
         p_job_secret: cronSecret,
         p_client_id: row.client_id,
         p_product: row.product,
-        p_datasets: [dataset],
+        p_datasets: datasets,
         p_error: '',
       });
       synced += 1;

@@ -1,10 +1,31 @@
 import { rankingChangesDataset, rankingKeywordsDataset, rankingOverviewDataset } from '../../../src/domain/datasets/rankingDatasets';
+import { SERP_FEATURES, type SerpFeatureEntry } from '../../../src/domain/rankings/serpFeatures';
 import { DEMO_CLIENT_DATA } from '../prototype/prototypeSampleData';
 import { prototypeTuples } from '../prototype/prototypeTuples';
 import type { DatasetSample } from './AnalyticsDatasetSeed';
 import { seededRandom, trendBetween, weekLabelsEndingToday } from './sampleSeries';
 
 const WEEKS = 13;
+const LOCAL_INTENT = /near me|nyc|new york/;
+
+/**
+ * Plausible results-page features for a keyword: local searches get a local pack, questions get an
+ * AI Overview and People also ask. The client is in a feature it can win from its position.
+ */
+function sampleSerpFeatures(keyword: string, position: number, index: number): SerpFeatureEntry[] {
+  const random = seededRandom(index * 31 + 7);
+  const eligible = SERP_FEATURES.filter((feature) => {
+    if (feature === 'local_pack') return LOCAL_INTENT.test(keyword);
+    if (feature === 'ai_overview' || feature === 'people_also_ask') return random() < 0.75;
+    if (feature === 'featured_snippet') return random() < 0.45;
+    if (feature === 'shopping' || feature === 'top_stories') return false;
+    return random() < 0.3;
+  });
+  return eligible.map((feature) => ({
+    feature,
+    owned: feature === 'sitelinks' ? position <= 3 : position <= 5 && random() < 0.55,
+  }));
+}
 const CARE_SITE = 'care.halcyonhealth.com';
 
 type PrototypeChange = [keyword: string, from: number | null, to: number | null, volume: number, topic: string, cause: string, page: string];
@@ -89,6 +110,8 @@ export function rankingSamples(): DatasetSample[] {
             rankingUrl: fullPath(url),
             monthlyVolume,
             tag,
+            difficulty: Math.round(22 + seededRandom(index * 7 + 3)() * 60),
+            serpFeatures: sampleSerpFeatures(keyword, position, index),
             weeklyPositions: trendBetween(index * 19 + 4, Math.max(1, position + change), position, WEEKS, 0.3).map((value) => Math.max(1, Math.round(value))),
             bestCompetitorWeekly: Array.from({ length: WEEKS }, () => Math.max(1, Math.round(3 + (competitorNoise() - 0.5) * 3))),
           };

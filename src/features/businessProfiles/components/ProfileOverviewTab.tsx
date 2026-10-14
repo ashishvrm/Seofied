@@ -1,17 +1,16 @@
 import { DonutChart, TrendChart } from '@/components/charts';
 import { HeadlineKpiTiles } from '@/components/data/KpiTile/HeadlineKpiTiles';
-import { Card, CardHeader, CardRow, DataTable, ProgressBar, Text, type DataTableColumn } from '@/components/ui';
+import { Card, CardHeader, CardRow, DataTable, EmptyState, ProgressBar, Text, type DataTableColumn } from '@/components/ui';
 import type { AttentionItem, AttentionTab } from '@/domain/businessProfiles/attentionItems';
 import type { BusinessListing } from '@/domain/businessProfiles/businessListings';
-import type { profilePerformanceDataset } from '@/domain/datasets/businessProfileDatasets';
-import type { DatasetValue } from '@/domain/datasets/DatasetDefinition';
+import type { ProfilePerformance } from '@/domain/datasets/businessProfileDatasets';
 import { formatCompact, formatNumber } from '@/lib/format/formatters';
 import styles from './ProfileOverviewTab.module.scss';
 
-type ProfilePerformance = DatasetValue<typeof profilePerformanceDataset>;
-
 type ProfileOverviewTabProps = {
   performance: ProfilePerformance | undefined;
+  /** The location being shown, or null for all locations. */
+  scopeLabel: string | null;
   listings: readonly BusinessListing[];
   attention: readonly AttentionItem[];
   locationName: (locationId: string | null) => string;
@@ -21,7 +20,7 @@ type ProfileOverviewTabProps = {
 const THOUSAND = 1000;
 
 /** How people find the profiles and what they do next, what needs attention, and each listing's health. */
-export function ProfileOverviewTab({ performance, listings, attention, locationName, onOpenTab }: ProfileOverviewTabProps) {
+export function ProfileOverviewTab({ performance, scopeLabel, listings, attention, locationName, onOpenTab }: ProfileOverviewTabProps) {
   const columns: DataTableColumn<BusinessListing>[] = [
     { key: 'name', header: 'Listing', width: 'minmax(200px, 1.6fr)', render: (listing) => <span className={styles.name}>{listing.name}</span> },
     { key: 'location', header: 'Location', width: 'minmax(140px, 1fr)', render: (listing) => locationName(listing.locationId) },
@@ -50,7 +49,7 @@ export function ProfileOverviewTab({ performance, listings, attention, locationN
     <>
       {performance ? (
         <>
-          <HeadlineKpiTiles kpis={performance.kpis} />
+          <HeadlineKpiTiles kpis={scopeLabel ? performance.kpis.map((kpi) => ({ ...kpi, note: scopeLabel })) : performance.kpis} />
           <CardRow>
             <Card grow={1.6} basis={420}>
               <CardHeader title="How people find you · thousands of views" />
@@ -82,6 +81,10 @@ export function ProfileOverviewTab({ performance, listings, attention, locationN
             </Card>
           </CardRow>
         </>
+      ) : scopeLabel ? (
+        <Card>
+          <EmptyState message={`No performance numbers for ${scopeLabel} yet — they arrive with the Business Profile sync.`} />
+        </Card>
       ) : null}
 
       <CardRow align="start">

@@ -7,3 +7,7 @@
 .trackingSummary {
   @include stack(space('2xs'));
 }
+
+.heroActions {
+  @include cluster(space('sm'));
+}

@@ -2,7 +2,7 @@
 
 import { useState } from 'react';
 import { useBusinessListingsQuery, useReviewsQuery } from '@/data/hooks/useBusinessProfileQueries';
-import { useDirectoryListingsQuery } from '@/data/hooks/useCitationQueries';
+import { useDirectoryListingsQuery, useLocationsQuery } from '@/data/hooks/useCitationQueries';
 import { useContentQuery } from '@/data/hooks/useContentQueries';
 import { useDatasetQuery } from '@/data/hooks/useDatasetQueries';
 import { useFunnelsQuery } from '@/data/hooks/useFunnelQueries';
@@ -10,7 +10,7 @@ import { useSiteAuditsQuery } from '@/data/hooks/useSiteAuditQueries';
 import { useTasksQuery } from '@/data/hooks/useTaskQueries';
 import { weightedRating } from '@/domain/businessProfiles/attentionItems';
 import { ratingDistribution } from '@/domain/businessProfiles/reviews';
-import { consistencyScore, countByStatus } from '@/domain/citations/citations';
+import { consistencyScore, countByStatus, type BusinessLocation } from '@/domain/citations/citations';
 import { stageLabel } from '@/domain/content/contentItem';
 import { adOverviewDataset } from '@/domain/datasets/adDatasets';
 import { aiVisibilityDataset } from '@/domain/datasets/aiAnswerDatasets';
@@ -24,51 +24,107 @@ import { FUNNEL_STAGE_KEYS, FUNNEL_STAGE_LABELS } from '@/domain/funnels/funnelM
 import { RankGrid } from '@/domain/local/RankGrid';
 import { periodLabel, periodMonthCount, REPORT_COMPARISON_LABELS, type Report } from '@/domain/reports/report';
 import type { ReportData } from '@/domain/reports/reportData';
-import { reportWidgets } from '@/domain/reports/reportWidgets';
+import { reportWidgets, type ReportWidgetKey } from '@/domain/reports/reportWidgets';
+import type { AnalyticsComparison } from '@/domain/analytics/analyticsRange';
 import type { SiteAudit } from '@/domain/siteAudit/siteAudit';
 import { formatShortDate } from '@/lib/format/formatters';
 import { useFunnelSources } from './funnels/useFunnelSources';
 
 const MAX_LIST_ITEMS = 6;
+const MONTH_MS = 30 * 24 * 3_600_000;
+
+/** Everything the report widgets draw from: datasets for trends and headline numbers, live tables for the rest. */
+export function useReportSources(clientId: string) {
+  const { sources: funnelSources, isLoading: isLoadingFunnelSources } = useFunnelSources(clientId);
+  return {
+    kpis: useDatasetQuery(overviewKpisDataset, clientId).data?.value,
+    visibility: useDatasetQuery(overviewVisibilityTrendDataset, clientId).data?.value,
+    rankings: useDatasetQuery(rankingOverviewDataset, clientId).data?.value,
+    aiAnswers: useDatasetQuery(aiVisibilityDataset, clientId).data?.value,
+    businessProfile: useDatasetQuery(profilePerformanceDataset, clientId).data?.value,
+    rankGrid: useDatasetQuery(rankGridDataset, clientId).data?.value,
+    links: useDatasetQuery(linkProfileDataset, clientId).data?.value,
+    audits: useSiteAuditsQuery(clientId).data,
+    funnels: useFunnelsQuery(clientId).data,
+    funnelSources,
+    isLoadingFunnelSources,
+    ads: useDatasetQuery(adOverviewDataset, clientId).data?.value,
+    reviews: useReviewsQuery(clientId).data,
+    listings: useBusinessListingsQuery(clientId).data,
+    directoryListings: useDirectoryListingsQuery(clientId).data,
+    locations: useLocationsQuery(clientId).data,
+    content: useContentQuery(clientId).data,
+    tasks: useTasksQuery(clientId).data,
+  };
+}
+
+export type ReportSources = ReturnType<typeof useReportSources>;
+
+export type ReportDataOptions = {
+  widgets: ReadonlySet<ReportWidgetKey>;
+  /** How many of the latest months the period covers. */
+  months: number;
+  /** The baseline for changes, or null to leave changes out. */
+  comparison: AnalyticsComparison | null;
+  periodLabel: string;
+  comparisonLabel: string | null;
+  /** When the numbers were taken (fixes "this period" for tasks and audits). */
+  generatedAt: number;
+};
 
 /**
  * The report's data as of now, cut to its period: datasets for trends and headline numbers,
  * live tables for reviews, listings, content and completed work. Only selected widgets are filled.
  */
 export function useReportData(clientId: string, report: Report | undefined): ReportData | null {
-  const kpis = useDatasetQuery(overviewKpisDataset, clientId).data?.value;
-  const visibility = useDatasetQuery(overviewVisibilityTrendDataset, clientId).data?.value;
-  const rankings = useDatasetQuery(rankingOverviewDataset, clientId).data?.value;
-  const aiAnswers = useDatasetQuery(aiVisibilityDataset, clientId).data?.value;
-  const businessProfile = useDatasetQuery(profilePerformanceDataset, clientId).data?.value;
-  const rankGrid = useDatasetQuery(rankGridDataset, clientId).data?.value;
-  const links = useDatasetQuery(linkProfileDataset, clientId).data?.value;
-  const audits = useSiteAuditsQuery(clientId).data;
-  const funnels = useFunnelsQuery(clientId).data;
-  const { sources: funnelSources } = useFunnelSources(clientId);
-  const ads = useDatasetQuery(adOverviewDataset, clientId).data?.value;
-  const reviews = useReviewsQuery(clientId).data;
-  const listings = useBusinessListingsQuery(clientId).data;
-  const directoryListings = useDirectoryListingsQuery(clientId).data;
-  const content = useContentQuery(clientId).data;
-  const tasks = useTasksQuery(clientId).data;
+  const sources = useReportSources(clientId);
   // Captured once so the report doesn't shift while it's open.
   const [generatedAt] = useState(() => Date.now());
-
   if (!report) return null;
-  const widgets = new Set(reportWidgets(report.sections, report.writingStyle));
-  const months = periodMonthCount(report);
-  const recent = <TValue>(values: readonly TValue[]) => values.slice(-months);
   const showsComparison = report.comparison !== 'none';
-  const withoutChange = <TKpi extends { change: number | null }>(items: readonly TKpi[]) =>
-    showsComparison ? [...items] : items.map((kpi) => ({ ...kpi, change: null }));
-
-  const data: ReportData = {
+  const widgets = new Set(reportWidgets(report.sections, report.writingStyle));
+  const data = buildReportData(sources, {
+    widgets,
+    months: periodMonthCount(report),
+    comparison: showsComparison ? 'previous_period' : null,
     periodLabel: periodLabel(report),
     comparisonLabel: showsComparison ? `vs ${REPORT_COMPARISON_LABELS[report.comparison].toLowerCase()}` : null,
-  };
+    generatedAt,
+  });
   if (widgets.has('summary') && report.narrative) data.summary = report.narrative;
   if (widgets.has('nextSteps') && report.nextSteps.length) data.nextSteps = report.nextSteps;
+  return data;
+}
+
+/** Cuts the sources to the period and keeps only the widgets asked for; a widget without data is left out. */
+export function buildReportData(sources: ReportSources, options: ReportDataOptions): ReportData {
+  const {
+    kpis,
+    visibility,
+    rankings,
+    aiAnswers,
+    businessProfile,
+    rankGrid,
+    locations,
+    links,
+    audits,
+    funnels,
+    funnelSources,
+    ads,
+    reviews,
+    listings,
+    directoryListings,
+    content,
+    tasks,
+  } = sources;
+  const { widgets, months, generatedAt } = options;
+  const recent = <TValue>(values: readonly TValue[]) => values.slice(-months);
+  const showsComparison = options.comparison !== null;
+  const withoutChange = <TKpi extends { change: number | null }>(items: readonly TKpi[]) =>
+    showsComparison ? [...items] : items.map((kpi) => ({ ...kpi, change: null }));
+  const periodStart = generatedAt - months * MONTH_MS;
+
+  const data: ReportData = { periodLabel: options.periodLabel, comparisonLabel: options.comparisonLabel };
   if (widgets.has('kpis') && kpis) data.kpis = withoutChange(kpis.items);
   if (widgets.has('visibility') && visibility) {
     data.visibility = {
@@ -110,7 +166,7 @@ export function useReportData(clientId: string, report: Report | undefined): Rep
   if (widgets.has('localGrid') && rankGrid) {
     data.localGrid = {
       rows: rankGrid.scans.map((scan) => ({
-        keyword: scan.keyword,
+        keyword: gridRowLabel(scan.keyword, scan.locationId, locations ?? []),
         topThreeShare: new RankGrid(scan.center, scan.gridSize, scan.spacingMiles, scan.ranks).topThreeShare(),
       })),
     };
@@ -131,7 +187,7 @@ export function useReportData(clientId: string, report: Report | undefined): Rep
         .map((item) => ({ title: item.title, stage: stageLabel(item.stage), score: item.readinessScore })),
     };
   }
-  const healthHistory = completedAuditsSince(audits ?? [], generatedAt - months * 30 * 24 * 3_600_000);
+  const healthHistory = completedAuditsSince(audits ?? [], periodStart);
   if (widgets.has('siteHealth') && healthHistory.length) {
     data.siteHealth = {
       score: healthHistory.at(-1)?.healthScore ?? 0,
@@ -140,7 +196,7 @@ export function useReportData(clientId: string, report: Report | undefined): Rep
     };
   }
   if (widgets.has('funnels') && funnels?.length) {
-    const values = new FunnelMetricValues(funnelSources, months, 'previous_period', generatedAt);
+    const values = new FunnelMetricValues(funnelSources, months, options.comparison ?? 'previous_period', generatedAt);
     const metricFunnels = funnels.filter((funnel) => funnel.kind === 'metrics');
     if (metricFunnels.length) {
       data.funnels = metricFunnels.map((funnel) => {
@@ -176,7 +232,6 @@ export function useReportData(clientId: string, report: Report | undefined): Rep
   }
   if (widgets.has('ads') && ads) data.ads = { organicClicks: ads.monthlyClicks.organic, paidClicks: ads.monthlyClicks.paid };
   if (widgets.has('tasks') && tasks) {
-    const periodStart = generatedAt - months * 30 * 24 * 3_600_000;
     data.tasks = {
       completed: tasks
         .filter((task) => task.completedAt && Date.parse(task.completedAt) >= periodStart)
@@ -185,6 +240,13 @@ export function useReportData(clientId: string, report: Report | undefined): Rep
     };
   }
   return data;
+}
+
+/** "therapist near me · Brooklyn Heights" when the client has several locations; the keyword alone otherwise. */
+function gridRowLabel(keyword: string, locationId: string | null, locations: readonly BusinessLocation[]): string {
+  if (locations.length < 2) return keyword;
+  const location = locationId ? locations.find((candidate) => candidate.id === locationId) : locations[0];
+  return location ? `${keyword} · ${location.name}` : keyword;
 }
 
 /** Completed site audits in the report period, oldest first (site health over time). */

@@ -1,12 +1,15 @@
 import 'server-only';
 import { z } from 'zod';
-import type { AnalyticsSource } from '@/domain/datasets/analyticsDatasets';
-import { ga4Dataset, searchConsoleDataset } from '@/domain/datasets/analyticsDatasets';
+import { ga4Dataset, searchConsoleDataset, searchConsoleQueryPagesDataset } from '@/domain/datasets/analyticsDatasets';
+import type { DatasetDefinition } from '@/domain/datasets/DatasetDefinition';
+import { pageInventoryDataset } from '@/domain/datasets/pageDatasets';
+import type { Json } from '@/lib/supabase/database.types';
 import type { SyncedGoogleProduct } from '@/domain/integrations/googleProducts';
 import { logger, type Logger } from '@/server/logging';
 import { ForbiddenError, NotFoundError, UpstreamError } from '@/server/http/ApiError';
 import type { ServerSupabase } from '@/server/supabase/createServerSupabase';
-import { buildGa4Dataset, buildSearchConsoleDataset, MonthWindow } from './AnalyticsDatasetBuilder';
+import { buildGa4Dataset, buildSearchConsoleDataset, buildSearchConsoleQueryPages, MonthWindow } from './AnalyticsDatasetBuilder';
+import { buildPageInventory } from './PageInventoryBuilder';
 import { GoogleAnalyticsClient, SearchConsoleClient } from './GoogleApiClients';
 import { openGoogleToken } from './GoogleConnectionService';
 import { GoogleAccessRevokedError, GoogleOAuthClient } from './GoogleOAuthClient';
@@ -22,7 +25,8 @@ export type SyncTarget = {
   sealedToken: string;
 };
 
-export type SyncedDataset = { key: string; source: string; data: AnalyticsSource };
+/** A validated dataset as stored: plain JSON (schemas only produce JSON-safe values). */
+export type SyncedDataset = { key: string; source: string; data: Json };
 
 const credentialsSchema = z.object({
   workspace_id: z.uuid(),
@@ -37,17 +41,28 @@ export class GoogleSyncService {
   private readonly log: Logger = logger.child('google.sync');
 
   /** Fetches and builds the dataset for one target (no writes). */
-  async fetch(target: SyncTarget, today = new Date()): Promise<SyncedDataset> {
+  async fetch(target: SyncTarget, today = new Date()): Promise<SyncedDataset[]> {
     const accessToken = await new GoogleOAuthClient().accessToken(openGoogleToken(target.sealedToken, target.workspaceId, target.googleEmail));
     const window = new MonthWindow(today);
     const startedAt = Date.now();
-    const data =
+    const datasets =
       target.product === 'ga4'
-        ? await buildGa4Dataset(new GoogleAnalyticsClient(accessToken), target.propertyId, window)
-        : await buildSearchConsoleDataset(new SearchConsoleClient(accessToken), target.propertyId, window);
-    const definition = target.product === 'ga4' ? ga4Dataset : searchConsoleDataset;
-    this.log.info('Google data fetched', { clientId: target.clientId, product: target.product, durationMs: Date.now() - startedAt });
-    return { key: definition.key, source: definition.source, data: definition.schema.parse(data) };
+        ? await this.analyticsDatasets(new GoogleAnalyticsClient(accessToken), target.propertyId, window, today)
+        : await this.searchDatasets(new SearchConsoleClient(accessToken), target.propertyId, window);
+    this.log.info('Google data fetched', { clientId: target.clientId, product: target.product, datasets: datasets.length, durationMs: Date.now() - startedAt });
+    return datasets;
+  }
+
+  /** GA4: the monthly analytics report and the Pages inventory (landing pages). */
+  private async analyticsDatasets(client: GoogleAnalyticsClient, propertyId: string, window: MonthWindow, today: Date): Promise<SyncedDataset[]> {
+    const [analytics, pages] = await Promise.all([buildGa4Dataset(client, propertyId, window), buildPageInventory(client, propertyId, today)]);
+    return [validated(ga4Dataset, analytics), validated(pageInventoryDataset, pages)];
+  }
+
+  /** Search Console: the monthly search report and the query × page pairs. */
+  private async searchDatasets(client: SearchConsoleClient, siteUrl: string, window: MonthWindow): Promise<SyncedDataset[]> {
+    const [search, queryPages] = await Promise.all([buildSearchConsoleDataset(client, siteUrl, window), buildSearchConsoleQueryPages(client, siteUrl, window)]);
+    return [validated(searchConsoleDataset, search), validated(searchConsoleQueryPagesDataset, queryPages)];
   }
 
   /** "Sync now" by an editor: reads the target, fetches, then writes as that person (row level security applies). */
@@ -70,10 +85,10 @@ export class GoogleSyncService {
     };
     const syncedAt = new Date().toISOString();
     try {
-      const dataset = await this.fetch(target);
+      const datasets = await this.fetch(target);
       const saved = await supabase
         .from('client_datasets')
-        .upsert({ client_id: clientId, key: dataset.key, data: dataset.data, source: dataset.source, refreshed_at: syncedAt });
+        .upsert(datasets.map((dataset) => ({ client_id: clientId, key: dataset.key, data: dataset.data, source: dataset.source, refreshed_at: syncedAt })));
       if (saved.error) throw new UpstreamError('We couldn’t save the synced data.', saved.error);
       await supabase
         .from('client_google_properties')
@@ -92,4 +107,9 @@ export class GoogleSyncService {
       throw thrown;
     }
   }
+}
+
+/** A dataset ready to store, checked against its schema first. */
+function validated(definition: DatasetDefinition, data: unknown): SyncedDataset {
+  return { key: definition.key, source: definition.source, data: definition.schema.parse(data) as Json };
 }

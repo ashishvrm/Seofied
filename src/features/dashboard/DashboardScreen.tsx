@@ -1,40 +1,50 @@
 'use client';
 
-import { useState } from 'react';
-import { HeadlineKpiTiles } from '@/components/data/KpiTile/HeadlineKpiTiles';
+import { useMemo, useState } from 'react';
 import { PeriodPicker } from '@/components/data/PeriodPicker/PeriodPicker';
-import { Accent, ButtonLink, Button, Checkbox, Page, ScreenHero } from '@/components/ui';
+import { Accent, Button, ButtonLink, Page, ScreenHero, Text, useToast } from '@/components/ui';
 import { useBusinessListingsQuery, useReviewRequestsQuery, useReviewsQuery } from '@/data/hooks/useBusinessProfileQueries';
 import { useCitationCampaignsQuery, useDirectoryListingsQuery } from '@/data/hooks/useCitationQueries';
 import { useDatasetQuery } from '@/data/hooks/useDatasetQueries';
 import { useOutreachProspectsQuery } from '@/data/hooks/useOutreachQueries';
 import { useSetting } from '@/data/hooks/useSettingQueries';
 import { activeCampaigns } from '@/domain/analytics/activeCampaigns';
-import { DASHBOARD_SECTION_LABELS, DASHBOARD_SECTIONS, dashboardPreferencesSetting, type DashboardSection } from '@/domain/analytics/analyticsRange';
+import { ANALYTICS_RANGE_LABELS, dashboardPreferencesSetting, rangeMonthCount } from '@/domain/analytics/analyticsRange';
 import { sourceKpis } from '@/domain/analytics/dashboardKpis';
 import { weightedRating } from '@/domain/businessProfiles/attentionItems';
 import { consistencyScore } from '@/domain/citations/citations';
+import { DashboardLayout, dashboardLayoutSetting, dashboardWidgetDefinition, DEFAULT_DASHBOARD_LAYOUT } from '@/domain/dashboard/dashboardWidgets';
 import { aiVisibilityDataset } from '@/domain/datasets/aiAnswerDatasets';
 import { ga4Dataset, searchConsoleDataset } from '@/domain/datasets/analyticsDatasets';
 import { profilePerformanceDataset } from '@/domain/datasets/businessProfileDatasets';
 import type { HeadlineKpi } from '@/domain/datasets/datasetSchemas';
 import { overviewEventsDataset } from '@/domain/datasets/overviewDatasets';
+import { FunnelMetricValues } from '@/domain/funnels/FunnelCalculator';
 import { routes } from '@/domain/navigation/routes';
+import type { ReportWidgetKey } from '@/domain/reports/reportWidgets';
 import type { PaletteColor } from '@/lib/ui/paletteColor';
+import { buildReportData, useReportSources } from '../reports/useReportData';
 import { useActiveClient } from '../workspace/ActiveClientProvider';
 import { useWorkspace } from '../workspace/WorkspaceProvider';
 import { DataSourcesCard } from './components/DataSourcesCard';
-import { CampaignsSection, EventsSection, LocalSection, SearchSection, TrafficSection } from './components/DashboardSections';
+import { AddWidgetDialog } from './widgets/AddWidgetDialog';
+import type { DashboardData } from './widgets/DashboardWidgetContent';
+import { DashboardWidgetGrid } from './widgets/DashboardWidgetGrid';
 import styles from './DashboardScreen.module.scss';
 
-/** Everything for a client in one place: analytics, local, campaigns and events, laid out the way each person likes. */
+/** Everything for a client in one place, as widgets the team arranges: one layout per client, shared by everyone on it. */
 export function DashboardScreen() {
   const client = useActiveClient();
-  const { session } = useWorkspace();
+  const { session, permissions } = useWorkspace();
+  const canEdit = permissions.canEditClientData;
+  const { showToast } = useToast();
   const preferences = useSetting(dashboardPreferencesSetting, session.user.userId);
-  const { range, comparison, hiddenSections } = preferences.value;
+  const { range, comparison } = preferences.value;
+  const layoutSetting = useSetting(dashboardLayoutSetting, client.id);
+  const layout = useMemo(() => new DashboardLayout(layoutSetting.value.widgets), [layoutSetting.value]);
   const [isCustomizing, setIsCustomizing] = useState(false);
-  const shows = (section: DashboardSection) => !hiddenSections.includes(section);
+  const [isAdding, setIsAdding] = useState(false);
+  const [generatedAt] = useState(() => Date.now());
 
   const ga4 = useDatasetQuery(ga4Dataset, client.id).data?.value;
   const searchConsole = useDatasetQuery(searchConsoleDataset, client.id).data?.value;
@@ -47,6 +57,7 @@ export function DashboardScreen() {
   const citationCampaigns = useCitationCampaignsQuery(client.id).data ?? [];
   const reviewRequests = useReviewRequestsQuery(client.id).data ?? [];
   const prospects = useOutreachProspectsQuery(client.id).data ?? [];
+  const reportSources = useReportSources(client.id);
 
   const kpis: HeadlineKpi[] = [
     ...(ga4 ? sourceKpis(ga4, ['sessions', 'conversions', 'revenue'], range, comparison, 'GA4') : []),
@@ -54,8 +65,32 @@ export function DashboardScreen() {
     ...(performance?.kpis.filter((kpi) => kpi.key === 'views' || kpi.key === 'calls') ?? []),
     ...localKpis(listings, directoryListings, aiVisibility?.shareOfVoice, aiVisibility?.change90d),
   ];
+  const months = rangeMonthCount(range);
+  const periodLabel = ANALYTICS_RANGE_LABELS[range];
+  const reportWidgets = new Set(
+    layout.widgets.map((widget) => dashboardWidgetDefinition(widget.type).reportWidget).filter((key): key is ReportWidgetKey => key !== undefined),
+  );
+  const data: DashboardData = {
+    range,
+    comparison,
+    periodLabel,
+    kpis: { items: kpis, colors: kpis.map((kpi) => SOURCE_COLORS[kpi.note] ?? 'chart-3') },
+    ga4,
+    searchConsole,
+    performance,
+    reviews,
+    listings,
+    directoryListings,
+    campaigns: activeCampaigns({ citationCampaigns, reviewRequests, prospects }),
+    events,
+    report: buildReportData(reportSources, { widgets: reportWidgets, months, comparison, periodLabel, comparisonLabel: null, generatedAt }),
+    funnels: reportSources.funnels ?? [],
+    funnelValues: new FunnelMetricValues(reportSources.funnelSources, months, comparison, generatedAt),
+  };
 
   const savePreferences = (changes: Partial<typeof preferences.value>) => preferences.save({ ...preferences.value, ...changes });
+  const saveLayout = (next: DashboardLayout) =>
+    layoutSetting.save(next.toValue(), { onError: () => showToast('We couldn’t save the dashboard layout. Try again.') });
 
   return (
     <Page>
@@ -79,42 +114,41 @@ export function DashboardScreen() {
       >
         <div className={styles.controls}>
           <span className={styles.actions}>
-            <Button size="sm" onClick={() => setIsCustomizing(!isCustomizing)} aria-expanded={isCustomizing}>
-              Customize
-            </Button>
+            {canEdit ? (
+              <Button size="sm" variant={isCustomizing ? 'primary' : 'secondary'} onClick={() => setIsCustomizing(!isCustomizing)} aria-pressed={isCustomizing}>
+                {isCustomizing ? 'Done' : 'Customize'}
+              </Button>
+            ) : null}
+            {isCustomizing ? (
+              <>
+                <Button size="sm" variant="ghost" onClick={() => setIsAdding(true)} disabled={layout.isFull}>
+                  Add widget +
+                </Button>
+                <Button size="sm" variant="ghost" onClick={() => saveLayout(new DashboardLayout(DEFAULT_DASHBOARD_LAYOUT.widgets))}>
+                  Reset to default
+                </Button>
+              </>
+            ) : null}
             <ButtonLink size="sm" href={routes.clientScreen(client, 'reports')}>
               Send & schedule →
             </ButtonLink>
           </span>
+          {isCustomizing ? (
+            <Text variant="caption">Move, resize or remove widgets. Changes save straight away and everyone on {client.name} sees them.</Text>
+          ) : null}
         </div>
-        {isCustomizing ? (
-          <div className={styles.customize}>
-            {DASHBOARD_SECTIONS.map((section) => (
-              <label key={section} className={styles.section}>
-                <Checkbox
-                  checked={shows(section)}
-                  onChange={(isShown) =>
-                    savePreferences({ hiddenSections: isShown ? hiddenSections.filter((hidden) => hidden !== section) : [...hiddenSections, section] })
-                  }
-                  label={DASHBOARD_SECTION_LABELS[section]}
-                />
-                {DASHBOARD_SECTION_LABELS[section]}
-              </label>
-            ))}
-          </div>
-        ) : null}
       </ScreenHero>
 
       <DataSourcesCard listingCount={listings.length} directoryCount={new Set(directoryListings.map((listing) => listing.directoryKey)).size} />
 
-      {shows('kpis') && kpis.length ? <HeadlineKpiTiles kpis={kpis} colors={kpis.map((kpi) => SOURCE_COLORS[kpi.note] ?? 'chart-3')} /> : null}
-      {shows('ga4') && ga4 ? <TrafficSection source={ga4} range={range} comparison={comparison} /> : null}
-      {shows('searchConsole') && searchConsole ? <SearchSection source={searchConsole} range={range} comparison={comparison} /> : null}
-      {shows('local') && (performance || reviews.length || listings.length || directoryListings.length) ? (
-        <LocalSection performance={performance} reviews={reviews} listings={listings} directoryListings={directoryListings} />
-      ) : null}
-      {shows('campaigns') ? <CampaignsSection campaigns={activeCampaigns({ citationCampaigns, reviewRequests, prospects })} /> : null}
-      {shows('events') && events.length ? <EventsSection events={events} /> : null}
+      <DashboardWidgetGrid layout={layout} data={data} isEditing={isCustomizing} onAdd={canEdit ? () => setIsAdding(true) : null} onChange={saveLayout} />
+      <AddWidgetDialog
+        isOpen={isAdding}
+        layout={layout}
+        funnels={data.funnels}
+        onAdd={(type, funnelId) => saveLayout(layout.add(type, funnelId))}
+        onClose={() => setIsAdding(false)}
+      />
     </Page>
   );
 }

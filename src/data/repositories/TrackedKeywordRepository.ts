@@ -32,6 +32,16 @@ export class TrackedKeywordRepository extends SupabaseRepository {
     return rows.map(TrackedKeywordRepository.toTrackedKeyword);
   }
 
+  async updateTags(keywordId: string, tags: readonly string[]): Promise<void> {
+    await this.execute(
+      'Update keyword tags',
+      this.supabase
+        .from('tracked_keywords')
+        .update({ tags: [...tags] })
+        .eq('id', keywordId),
+    );
+  }
+
   async remove(keywordId: string): Promise<void> {
     await this.execute('Stop tracking keyword', this.supabase.from('tracked_keywords').delete().eq('id', keywordId));
   }

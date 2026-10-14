@@ -1,4 +1,5 @@
 import { z } from 'zod';
+import { serpFeatureEntrySchema } from '../rankings/serpFeatures';
 import { clientDataset } from './DatasetDefinition';
 import { appScreenSchema, chartEventSchema } from './datasetSchemas';
 
@@ -41,6 +42,10 @@ const rankedKeywordSchema = z.object({
   tag: z.string(),
   weeklyPositions: z.array(z.number()),
   bestCompetitorWeekly: z.array(z.number()),
+  /** 0–100: how hard page one is, from the rank data provider; null when it doesn't report it. */
+  difficulty: z.number().min(0).max(100).nullable().default(null),
+  /** Features on the results page, and which the client appears in. */
+  serpFeatures: z.array(serpFeatureEntrySchema).default([]),
 });
 
 export type RankedKeyword = z.infer<typeof rankedKeywordSchema>;

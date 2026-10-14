@@ -1,0 +1,41 @@
+@use 'abstracts' as *;
+
+.header {
+  padding: space('3xl') space('4xl') space('md');
+}
+
+.location {
+  @include stack(space('3xs'));
+  min-width: 0;
+}
+
+.name {
+  color: $ink;
+}
+
+.address {
+  @include text-caption;
+  @include truncate;
+}
+
+.share {
+  color: $ink;
+  font-size: font-size('xl');
+  font-variant-numeric: tabular-nums;
+}
+
+.keywords {
+  @include cluster(space('xs') space('md'));
+}
+
+.keyword {
+  @include cluster(space('2xs'));
+  color: $text;
+  font-size: font-size('sm');
+  font-variant-numeric: tabular-nums;
+}
+
+.muted {
+  color: $text-muted;
+  font-size: font-size('sm');
+}

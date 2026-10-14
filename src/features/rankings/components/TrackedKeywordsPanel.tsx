@@ -1,15 +1,40 @@
 'use client';
 
 import { useState } from 'react';
+import { DataProvenance } from '@/components/data/DataProvenance/DataProvenance';
 import { QueryBoundary } from '@/components/data/QueryBoundary';
-import { Badge, Button, ButtonLink, Card, CardRow, DataTable, ProgressBar, Text, TextInput, useToast, type DataTableColumn } from '@/components/ui';
+import { SerpFeatureIcons } from '@/components/data/SerpFeatureIcons/SerpFeatureIcons';
+import {
+  Badge,
+  Button,
+  ButtonLink,
+  Card,
+  CardRow,
+  DataTable,
+  DeltaBadge,
+  FilterChips,
+  ProgressBar,
+  Select,
+  StatusDot,
+  Text,
+  TextInput,
+  useToast,
+  type DataTableColumn,
+} from '@/components/ui';
+import { useDatasetQuery } from '@/data/hooks/useDatasetQueries';
 import { useSetting } from '@/data/hooks/useSettingQueries';
 import { useTrackedKeywordMutations, useTrackedKeywordsQuery } from '@/data/hooks/useTrackedKeywordQueries';
+import { opportunityKeywordsDataset } from '@/domain/datasets/opportunityDatasets';
+import { snapshotState, type ProvenanceItem } from '@/domain/datasets/provenance';
+import { rankingKeywordsDataset } from '@/domain/datasets/rankingDatasets';
 import { routes } from '@/domain/navigation/routes';
+import { difficultyLabel } from '@/domain/opportunities/keywordOpportunity';
 import { keywordLimitSetting } from '@/domain/rankings/rankingSettings';
-import { deviceLabel, frequencyLabel, type TrackedKeyword } from '@/domain/rankings/trackedKeyword';
-import { formatNumber, formatShortDate } from '@/lib/format/formatters';
-import { categoryColor } from '@/lib/ui/paletteColor';
+import { deviceLabel, frequencyLabel } from '@/domain/rankings/trackedKeyword';
+import { trackedKeywordRows, type TrackedKeywordRow } from '@/domain/rankings/trackedKeywordRows';
+import { formatCompact, formatNumber } from '@/lib/format/formatters';
+import { categoryColor, type PaletteColor } from '@/lib/ui/paletteColor';
+import { KeywordTagEditor } from './KeywordTagEditor';
 import { TrackKeywordsForm } from './TrackKeywordsForm';
 import styles from './TrackedKeywordsPanel.module.scss';
 
@@ -22,13 +47,60 @@ type TrackedKeywordsPanelProps = {
   syncedAt: string;
 };
 
-/** The keywords Seofied checks for this client, and the controls to add or remove them. */
+const ALL_TAGS = '__all';
+
+const SORTS = [
+  { value: 'traffic', label: 'Sort: estimated traffic' },
+  { value: 'position', label: 'Sort: best position' },
+  { value: 'volume', label: 'Sort: search volume' },
+  { value: 'difficulty', label: 'Sort: easiest first' },
+  { value: 'keyword', label: 'Sort: keyword A–Z' },
+  { value: 'added', label: 'Sort: recently added' },
+] as const;
+type Sort = (typeof SORTS)[number]['value'];
+
+/** Missing numbers sort last whichever way the column runs. */
+const byNumber = (pick: (row: TrackedKeywordRow) => number | null, direction: 1 | -1) => (first: TrackedKeywordRow, second: TrackedKeywordRow) => {
+  const a = pick(first);
+  const b = pick(second);
+  if (a === null) return b === null ? 0 : 1;
+  if (b === null) return -1;
+  return (a - b) * direction;
+};
+
+const SORTERS: Record<Sort, (first: TrackedKeywordRow, second: TrackedKeywordRow) => number> = {
+  traffic: byNumber((row) => row.estimatedTraffic, -1),
+  position: byNumber((row) => row.position, 1),
+  volume: byNumber((row) => row.monthlyVolume, -1),
+  difficulty: byNumber((row) => row.difficulty, 1),
+  keyword: (first, second) => first.tracked.keyword.localeCompare(second.tracked.keyword),
+  added: (first, second) => second.tracked.createdAt.localeCompare(first.tracked.createdAt),
+};
+
+const DIFFICULTY_COLORS: Record<ReturnType<typeof difficultyLabel>, PaletteColor> = { Easy: 'success', Medium: 'chart-4', Hard: 'danger' };
+
+/** The keywords Seofied checks for this client: where each ranks, how hard and valuable it is, its tags, and the controls to add or remove them. */
 export function TrackedKeywordsPanel({ clientId, canEdit, syncedKeywordCount, syncedAt }: TrackedKeywordsPanelProps) {
   const keywordsQuery = useTrackedKeywordsQuery(clientId);
-  const { add, remove } = useTrackedKeywordMutations(clientId);
+  const rankSnapshot = useDatasetQuery(rankingKeywordsDataset, clientId).data;
+  const researchSnapshot = useDatasetQuery(opportunityKeywordsDataset, clientId).data;
+  const { add, remove, updateTags } = useTrackedKeywordMutations(clientId);
   const limit = useSetting(keywordLimitSetting, clientId).value;
   const { showToast } = useToast();
   const [search, setSearch] = useState('');
+  const [tagFilter, setTagFilter] = useState(ALL_TAGS);
+  const [sort, setSort] = useState<Sort>('traffic');
+
+  const rankState = snapshotState(rankSnapshot);
+  const provenance: ProvenanceItem[] = [
+    {
+      label: 'Positions & SERP features',
+      source: rankState === 'live' ? 'Rank tracking' : 'Needs a rank data provider',
+      state: rankState,
+      refreshedAt: rankSnapshot?.refreshedAt,
+    },
+    { label: 'Difficulty & search volume', source: 'AI keyword research', state: snapshotState(researchSnapshot), refreshedAt: researchSnapshot?.refreshedAt },
+  ];
 
   return (
     <QueryBoundary query={keywordsQuery} loadingMessage="Loading tracked keywords…">
@@ -38,43 +110,126 @@ export function TrackedKeywordsPanel({ clientId, canEdit, syncedKeywordCount, sy
         const tags = [...new Set(keywords.flatMap((keyword) => keyword.tags))].sort();
         const tagColors = new Map(tags.map((tag, index) => [tag, categoryColor(index)]));
         const query = search.trim().toLowerCase();
-        const visible = query
-          ? keywords.filter((keyword) => keyword.keyword.includes(query) || keyword.tags.some((tag) => tag.toLowerCase().includes(query)))
-          : keywords;
+        const rows = trackedKeywordRows(keywords, rankSnapshot?.value.items ?? [], researchSnapshot?.value.items ?? [])
+          .filter((row) => tagFilter === ALL_TAGS || row.tracked.tags.includes(tagFilter))
+          .filter((row) => !query || row.tracked.keyword.includes(query) || row.tracked.tags.some((tag) => tag.toLowerCase().includes(query)))
+          .sort(SORTERS[sort]);
+        const tagOptions = [
+          { value: ALL_TAGS, label: 'All tags', count: keywords.length },
+          ...tags.map((tag) => ({ value: tag, label: tag, count: keywords.filter((keyword) => keyword.tags.includes(tag)).length })),
+        ];
 
-        const columns: DataTableColumn<TrackedKeyword>[] = [
-          { key: 'keyword', header: 'Keyword', width: 'minmax(180px, 2fr)', render: (keyword) => <span className={styles.keyword}>{keyword.keyword}</span> },
+        const columns: DataTableColumn<TrackedKeywordRow>[] = [
           {
-            key: 'tags',
-            header: 'Tags',
-            width: 'minmax(120px, 1fr)',
-            render: (keyword) => (
-              <span className={styles.tags}>
-                {keyword.tags.map((tag) => (
-                  <Badge key={tag} color={tagColors.get(tag)}>
-                    {tag}
-                  </Badge>
-                ))}
+            key: 'keyword',
+            header: 'Keyword',
+            width: 'minmax(220px, 2.4fr)',
+            render: (row) => (
+              <span className={styles.keywordCell}>
+                <span className={styles.keyword}>{row.tracked.keyword}</span>
+                <span className={styles.meta}>
+                  {row.tracked.location} · {deviceLabel(row.tracked.device)} · {frequencyLabel(row.tracked.frequency)}
+                </span>
+                <span className={styles.tags}>
+                  {row.tracked.tags.map((tag) => (
+                    <Badge key={tag} color={tagColors.get(tag)} className={styles.tagChip}>
+                      {tag}
+                    </Badge>
+                  ))}
+                  {canEdit ? (
+                    <KeywordTagEditor
+                      keyword={row.tracked.keyword}
+                      tags={row.tracked.tags}
+                      knownTags={tags}
+                      onChange={(next) =>
+                        updateTags.mutate({ keywordId: row.tracked.id, tags: next }, { onError: () => showToast('We couldn’t save the tags. Try again.') })
+                      }
+                    />
+                  ) : null}
+                </span>
               </span>
             ),
           },
-          { key: 'location', header: 'Location', width: '120px', render: (keyword) => keyword.location },
-          { key: 'device', header: 'Device', width: '70px', render: (keyword) => deviceLabel(keyword.device) },
-          { key: 'checks', header: 'Checks', width: '70px', render: (keyword) => frequencyLabel(keyword.frequency) },
-          { key: 'added', header: 'Added', width: '70px', render: (keyword) => formatShortDate(keyword.createdAt) },
+          {
+            key: 'difficulty',
+            header: 'Difficulty',
+            width: '96px',
+            render: (row) =>
+              row.difficulty === null ? (
+                <span className={styles.missing}>—</span>
+              ) : (
+                <span className={styles.difficulty} title={`${difficultyLabel(row.difficulty)} · ${row.difficultySource ?? ''}`}>
+                  <StatusDot color={DIFFICULTY_COLORS[difficultyLabel(row.difficulty)]} size="sm" />
+                  {Math.round(row.difficulty)}
+                  <span className={styles.difficultyLabel}>{difficultyLabel(row.difficulty)}</span>
+                </span>
+              ),
+          },
+          {
+            key: 'past',
+            header: 'Past',
+            label: 'Position 13 weeks ago',
+            width: '60px',
+            align: 'end',
+            render: (row) =>
+              row.pastPosition === null ? <span className={styles.missing}>—</span> : <span className={styles.number}>#{row.pastPosition}</span>,
+          },
+          {
+            key: 'position',
+            header: 'Current',
+            width: '96px',
+            align: 'end',
+            render: (row) =>
+              row.position === null ? (
+                <span className={styles.missing} title="Not checked yet — needs a rank data provider">
+                  —
+                </span>
+              ) : (
+                <span className={styles.position}>
+                  <span className={styles.positionValue}>#{row.position}</span>
+                  {row.pastPosition !== null ? <DeltaBadge value={row.pastPosition - row.position} /> : null}
+                </span>
+              ),
+          },
+          {
+            key: 'volume',
+            header: 'Volume',
+            width: '72px',
+            align: 'end',
+            render: (row) =>
+              row.monthlyVolume === null ? (
+                <span className={styles.missing}>—</span>
+              ) : (
+                <span className={styles.number}>{formatCompact(row.monthlyVolume)}</span>
+              ),
+          },
+          {
+            key: 'traffic',
+            header: 'Est. traffic',
+            label: 'Estimated visits a month at the current position',
+            width: '84px',
+            align: 'end',
+            render: (row) =>
+              row.estimatedTraffic === null ? (
+                <span className={styles.missing}>—</span>
+              ) : (
+                <span className={styles.number}>{formatCompact(row.estimatedTraffic)}/mo</span>
+              ),
+          },
+          { key: 'serp', header: 'SERP features', width: 'minmax(150px, 1.2fr)', render: (row) => <SerpFeatureIcons features={row.serpFeatures} /> },
           ...(canEdit
             ? [
                 {
                   key: 'remove',
                   header: '',
                   label: 'Remove',
-                  width: '70px',
+                  width: '76px',
                   align: 'end' as const,
-                  render: (keyword: TrackedKeyword) => (
+                  render: (row: TrackedKeywordRow) => (
                     <Button
                       size="sm"
                       variant="ghost"
-                      onClick={() => remove.mutate(keyword.id, { onSuccess: () => showToast(`Stopped tracking “${keyword.keyword}”.`) })}
+                      onClick={() => remove.mutate(row.tracked.id, { onSuccess: () => showToast(`Stopped tracking “${row.tracked.keyword}”.`) })}
                     >
                       Remove
                     </Button>
@@ -103,21 +258,29 @@ export function TrackedKeywordsPanel({ clientId, canEdit, syncedKeywordCount, sy
                   </ButtonLink>
                 </div>
                 <ProgressBar value={(used / limit) * 100} color={used / limit > 0.9 ? 'danger' : 'ink'} thickness="thin" label="Keyword allowance used" />
-                <TextInput
-                  appearance="pill"
-                  value={search}
-                  onChange={(event) => setSearch(event.target.value)}
-                  placeholder="Search tracked keywords or tags"
-                  aria-label="Search tracked keywords"
-                />
+                <DataProvenance items={provenance} label="Where these numbers come from" />
+                <div className={styles.filters}>
+                  <TextInput
+                    appearance="pill"
+                    value={search}
+                    onChange={(event) => setSearch(event.target.value)}
+                    placeholder="Search tracked keywords or tags"
+                    aria-label="Search tracked keywords"
+                  />
+                  <Select size="sm" options={SORTS} value={sort} onChange={setSort} aria-label="Sort tracked keywords" />
+                </div>
+                {tags.length ? <FilterChips options={tagOptions} value={tagFilter} onChange={setTagFilter} label="Filter by tag" /> : null}
+                <Text variant="caption">
+                  Highlighted SERP icons are features this client already appears in; the others are on the results page and open to win.
+                </Text>
               </div>
               <DataTable
                 label="Tracked keywords"
                 columns={columns}
-                rows={visible}
-                rowKey={(keyword) => keyword.id}
-                minWidth={800}
-                emptyMessage={query ? 'No tracked keywords match your search.' : 'No keywords tracked yet — add some on the left.'}
+                rows={rows}
+                rowKey={(row) => row.tracked.id}
+                minWidth={1040}
+                emptyMessage={query || tagFilter !== ALL_TAGS ? 'No tracked keywords match these filters.' : 'No keywords tracked yet — add some on the left.'}
               />
             </Card>
           </CardRow>

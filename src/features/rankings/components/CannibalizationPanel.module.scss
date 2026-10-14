@@ -1,0 +1,82 @@
+@use 'abstracts' as *;
+
+.panel {
+  @include stack(space('xl'));
+}
+
+.queryHeader {
+  @include split(space('md'));
+  flex-wrap: wrap;
+}
+
+.queryTitle {
+  @include cluster(space('sm'));
+}
+
+.query {
+  color: $ink;
+  font-size: font-size('xl');
+}
+
+.queryNumbers {
+  @include text-caption;
+  font-variant-numeric: tabular-nums;
+}
+
+.pages {
+  @include stack(space('md'));
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.page {
+  display: grid;
+  grid-template-columns: minmax(180px, 1.4fr) minmax(120px, 2fr) 150px;
+  align-items: center;
+  gap: space('lg');
+
+  @include below('sm') {
+    grid-template-columns: minmax(0, 1fr);
+    gap: space('2xs');
+  }
+}
+
+.pageName {
+  @include cluster(space('xs'));
+  min-width: 0;
+}
+
+.pageLink {
+  @include truncate;
+  color: $ink;
+  font-size: font-size('base');
+  text-decoration: none;
+
+  &:hover {
+    text-decoration: underline;
+  }
+}
+
+.pageNumbers {
+  color: $text-muted;
+  font-size: font-size('sm');
+  font-variant-numeric: tabular-nums;
+  text-align: right;
+
+  @include below('sm') {
+    text-align: left;
+  }
+}
+
+.advice {
+  @include surface-inset(space('md') space('lg'));
+  margin: 0;
+  color: $text;
+  font-size: font-size('base');
+  line-height: 1.5;
+}
+
+.actions {
+  @include cluster(space('sm'));
+}

@@ -39,3 +39,13 @@
   display: block;
   @include metric(22px);
 }
+
+.competing {
+  color: $danger;
+}
+
+.competingNote {
+  @include surface-inset(space('md') space('lg'));
+  @include stack(space('xs'));
+  align-items: flex-start;
+}

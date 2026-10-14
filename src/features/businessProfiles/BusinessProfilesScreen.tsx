@@ -2,7 +2,7 @@
 
 import { useState } from 'react';
 import { QueryBoundary } from '@/components/data/QueryBoundary';
-import { Accent, Button, Page, ScreenHero, SegmentedControl, Select } from '@/components/ui';
+import { Accent, Button, Page, ScreenHero, SegmentedControl, Select, Text } from '@/components/ui';
 import { useLocationsQuery } from '@/data/hooks/useCitationQueries';
 import {
   useBusinessListingsQuery,
@@ -18,7 +18,7 @@ import { useSetting } from '@/data/hooks/useSettingQueries';
 import { attentionItems, weightedRating } from '@/domain/businessProfiles/attentionItems';
 import { reviewWidgetSetting } from '@/domain/businessProfiles/reviewWidget';
 import type { BusinessLocation } from '@/domain/citations/citations';
-import { profilePerformanceDataset } from '@/domain/datasets/businessProfileDatasets';
+import { performanceForLocation, profilePerformanceDataset } from '@/domain/datasets/businessProfileDatasets';
 import { reviewRatingTrendDataset } from '@/domain/datasets/localDatasets';
 import { pluralize } from '@/lib/format/formatters';
 import { useUrlTab } from '@/lib/hooks/useUrlTab';
@@ -50,6 +50,9 @@ const TABS = [
 ] as const;
 
 const ALL_LOCATIONS = 'all';
+
+/** Tabs whose settings cover the whole client rather than one location. */
+const ALL_LOCATION_TABS = new Set<string>(['auto', 'requests', 'widget']);
 
 /** Profiles, reviews, posts and Q&A for every location in one place, with AI-drafted replies the team approves. */
 export function BusinessProfilesScreen() {
@@ -91,17 +94,21 @@ function BusinessProfiles({ locations }: { locations: BusinessLocation[] }) {
 
   const listings = inScope(listingsQuery.data);
   const reviews = inScope(reviewsQuery.data);
-  const callsKpi = performance?.kpis.find((kpi) => kpi.key === 'calls');
+  const scopedPerformance = performance ? performanceForLocation(performance, locationId) : undefined;
+  const callsKpi = scopedPerformance?.kpis.find((kpi) => kpi.key === 'calls');
 
   return (
     <>
       <ScreenHero
         eyebrow="Business profiles"
-        context={`Google Business Profile · ${pluralize(locations.length, 'location')}`}
+        context={
+          locationId ? `Google Business Profile · ${locationName(locationId)}` : `Google Business Profile · all ${pluralize(locations.length, 'location')}`
+        }
         title={
           callsKpi?.change ? (
             <>
-              Calls from Google are {callsKpi.change > 0 ? 'up' : 'down'} <Accent>{Math.abs(callsKpi.change)}%</Accent> this month.
+              Calls from Google{locationId ? ` to ${locationName(locationId)}` : ''} are {callsKpi.change > 0 ? 'up' : 'down'}{' '}
+              <Accent>{Math.abs(callsKpi.change)}%</Accent> this month.
             </>
           ) : (
             <>
@@ -131,10 +138,14 @@ function BusinessProfiles({ locations }: { locations: BusinessLocation[] }) {
       </IntegrationBanner>
 
       <SegmentedControl options={TABS} value={tab} onChange={openTab} label="Business profiles view" />
+      {locationId && ALL_LOCATION_TABS.has(tab) ? (
+        <Text variant="caption">These settings apply to every location, not only {locationName(locationId)}.</Text>
+      ) : null}
 
       {tab === 'overview' ? (
         <ProfileOverviewTab
-          performance={performance}
+          performance={scopedPerformance ?? undefined}
+          scopeLabel={locationId ? locationName(locationId) : null}
           listings={listings}
           attention={attentionItems({
             reviews,

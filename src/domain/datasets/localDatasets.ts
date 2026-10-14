@@ -3,6 +3,8 @@ import { coordinateSchema } from '../local/localGridTracking';
 import { clientDataset } from './DatasetDefinition';
 
 const gridScanSchema = z.object({
+  /** The business location the grid is centred on; null for scans from before locations were tracked separately. */
+  locationId: z.uuid().nullable().default(null),
   keyword: z.string(),
   scannedAt: z.string(),
   gridSize: z.number().int().positive(),
@@ -14,7 +16,7 @@ const gridScanSchema = z.object({
 
 export type GridScan = z.infer<typeof gridScanSchema>;
 
-/** The latest map-pack scan for each tracked local keyword. */
+/** The latest map-pack scan for each tracked local keyword at each location. */
 export const rankGridDataset = clientDataset(
   'local.rankGrid',
   z.object({ scans: z.array(gridScanSchema).refine((scans) => scans.every((scan) => scan.ranks.length === scan.gridSize * scan.gridSize)) }),

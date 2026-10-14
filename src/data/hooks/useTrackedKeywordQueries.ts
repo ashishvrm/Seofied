@@ -13,7 +13,7 @@ export function useTrackedKeywordsQuery(clientId: string) {
   return useQuery({ queryKey: trackedKeywordsKey(clientId), queryFn: () => repositories.trackedKeywords.listForClient(clientId) });
 }
 
-/** Adding keywords to track (new ones appear first) and removing them. */
+/** Adding keywords to track (new ones appear first), tagging them and removing them. */
 export function useTrackedKeywordMutations(clientId: string) {
   const repositories = useRepositories();
   const queryClient = useQueryClient();
@@ -32,5 +32,12 @@ export function useTrackedKeywordMutations(clientId: string) {
     applyOptimistically: (keywords, keywordId) => keywords.filter((keyword) => keyword.id !== keywordId),
   });
 
-  return { add, remove };
+  const updateTags = useOptimisticListMutation<TrackedKeyword, { keywordId: string; tags: string[] }>({
+    queryKey: key,
+    mutationKey: ['trackedKeywords', 'tags'],
+    mutationFn: ({ keywordId, tags }) => repositories.trackedKeywords.updateTags(keywordId, tags),
+    applyOptimistically: (keywords, { keywordId, tags }) => keywords.map((keyword) => (keyword.id === keywordId ? { ...keyword, tags } : keyword)),
+  });
+
+  return { add, remove, updateTags };
 }

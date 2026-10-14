@@ -1,9 +1,16 @@
 import { z } from 'zod';
 import { aiText } from '../ai/aiSchemas';
+import { userSetting } from '../settings/SettingDefinition';
 import { FUNNEL_STAGE_KEYS, isFunnelMetricKey } from './funnelMetrics';
 
 export const FUNNEL_KINDS = ['metrics', 'search_intent'] as const;
 export type FunnelKind = (typeof FUNNEL_KINDS)[number];
+
+export const FUNNEL_ORIENTATIONS = ['vertical', 'horizontal'] as const;
+export type FunnelOrientation = (typeof FUNNEL_ORIENTATIONS)[number];
+
+/** How each person likes funnels drawn: stacked cards beside a funnel, or columns with drop-off. */
+export const funnelOrientationSetting = userSetting('funnels.orientation', z.enum(FUNNEL_ORIENTATIONS), 'vertical');
 
 export const MAX_FUNNEL_STAGES = 6;
 export const MAX_METRICS_PER_STAGE = 6;

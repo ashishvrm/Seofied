@@ -8,6 +8,7 @@ import { formatNumber } from '@/lib/format/formatters';
 import { useUrlTab } from '@/lib/hooks/useUrlTab';
 import { useActiveClient } from '../workspace/ActiveClientProvider';
 import { useWorkspace } from '../workspace/WorkspaceProvider';
+import { CannibalizationPanel } from './components/CannibalizationPanel';
 import { RankingChanges } from './components/RankingChanges';
 import { RankingsOverview } from './components/RankingsOverview';
 import { TrackedKeywordsPanel } from './components/TrackedKeywordsPanel';
@@ -17,9 +18,10 @@ const TABS = [
   { value: 'overview', label: 'Overview' },
   { value: 'changes', label: 'Gains & losses' },
   { value: 'tracked', label: 'Tracked keywords' },
+  { value: 'cannibalization', label: 'Cannibalization' },
 ] as const;
 
-/** Where the client ranks, what moved and why, and which keywords are tracked. */
+/** Where the client ranks, what moved and why, which keywords are tracked, and where its own pages compete. */
 export function RankingsScreen() {
   const client = useActiveClient();
   const { permissions } = useWorkspace();
@@ -70,6 +72,7 @@ export function RankingsScreen() {
                 syncedAt={refreshedAt}
               />
             ) : null}
+            {tab === 'cannibalization' ? <CannibalizationPanel canEdit={permissions.canEditClientData} /> : null}
           </>
         )}
       </DatasetBoundary>

@@ -72,20 +72,9 @@ export const analyticsViewSetting = userSetting('analytics.savedView', analytics
   comparison: 'previous_period',
 });
 
-export const DASHBOARD_SECTIONS = ['kpis', 'ga4', 'searchConsole', 'local', 'campaigns', 'events'] as const;
-export type DashboardSection = (typeof DASHBOARD_SECTIONS)[number];
-export const DASHBOARD_SECTION_LABELS: Record<DashboardSection, string> = {
-  kpis: 'Headline numbers',
-  ga4: 'Website traffic',
-  searchConsole: 'Search clicks & queries',
-  local: 'Business Profile, reviews & citations',
-  campaigns: 'Active campaigns',
-  events: 'Events',
-};
-
-/** Which dashboard sections each person sees, and the range they last chose. */
+/** The dashboard range and comparison each person last chose (the layout itself is shared per client). */
 export const dashboardPreferencesSetting = userSetting(
   'dashboard.preferences',
-  z.object({ hiddenSections: z.array(z.enum(DASHBOARD_SECTIONS)), range: z.enum(ANALYTICS_RANGES), comparison: z.enum(ANALYTICS_COMPARISONS) }),
-  { hiddenSections: [], range: 'last_month', comparison: 'previous_period' },
+  z.object({ range: z.enum(ANALYTICS_RANGES), comparison: z.enum(ANALYTICS_COMPARISONS) }),
+  { range: 'last_month', comparison: 'previous_period' },
 );

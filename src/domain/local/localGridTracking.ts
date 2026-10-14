@@ -17,7 +17,7 @@ export const coordinateSchema = z.object({ latitude: z.number().min(-90).max(90)
 
 export type Coordinate = z.infer<typeof coordinateSchema>;
 
-const gridTrackingSchema = z.object({
+export const gridTrackingSchema = z.object({
   keywords: z.array(z.string().trim().min(1).max(120)).min(1).max(MAX_GRID_KEYWORDS),
   gridSize: z.literal(GRID_SIZES),
   spacingMiles: z.literal(GRID_SPACINGS_MILES),

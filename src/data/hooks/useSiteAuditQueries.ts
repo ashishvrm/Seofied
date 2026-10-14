@@ -20,6 +20,7 @@ const siteAuditKeys = {
   findings: (clientId: string, auditId: string, checkKey: string) => [...siteAuditKeys.all(clientId), 'findings', auditId, checkKey] as const,
   pages: (clientId: string, auditId: string, query: AuditPageQuery) => [...siteAuditKeys.all(clientId), 'pages', auditId, query] as const,
   pageSpeed: (clientId: string, auditId: string) => [...siteAuditKeys.all(clientId), 'pageSpeed', auditId] as const,
+  crawlStats: (clientId: string, auditId: string) => [...siteAuditKeys.all(clientId), 'crawlStats', auditId] as const,
 };
 
 export function useSiteAuditSettingsQuery(clientId: string) {
@@ -69,6 +70,12 @@ export function useAuditPagesQuery(clientId: string, auditId: string, query: Aud
 export function usePageSpeedQuery(clientId: string, auditId: string) {
   const repositories = useRepositories();
   return useQuery({ queryKey: siteAuditKeys.pageSpeed(clientId, auditId), queryFn: () => repositories.siteAudits.pageSpeed(auditId), staleTime: Infinity });
+}
+
+/** Every crawled page's status, depth, speed, length and links (a finished audit never changes). */
+export function useCrawlStatsQuery(clientId: string, auditId: string) {
+  const repositories = useRepositories();
+  return useQuery({ queryKey: siteAuditKeys.crawlStats(clientId, auditId), queryFn: () => repositories.siteAudits.crawlStats(auditId), staleTime: Infinity });
 }
 
 /** Saving settings, running and stopping audits, and handing a check to the developers as a task. */

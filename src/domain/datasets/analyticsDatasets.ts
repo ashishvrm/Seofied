@@ -44,3 +44,21 @@ export const ga4Dataset = clientDataset('analytics.ga4', analyticsSourceSchema, 
 
 /** Monthly Search Console metrics and breakdowns, synced from the verified properties. */
 export const searchConsoleDataset = clientDataset('analytics.searchConsole', analyticsSourceSchema, 'Google Search Console');
+
+const queryPageRowSchema = z.object({
+  query: z.string(),
+  /** Full URL as Search Console reports it. */
+  page: z.string(),
+  clicks: z.number().nonnegative(),
+  impressions: z.number().nonnegative(),
+  position: z.number().nonnegative(),
+});
+
+export type QueryPageRow = z.infer<typeof queryPageRowSchema>;
+
+/** Which pages Google shows for which queries (the top query × page pairs): drives keyword cannibalization and page keywords. */
+export const searchConsoleQueryPagesDataset = clientDataset(
+  'analytics.searchConsoleQueryPages',
+  z.object({ period: z.string(), rows: z.array(queryPageRowSchema) }),
+  'Google Search Console',
+);

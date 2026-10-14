@@ -23,17 +23,19 @@ type GridTrackingFormProps = {
   draft: GridTracking;
   onDraftChange: (draft: GridTracking) => void;
   monthlyPointLimit: number;
+  /** Points the client's other locations already use each month (the quota is shared). */
+  otherMonthlyPoints?: number;
   isSaving: boolean;
   onSave: () => void;
   onCancel: () => void;
 };
 
 /** Edits what the rank grid scans. The centre can also be moved by clicking the map. */
-export function GridTrackingForm({ draft, onDraftChange, monthlyPointLimit, isSaving, onSave, onCancel }: GridTrackingFormProps) {
+export function GridTrackingForm({ draft, onDraftChange, monthlyPointLimit, otherMonthlyPoints = 0, isSaving, onSave, onCancel }: GridTrackingFormProps) {
   const [newKeyword, setNewKeyword] = useState('');
   const [error, setError] = useState('');
   const monthlyPoints = monthlyGridPoints(draft);
-  const isOverQuota = monthlyPoints > monthlyPointLimit;
+  const isOverQuota = monthlyPoints + otherMonthlyPoints > monthlyPointLimit;
   const update = (changes: Partial<GridTracking>) => onDraftChange({ ...draft, ...changes });
 
   const addKeyword = () => {
@@ -137,7 +139,8 @@ export function GridTrackingForm({ draft, onDraftChange, monthlyPointLimit, isSa
       <div className={styles.footer}>
         <span className={classNames(styles.cost, isOverQuota && styles.overQuota)}>
           {formatNumber(monthlyPoints)} grid points a month ({draft.gridSize * draft.gridSize} points × {draft.keywords.length} keywords ×{' '}
-          {FREQUENCY_LABELS[draft.frequency].toLowerCase()}) · plan allows {formatNumber(monthlyPointLimit)}
+          {FREQUENCY_LABELS[draft.frequency].toLowerCase()}){otherMonthlyPoints ? ` + ${formatNumber(otherMonthlyPoints)} for other locations` : ''} · plan
+          allows {formatNumber(monthlyPointLimit)}
         </span>
         <span className={styles.actions}>
           {isOverQuota ? (

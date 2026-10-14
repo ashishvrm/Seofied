@@ -33,6 +33,21 @@ export const TRACKING_LOCATIONS = ['New York, NY', 'United States', 'Los Angeles
 export const DEFAULT_KEYWORD_LIMIT = 5000;
 export const MAX_KEYWORD_LENGTH = 200;
 
+export const MAX_KEYWORD_TAGS = 8;
+export const MAX_TAG_LENGTH = 40;
+
+/** A tag as stored: trimmed, single-spaced and capped in length. */
+export function normalizeTag(tag: string): string {
+  return tag.trim().replace(/\s+/g, ' ').slice(0, MAX_TAG_LENGTH);
+}
+
+/** Adds a tag unless it's empty, already there (any case) or the keyword has the most it can hold. */
+export function withTag(tags: readonly string[], tag: string): string[] {
+  const normalized = normalizeTag(tag);
+  if (!normalized || tags.length >= MAX_KEYWORD_TAGS || tags.some((existing) => existing.toLowerCase() === normalized.toLowerCase())) return [...tags];
+  return [...tags, normalized];
+}
+
 /** Keywords typed or pasted one per line or comma-separated, lower-cased and de-duplicated. */
 export function parseKeywordList(text: string): string[] {
   const keywords = text

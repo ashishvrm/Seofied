@@ -1,4 +1,4 @@
-import { ga4Dataset, searchConsoleDataset } from '../../../src/domain/datasets/analyticsDatasets';
+import { ga4Dataset, searchConsoleDataset, searchConsoleQueryPagesDataset } from '../../../src/domain/datasets/analyticsDatasets';
 import { DEMO_CLIENT_DATA } from '../prototype/prototypeSampleData';
 import type { DatasetSample } from './AnalyticsDatasetSeed';
 
@@ -117,5 +117,29 @@ export function analyticsSamples(): DatasetSample[] {
         breakdownPeriod: 'Last 4 months',
       },
     },
+    { definition: searchConsoleQueryPagesDataset, value: { period: 'Last 3 months', rows: QUERY_PAGES } },
   ];
 }
+
+const SITE = 'https://halcyonhealth.com';
+
+/**
+ * Query × page pairs as Search Console reports them. A few queries are split across two or three
+ * pages (the anxiety guide vs the blog post, the UTI page vs primary care) so cannibalization shows.
+ */
+const QUERY_PAGES = [
+  { query: 'online therapy for anxiety', page: `${SITE}/therapy/anxiety`, clicks: 6120, impressions: 84000, position: 9.8 },
+  { query: 'online therapy for anxiety', page: `${SITE}/blog/sleep-anxiety`, clicks: 1580, impressions: 29000, position: 14.6 },
+  { query: 'online therapy for anxiety', page: `${SITE}/therapy`, clicks: 720, impressions: 8000, position: 18.2 },
+  { query: 'halcyon health', page: `${SITE}/`, clicks: 6910, impressions: 18000, position: 1.1 },
+  { query: 'uti treatment online', page: `${SITE}/conditions/uti`, clicks: 3960, impressions: 71000, position: 5.1 },
+  { query: 'uti treatment online', page: `${SITE}/primary-care`, clicks: 920, impressions: 25000, position: 9.4 },
+  { query: 'virtual primary care', page: `${SITE}/primary-care`, clicks: 3140, impressions: 52000, position: 8.1 },
+  { query: 'online prescription refill', page: `${SITE}/prescriptions/refill`, clicks: 1780, impressions: 61000, position: 10.2 },
+  { query: 'online prescription refill', page: `${SITE}/primary-care`, clicks: 480, impressions: 27000, position: 13.9 },
+  { query: 'anxiety therapist online', page: `${SITE}/therapy/anxiety`, clicks: 1240, impressions: 22000, position: 7.4 },
+  { query: 'online psychiatrist', page: 'https://care.halcyonhealth.com/psychiatry', clicks: 2210, impressions: 48000, position: 12.7 },
+  { query: 'online psychiatrist', page: `${SITE}/therapy`, clicks: 310, impressions: 9000, position: 21.3 },
+  { query: 'is online therapy covered by insurance', page: `${SITE}/insurance`, clicks: 860, impressions: 19000, position: 6.8 },
+  { query: 'sleep anxiety tips', page: `${SITE}/blog/sleep-anxiety`, clicks: 410, impressions: 15000, position: 11.5 },
+];

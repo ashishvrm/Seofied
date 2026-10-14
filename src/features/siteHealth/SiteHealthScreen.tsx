@@ -33,6 +33,7 @@ import { useActiveClient } from '../workspace/ActiveClientProvider';
 import { useWorkspace } from '../workspace/WorkspaceProvider';
 import type { CheckActions } from './components/AuditCheckRow';
 import { AuditHistoryTab } from './components/AuditHistoryTab';
+import { AuditInsightsTab } from './components/AuditInsightsTab';
 import { AuditIssuesTab } from './components/AuditIssuesTab';
 import { AuditOverviewTab } from './components/AuditOverviewTab';
 import { AuditPagesTab } from './components/AuditPagesTab';
@@ -44,6 +45,7 @@ import styles from './SiteHealthScreen.module.scss';
 const TABS = [
   { value: 'overview', label: 'Overview' },
   { value: 'issues', label: 'Issues' },
+  { value: 'insights', label: 'Insights & exports' },
   { value: 'pages', label: 'Crawled pages' },
   { value: 'vitals', label: 'Core Web Vitals' },
   { value: 'history', label: 'History' },
@@ -371,6 +373,19 @@ function AuditResults({ clientId, audit, previous, audits, ignoredChecks, tab, o
           previousChecks={previous ? previousChecks : null}
           initialCheckKey={focusedCheck}
           actions={actions}
+        />
+      ) : null}
+      {tab === 'insights' ? (
+        <AuditInsightsTab
+          clientId={clientId}
+          audit={audit}
+          previous={previous}
+          checks={visible}
+          previousChecks={previous ? previousChecks : null}
+          onOpenCheck={(checkKey) => {
+            setFocusedCheck(checkKey);
+            onOpenTab('issues');
+          }}
         />
       ) : null}
       {tab === 'pages' ? <AuditPagesTab clientId={clientId} auditId={audit.id} /> : null}

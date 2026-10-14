@@ -2,7 +2,7 @@
 
 import { useToast } from '@/components/ui';
 import { useCitationMutations } from '@/data/hooks/useCitationQueries';
-import type { CampaignStatus, DirectoryListing, LocationDetails, NewCitationCampaign } from '@/domain/citations/citations';
+import type { BusinessLocation, CampaignStatus, DirectoryListing, LocationDetails, NewCitationCampaign } from '@/domain/citations/citations';
 import { needsFix } from '@/domain/citations/citations';
 import { directoryOf } from '@/domain/citations/directoryCatalog';
 import { pluralize } from '@/lib/format/formatters';
@@ -35,13 +35,13 @@ export function useCitationActions() {
     });
   };
 
-  const saveLocation = (details: LocationDetails, existing: { locationId: string } | { position: number }, onSaved: () => void) => {
+  const saveLocation = (details: LocationDetails, existing: { locationId: string } | { position: number }, onSaved: (saved: BusinessLocation) => void) => {
     const callbacks = {
-      onSuccess: () => {
+      onSuccess: (saved: BusinessLocation) => {
         showToast(
           'locationId' in existing ? 'Master details saved. Fixes use them from now on.' : `${details.name} added. Start a build campaign to get it listed.`,
         );
-        onSaved();
+        onSaved(saved);
       },
       onError: failed,
     };

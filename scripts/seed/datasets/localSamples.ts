@@ -1,11 +1,18 @@
 import { marketRanksDataset, rankGridDataset, reviewRatingTrendDataset } from '../../../src/domain/datasets/localDatasets';
+import { SeedIds } from '../SeedContext';
 import type { DatasetSample } from './AnalyticsDatasetSeed';
 
 const MONTHS = ['Oct', 'Nov', 'Dec', 'Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep'];
 const KEYWORDS = ['online doctor', 'urgent care near me', 'therapist near me'];
 const GRID_SIZE = 7;
 const SPACING_MILES = 1;
-const MIDTOWN = { latitude: 40.754, longitude: -73.984 };
+/** Each sample location's clinic (the order of DEMO_CLIENT_DATA.LOCS) and how quickly its ranks fade with distance. */
+const LOCATION_GRIDS = [
+  { center: { latitude: 40.754, longitude: -73.984 }, falloff: 1 },
+  { center: { latitude: 40.6935, longitude: -73.991 }, falloff: 1.35 },
+  { center: { latitude: 30.2672, longitude: -97.7431 }, falloff: 0.8 },
+  { center: { latitude: 51.5215, longitude: -0.0857 }, falloff: 1.7 },
+];
 const NOT_IN_TOP_TWENTY = 21;
 
 /** The prototype's deterministic pseudo-random sequence, so sample grids look the same every seed. */
@@ -18,14 +25,14 @@ function seededRandom(seed: number): () => number {
 }
 
 /** Ranks get worse with distance from the clinic; each keyword falls off at a different rate. */
-function sampleRanks(keywordIndex: number): (number | null)[] {
-  const random = seededRandom(keywordIndex * 41 + 7 + GRID_SIZE);
+function sampleRanks(keywordIndex: number, locationIndex: number, falloff: number): (number | null)[] {
+  const random = seededRandom(keywordIndex * 41 + 7 + GRID_SIZE + locationIndex * 101);
   const middle = (GRID_SIZE - 1) / 2;
   const ranks: (number | null)[] = [];
   for (let row = 0; row < GRID_SIZE; row++) {
     for (let column = 0; column < GRID_SIZE; column++) {
       const distance = Math.hypot(column - middle + (keywordIndex === 1 ? 1 : 0), row - middle) * SPACING_MILES;
-      const rank = Math.max(1, Math.round(1 + distance * (2.2 + keywordIndex * 1.3) + (random() - 0.4) * 3));
+      const rank = Math.max(1, Math.round(1 + distance * (2.2 + keywordIndex * 1.3) * falloff + (random() - 0.4) * 3));
       ranks.push(rank >= NOT_IN_TOP_TWENTY ? null : rank);
     }
   }
@@ -34,18 +41,22 @@ function sampleRanks(keywordIndex: number): (number | null)[] {
 
 /** Halcyon Health's local rankings, listings and ratings, from the prototype's Local screen. */
 export function localSamples(): DatasetSample[] {
+  const ids = new SeedIds();
   return [
     {
       definition: rankGridDataset,
       value: {
-        scans: KEYWORDS.map((keyword, index) => ({
-          keyword,
-          scannedAt: '2026-09-29T06:00:00Z',
-          gridSize: GRID_SIZE,
-          spacingMiles: SPACING_MILES,
-          center: MIDTOWN,
-          ranks: sampleRanks(index),
-        })),
+        scans: LOCATION_GRIDS.flatMap(({ center, falloff }, locationIndex) =>
+          KEYWORDS.map((keyword, index) => ({
+            locationId: ids.locationId(locationIndex),
+            keyword,
+            scannedAt: '2026-09-29T06:00:00Z',
+            gridSize: GRID_SIZE,
+            spacingMiles: SPACING_MILES,
+            center,
+            ranks: sampleRanks(index, locationIndex, falloff),
+          })),
+        ),
       },
     },
     {
