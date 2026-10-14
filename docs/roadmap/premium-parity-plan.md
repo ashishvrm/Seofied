@@ -96,7 +96,7 @@ log parsing, PDF rendering and mention polling need long-running workers.
       Queues: `crawl`, `render`, `serp`, `backlinks`, `mentions`, `reports`, `logs`, `social`, `email`.
 - [ ] **Scheduler:** `pg_cron` enqueues due work (replaces most Vercel cron entries; keep Vercel cron as a heartbeat).
 - [ ] **Worker service:** one Node/TypeScript container image, same repo (`/workers`), shares `src/domain` code.
-      Hosted on Fly.io / Railway / Cloud Run ⚠ DECISION D2. Horizontally scaled per queue.
+      Hosted on **Google Cloud Run** (D2 decided). Horizontally scaled per queue.
       Includes Playwright Chromium for render + PDF.
 - [ ] **DB access from workers:** dedicated Postgres role + `SECURITY DEFINER` RPCs gated by job secret (extends the
       existing `createJobSupabase` / `private.job_secrets` pattern). Still no service-role key in the Next.js app.
@@ -879,19 +879,19 @@ Kept out of scope for now; revisit after the 12 modules.
 
 ## 17. Open decisions
 
-| ID  | Decision                                                                                                                                | Recommendation                                                                            |
-| --- | --------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------- |
-| D1  | SERP & backlink fallback provider — earlier answer was "no DataForSEO"; Semrush API has no raw SERP endpoint for our own daily tracking | Allow DataForSEO (or SerpApi) **for SERP only**; Semrush for everything else              |
-| D2  | Worker hosting                                                                                                                          | Fly.io (simple, global, cheap) or Google Cloud Run                                        |
-| D3  | Traffic data                                                                                                                            | Our organic estimate first; Semrush Trends API later                                      |
-| D4  | First log connectors                                                                                                                    | Upload + Cloudflare Logpush + S3                                                          |
-| D5  | Mention sources budget                                                                                                                  | Free sources first (GDELT, HN, Bluesky, RSS) + Reddit; X later                            |
-| D6  | Email provider                                                                                                                          | Resend                                                                                    |
-| D7  | Error tracking                                                                                                                          | Sentry                                                                                    |
-| D8  | Is social media core? Which networks first?                                                                                             | Yes but last; LinkedIn + Facebook/Instagram first                                         |
-| D9  | Client portal with logins                                                                                                               | Yes, viewer seats free for client users                                                   |
-| D10 | SSO vendor                                                                                                                              | WorkOS if selling to enterprise soon (SCIM + self-serve); Supabase SAML if cost-sensitive |
-| D11 | Billing                                                                                                                                 | Stripe Billing                                                                            |
+| ID  | Decision                                                                                                                                | Recommendation                                                                             |
+| --- | --------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------ |
+| D1  | SERP & backlink fallback provider — earlier answer was "no DataForSEO"; Semrush API has no raw SERP endpoint for our own daily tracking | ✅ **Decided 2026-10-14:** DataForSEO for SERP/rank data only; Semrush for everything else |
+| D2  | Worker hosting                                                                                                                          | ✅ **Decided 2026-10-14:** Google Cloud Run                                                |
+| D3  | Traffic data                                                                                                                            | Our organic estimate first; Semrush Trends API later                                       |
+| D4  | First log connectors                                                                                                                    | Upload + Cloudflare Logpush + S3                                                           |
+| D5  | Mention sources budget                                                                                                                  | Free sources first (GDELT, HN, Bluesky, RSS) + Reddit; X later                             |
+| D6  | Email provider                                                                                                                          | Resend                                                                                     |
+| D7  | Error tracking                                                                                                                          | Sentry                                                                                     |
+| D8  | Is social media core? Which networks first?                                                                                             | ✅ **Decided 2026-10-14:** core, built last; LinkedIn + Facebook/Instagram first           |
+| D9  | Client portal with logins                                                                                                               | Yes, viewer seats free for client users                                                    |
+| D10 | SSO vendor                                                                                                                              | ✅ **Decided 2026-10-14:** WorkOS (SSO + SCIM + admin portal)                              |
+| D11 | Billing                                                                                                                                 | Stripe Billing                                                                             |
 
 ---
 
