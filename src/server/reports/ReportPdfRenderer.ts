@@ -1,6 +1,6 @@
 import 'server-only';
-import { chromium, type Browser } from 'playwright-core';
 import { escapeHtml } from '@/lib/html/escapeHtml';
+import { HeadlessBrowser } from '@/server/browser/HeadlessBrowser';
 import type { Logger } from '@/server/logging';
 
 const NAVIGATION_TIMEOUT_MS = 60_000;
@@ -16,16 +16,17 @@ export interface ReportPdfRendering {
  * footer carrying the brand and page numbers. One browser is shared across jobs and closed with the worker.
  */
 export class ReportPdfRenderer implements ReportPdfRendering {
-  private browser: Promise<Browser> | null = null;
-  private isClosing = false;
+  private readonly browser: HeadlessBrowser;
 
   constructor(
     private readonly appUrl: string,
-    private readonly log: Logger,
-  ) {}
+    log: Logger,
+  ) {
+    this.browser = new HeadlessBrowser(log);
+  }
 
   async render(shareToken: string, brand: string): Promise<Buffer> {
-    const browser = await this.launch();
+    const browser = await this.browser.get();
     const context = await browser.newContext({ viewport: { width: 1100, height: 1400 } });
     try {
       const page = await context.newPage();
@@ -46,22 +47,7 @@ export class ReportPdfRenderer implements ReportPdfRendering {
     }
   }
 
-  async close(): Promise<void> {
-    this.isClosing = true;
-    const browser = await this.browser?.catch(() => null);
-    this.browser = null;
-    await browser?.close();
-  }
-
-  private launch(): Promise<Browser> {
-    // Containers give /dev/shm only 64 MB, which crashes Chromium on long pages; use /tmp instead.
-    this.browser ??= chromium.launch({ headless: true, args: ['--disable-dev-shm-usage'] }).then((browser) => {
-      browser.on('disconnected', () => {
-        this.browser = null;
-        if (!this.isClosing) this.log.warn('The PDF browser closed unexpectedly; it will start again for the next job');
-      });
-      return browser;
-    });
-    return this.browser;
+  close(): Promise<void> {
+    return this.browser.close();
   }
 }

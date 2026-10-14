@@ -87,6 +87,7 @@ export class SiteAuditRepository extends SupabaseRepository {
       respect_robots: settings.respectRobots,
       include_subdomains: settings.includeSubdomains,
       check_external_links: settings.checkExternalLinks,
+      render_javascript: settings.renderJavascript,
       include_patterns: settings.includePatterns,
       exclude_patterns: settings.excludePatterns,
       schedule: settings.schedule,

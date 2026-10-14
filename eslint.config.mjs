@@ -31,6 +31,7 @@ const eslintConfig = defineConfig([
     'coverage/**',
     'e2e/.report/**',
     'e2e/.results/**',
+    'e2e/.tools/**',
   ]),
 ]);
 

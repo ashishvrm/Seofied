@@ -434,6 +434,55 @@ export const AUDIT_CHECKS = [
     why: 'Invalid hreflang is ignored, so the wrong language version may show.',
     howToFix: ['Use ISO 639-1 language codes, optionally with a region (en, en-gb, x-default).'],
   },
+  // JavaScript rendering (audits with "Render JavaScript" on)
+  {
+    key: 'javascript_changes_robots',
+    title: 'JavaScript changes whether the page can be indexed',
+    severity: 'error',
+    category: 'crawlability',
+    why: 'Google reads the robots meta tag in the raw HTML first; a noindex that JavaScript adds or removes is applied late or not at all.',
+    howToFix: ['Put the final robots meta tag in the HTML the server sends.', 'Don’t add or remove noindex from client-side code.'],
+  },
+  {
+    key: 'javascript_changes_canonical',
+    title: 'JavaScript changes the canonical URL',
+    severity: 'error',
+    category: 'crawlability',
+    why: 'Conflicting canonicals in the raw and rendered page leave Google to guess which URL to index.',
+    howToFix: ['Send the final canonical link in the server HTML.', 'Remove client-side code that rewrites it.'],
+  },
+  {
+    key: 'content_needs_javascript',
+    title: 'Most of the text only appears after JavaScript runs',
+    severity: 'warning',
+    category: 'content',
+    why: 'Google renders JavaScript later and not always; other search engines and AI crawlers often don’t at all, so the content may be missed.',
+    howToFix: ['Render the main content on the server (SSR or static generation).', 'Keep at least the headline and key copy in the initial HTML.'],
+  },
+  {
+    key: 'links_need_javascript',
+    title: 'Links only appear after JavaScript runs',
+    severity: 'warning',
+    category: 'links',
+    why: 'Crawlers that don’t run JavaScript can’t follow these links, so linked pages are found late or never.',
+    howToFix: ['Output navigation and in-content links as <a href> in the server HTML.', 'Avoid links that only exist as click handlers.'],
+  },
+  {
+    key: 'javascript_errors',
+    title: 'Pages log JavaScript errors',
+    severity: 'notice',
+    category: 'performance',
+    why: 'Script errors can stop content or links from rendering, for visitors and for Google alike.',
+    howToFix: ['Open the page with the browser console and fix the errors listed.', 'Check that scripts load from addresses crawlers can reach.'],
+  },
+  {
+    key: 'javascript_render_failed',
+    title: 'Pages couldn’t be rendered with JavaScript',
+    severity: 'notice',
+    category: 'crawlability',
+    why: 'The audit fell back to the raw HTML for these pages; Google’s renderer may struggle with them too.',
+    howToFix: ['Check the page loads within 20 seconds without errors.', 'Make sure scripts don’t depend on login, cookies or blocked hosts.'],
+  },
 ] as const satisfies readonly AuditCheckDefinition[];
 
 export type AuditCheckKey = (typeof AUDIT_CHECKS)[number]['key'];

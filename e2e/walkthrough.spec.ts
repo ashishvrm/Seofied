@@ -116,3 +116,17 @@ test('reports: delivery schedule with history', async ({ page }, testInfo) => {
   await shot(page, 'report-schedule', theme);
   await page.keyboard.press('Escape');
 });
+
+test('site health: crawl settings with JavaScript rendering and large limits', async ({ page }, testInfo) => {
+  const theme = String(testInfo.project.metadata.theme);
+  await page.goto(`${client}/audit`);
+  await page
+    .getByRole('button', { name: /settings/i })
+    .first()
+    .click();
+  const dialog = page.getByRole('dialog');
+  await expect(dialog.getByRole('switch', { name: 'Render JavaScript, as Google does' })).toBeVisible();
+  await expect(dialog.getByRole('combobox').first().locator('option', { hasText: '50,000 pages' })).toHaveCount(1);
+  await shot(page, 'audit-settings', theme);
+  await page.keyboard.press('Escape');
+});

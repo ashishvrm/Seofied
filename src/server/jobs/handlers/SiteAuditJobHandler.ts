@@ -1,5 +1,6 @@
 import 'server-only';
 import { z } from 'zod';
+import type { PageRenderer } from '@/server/siteAudit/ChromiumPageRenderer';
 import { SiteAuditService } from '@/server/siteAudit/SiteAuditService';
 import { SiteAuditWorker } from '@/server/siteAudit/SiteAuditWorker';
 import type { ServerSupabase } from '@/server/supabase/createServerSupabase';
@@ -20,6 +21,7 @@ export class SiteAuditJobHandler implements JobHandler {
     private readonly supabase: ServerSupabase,
     private readonly jobSecret: string,
     private readonly workerId: string,
+    private readonly renderer: PageRenderer | undefined = undefined,
     private readonly crawlBudgetMs = WORKER_CRAWL_BUDGET_MS,
   ) {}
 
@@ -30,6 +32,7 @@ export class SiteAuditJobHandler implements JobHandler {
     if (!audit) return { auditId: payload.data.auditId, skipped: 'The audit was stopped before the worker started it.' };
     await new SiteAuditWorker(this.supabase, audit, {
       crawlBudgetMs: this.crawlBudgetMs,
+      renderer: this.renderer,
       signal: context.signal,
       onProgress: (crawled, discovered, message) => context.reportProgress({ crawled, discovered, message }),
     }).run();

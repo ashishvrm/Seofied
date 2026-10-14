@@ -27,6 +27,7 @@ const page = (url: string, overrides: Partial<CrawledPage> & { html?: string } =
     isCompressed: true,
     hasHsts: true,
     redirectUrl: '',
+    rendering: null,
     facts: statusCode >= 200 && statusCode < 300 ? analyzer.analyze(markup ?? html(), url, { xRobotsTag: '' }) : null,
     ...rest,
   };
@@ -152,5 +153,55 @@ describe('AuditCheckRunner', () => {
     const result = crawl([page(START), page('https://example.com/gone', { statusCode: 404 })]);
     const tallies = AuditCheckRunner.tallies(result, run(result));
     expect(tallies.find((tally) => tally.url === 'https://example.com/gone')?.issues).toEqual([{ severity: 'error', category: 'crawlability' }]);
+  });
+});
+
+describe('AuditCheckRunner · JavaScript rendering', () => {
+  const rendered = (url: string, markup: string, raw: Partial<CrawledPage['rendering'] & object>) =>
+    page(url, {
+      html: markup,
+      rendering: {
+        rawWordCount: 400,
+        rawLinkCount: 10,
+        rawCanonicalUrl: '',
+        rawIsNoindex: false,
+        consoleErrors: 0,
+        firstConsoleError: '',
+        failedRequests: 0,
+        renderMs: 900,
+        error: '',
+        ...raw,
+      },
+    });
+
+  it('flags content, links, canonicals and robots that only JavaScript provides', () => {
+    const links = Array.from({ length: 12 }, (_, index) => `<a href="/p${index}">p${index}</a>`).join('');
+    const result = crawl([
+      page(START),
+      rendered('https://example.com/spa', html({ words: 400 }).replace('</body>', `${links}</body>`), { rawWordCount: 20, rawLinkCount: 1 }),
+      rendered('https://example.com/canonical', html({ extraHead: '<link rel="canonical" href="https://example.com/other">' }), {}),
+      rendered('https://example.com/noindex', html({ extraHead: '<meta name="robots" content="noindex">' }), {}),
+      rendered('https://example.com/errors', html(), { consoleErrors: 2, firstConsoleError: 'Uncaught TypeError: x is undefined' }),
+      rendered('https://example.com/broken', html(), { error: 'Timeout 20000ms exceeded' }),
+    ]);
+    expect(urlsFor(result, 'content_needs_javascript')).toEqual(['https://example.com/spa']);
+    expect(urlsFor(result, 'links_need_javascript')).toEqual(['https://example.com/spa']);
+    expect(urlsFor(result, 'javascript_changes_canonical')).toEqual(['https://example.com/canonical']);
+    expect(
+      run(result)
+        .find((outcome) => outcome.key === 'javascript_changes_robots')
+        ?.findings.get('https://example.com/noindex'),
+    ).toBe('JavaScript adds noindex');
+    expect(
+      run(result)
+        .find((outcome) => outcome.key === 'javascript_errors')
+        ?.findings.get('https://example.com/errors'),
+    ).toBe('2 errors in the console, e.g. “Uncaught TypeError: x is undefined”');
+    expect(urlsFor(result, 'javascript_render_failed')).toEqual(['https://example.com/broken']);
+  });
+
+  it('stays quiet when rendering changes nothing that matters', () => {
+    const own = html({ title: 'A different, perfectly reasonable page title', description: 'Its own description', words: 350 });
+    expect(keys(crawl([page(START), rendered('https://example.com/same', own, { rawWordCount: 350, rawLinkCount: 0 })]))).toEqual([]);
   });
 });

@@ -2231,6 +2231,7 @@ export type Database = {
           max_depth: number;
           max_pages: number;
           next_run_at: string | null;
+          render_javascript: boolean;
           respect_robots: boolean;
           schedule: string;
           start_url: string;
@@ -2249,6 +2250,7 @@ export type Database = {
           max_depth?: number;
           max_pages?: number;
           next_run_at?: string | null;
+          render_javascript?: boolean;
           respect_robots?: boolean;
           schedule?: string;
           start_url: string;
@@ -2267,6 +2269,7 @@ export type Database = {
           max_depth?: number;
           max_pages?: number;
           next_run_at?: string | null;
+          render_javascript?: boolean;
           respect_robots?: boolean;
           schedule?: string;
           start_url?: string;

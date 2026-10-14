@@ -1,6 +1,7 @@
 import 'server-only';
 import type { SiteAuditSettings } from '@/domain/siteAudit/auditSettings';
 import type { Logger } from '@/server/logging';
+import type { PageRenderer } from './ChromiumPageRenderer';
 import { CrawlScope, normalizeCrawlUrl } from './crawlUrls';
 import { PageAnalyzer, type PageFacts } from './PageAnalyzer';
 import { RobotsAndSitemaps } from './RobotsAndSitemaps';
@@ -33,8 +34,25 @@ export type CrawledPage = {
   hasHsts: boolean;
   /** Where a 3XX points (normalized), or ''. */
   redirectUrl: string;
-  /** Parsed facts for HTML pages that loaded. */
+  /** Parsed facts for HTML pages that loaded (after JavaScript when the page was rendered). */
   facts: PageFacts | null;
+  /** The raw HTML's facts beside the rendered ones, when JavaScript rendering is on. */
+  rendering: RenderComparison | null;
+};
+
+/** What changed when the page's JavaScript ran (or why rendering failed). */
+export type RenderComparison = {
+  rawWordCount: number;
+  rawLinkCount: number;
+  rawCanonicalUrl: string;
+  rawIsNoindex: boolean;
+  consoleErrors: number;
+  /** The first script error, to show in findings. */
+  firstConsoleError: string;
+  failedRequests: number;
+  renderMs: number;
+  /** Set when the page couldn't be rendered; the raw HTML's facts are used instead. */
+  error: string;
 };
 
 export type CrawlResult = {
@@ -86,6 +104,8 @@ export class SiteCrawler {
     private readonly http: SafeHttpClient,
     private readonly log: Logger,
     private readonly budgetMs: number,
+    /** Renders pages' JavaScript when the audit asks for it; only the worker service has one. */
+    private readonly renderer: PageRenderer | null = null,
   ) {
     this.scope = new CrawlScope(settings);
     this.agent = USER_AGENTS[settings.userAgent];
@@ -165,7 +185,11 @@ export class SiteCrawler {
     const location = response.headers.location;
     const redirectUrl = response.statusCode >= 300 && response.statusCode < 400 && location ? resolveUrl(location, url) : '';
     const isHtml = /html/i.test(contentType) && response.statusCode >= 200 && response.statusCode < 300 && response.body !== null;
-    const facts = isHtml ? this.analyzer.analyze(response.body as string, url, { xRobotsTag: String(response.headers['x-robots-tag'] ?? '') }) : null;
+    const xRobotsTag = String(response.headers['x-robots-tag'] ?? '');
+    const rawFacts = isHtml ? this.analyzer.analyze(response.body as string, url, { xRobotsTag }) : null;
+    const { facts, rendering } = rawFacts
+      ? await this.render(url, response.body as string, contentType, xRobotsTag, rawFacts)
+      : { facts: null, rendering: null };
 
     this.result.pages.set(url, {
       url,
@@ -179,10 +203,51 @@ export class SiteCrawler {
       hasHsts: Boolean(response.headers['strict-transport-security']),
       redirectUrl,
       facts,
+      rendering,
     });
 
     if (redirectUrl && this.scope.shouldCrawl(redirectUrl)) this.enqueue(this.linkQueue, redirectUrl, depth);
     if (facts) this.followLinks(url, facts, depth);
+  }
+
+  /** Runs the page's JavaScript (when asked and possible) and reads the result; falls back to the raw HTML. */
+  private async render(
+    url: string,
+    html: string,
+    contentType: string,
+    xRobotsTag: string,
+    rawFacts: PageFacts,
+  ): Promise<{ facts: PageFacts; rendering: RenderComparison | null }> {
+    if (!this.renderer || !this.settings.renderJavascript) return { facts: rawFacts, rendering: null };
+    const raw = {
+      rawWordCount: rawFacts.wordCount,
+      rawLinkCount: rawFacts.links.length,
+      rawCanonicalUrl: rawFacts.canonicalUrl,
+      rawIsNoindex: rawFacts.isNoindex,
+    };
+    try {
+      const rendered = await this.renderer.render({
+        url,
+        html,
+        contentType,
+        userAgent: this.agent.header,
+        isMobile: this.settings.userAgent !== 'googlebot_desktop',
+      });
+      return {
+        facts: this.analyzer.analyze(rendered.html, url, { xRobotsTag }),
+        rendering: {
+          ...raw,
+          consoleErrors: rendered.consoleErrors.length,
+          firstConsoleError: rendered.consoleErrors[0] ?? '',
+          failedRequests: rendered.failedRequests,
+          renderMs: rendered.renderMs,
+          error: '',
+        },
+      };
+    } catch (error) {
+      const message = error instanceof Error ? error.message.split('\n')[0].slice(0, 200) : 'Rendering failed';
+      return { facts: rawFacts, rendering: { ...raw, consoleErrors: 0, firstConsoleError: '', failedRequests: 0, renderMs: 0, error: message } };
+    }
   }
 
   private followLinks(pageUrl: string, facts: PageFacts, depth: number): void {
@@ -265,6 +330,7 @@ function emptyPage(url: string, failure: string): CrawledPage {
     hasHsts: false,
     redirectUrl: '',
     facts: null,
+    rendering: null,
   };
 }
 

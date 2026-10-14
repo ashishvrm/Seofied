@@ -12,3 +12,4 @@ e2e/.auth
 e2e/.results
 e2e/.report
 .next-e2e
+e2e/.tools

@@ -9,6 +9,7 @@ import {
   CRAWL_SPEEDS,
   CRAWLER_USER_AGENT_LABELS,
   CRAWLER_USER_AGENTS,
+  INLINE_PAGE_LIMIT,
   PAGE_LIMIT_OPTIONS,
   siteAuditSettingsSchema,
   type SiteAuditSettings,
@@ -75,7 +76,10 @@ function AuditSettingsForm({ settings, isNew, isSaving, canEdit, onSave, onClose
           <TextInput value={draft.startUrl} onChange={(event) => change('startUrl', event.target.value)} placeholder="https://example.com/" inputMode="url" />
         </Field>
         <DialogFormColumns>
-          <Field label="Page limit">
+          <Field
+            label="Page limit"
+            hint={draft.maxPages > INLINE_PAGE_LIMIT ? `Over ${formatNumber(INLINE_PAGE_LIMIT)} pages needs the worker service (see README).` : undefined}
+          >
             <Select
               options={PAGE_LIMIT_OPTIONS.map((limit) => ({ value: String(limit), label: `${formatNumber(limit)} pages` }))}
               value={String(draft.maxPages)}
@@ -133,6 +137,12 @@ function AuditSettingsForm({ settings, isNew, isSaving, canEdit, onSave, onClose
         <Switch checked={draft.checkExternalLinks} onChange={(checked) => change('checkExternalLinks', checked)}>
           Check links to other sites
         </Switch>
+        <Switch checked={draft.renderJavascript} onChange={(checked) => change('renderJavascript', checked)}>
+          Render JavaScript, as Google does
+        </Switch>
+        <Text variant="caption">
+          For sites built with React, Vue or similar: finds content and links that only appear after scripts run. Slower, and runs on the worker service.
+        </Text>
       </fieldset>
 
       <fieldset className={styles.group} disabled={!canEdit}>

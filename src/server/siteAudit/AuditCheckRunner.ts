@@ -18,6 +18,11 @@ const DEEP_PAGE_CLICKS = 3;
 const LONG_URL_CHARACTERS = 115;
 /** Sites often refuse bots with 401/403/429; that isn't a broken link. */
 const BOT_REFUSAL_STATUSES = new Set([401, 403, 429]);
+/** Rendered pages with at least this many words, and twice what the raw HTML has, depend on JavaScript for their text. */
+const JS_CONTENT_MIN_WORDS = 100;
+const JS_SHARE_THRESHOLD = 0.5;
+/** Links JavaScript must add before it counts as depending on it. */
+const JS_LINKS_MIN = 5;
 
 export type CheckOutcome = {
   key: AuditCheckKey;
@@ -51,6 +56,7 @@ export class AuditCheckRunner {
     this.technicalChecks();
     this.siteChecks();
     this.coreWebVitalChecks();
+    this.renderingChecks();
     return [...this.found.entries()]
       .filter(([key]) => !this.ignoredChecks.has(key))
       .map(([key, byUrl]) => {
@@ -256,6 +262,33 @@ export class AuditCheckRunner {
           'poor_core_web_vitals',
           result.url,
           poorField ? 'Real visitors on mobile rate it poor' : `Mobile performance score ${result.performanceScore ?? '—'}`,
+        );
+    }
+  }
+
+  /** Raw HTML against the rendered page, for audits that ran JavaScript. */
+  private renderingChecks(): void {
+    for (const page of this.htmlPages) {
+      const raw = page.rendering;
+      if (!raw) continue;
+      if (raw.error) {
+        this.add('javascript_render_failed', page.url, raw.error);
+        continue;
+      }
+      const rendered = page.facts;
+      if (raw.rawIsNoindex !== rendered.isNoindex)
+        this.add('javascript_changes_robots', page.url, rendered.isNoindex ? 'JavaScript adds noindex' : 'JavaScript removes noindex');
+      if (raw.rawCanonicalUrl !== rendered.canonicalUrl)
+        this.add('javascript_changes_canonical', page.url, `${raw.rawCanonicalUrl || 'none'} → ${rendered.canonicalUrl || 'none'}`);
+      if (rendered.wordCount >= JS_CONTENT_MIN_WORDS && raw.rawWordCount < rendered.wordCount * JS_SHARE_THRESHOLD)
+        this.add('content_needs_javascript', page.url, `${raw.rawWordCount} words without JavaScript, ${rendered.wordCount} with`);
+      if (rendered.links.length - raw.rawLinkCount >= JS_LINKS_MIN && raw.rawLinkCount < rendered.links.length * JS_SHARE_THRESHOLD)
+        this.add('links_need_javascript', page.url, `${raw.rawLinkCount} links without JavaScript, ${rendered.links.length} with`);
+      if (raw.consoleErrors)
+        this.add(
+          'javascript_errors',
+          page.url,
+          `${raw.consoleErrors} error${raw.consoleErrors === 1 ? '' : 's'} in the console${raw.firstConsoleError ? `, e.g. “${raw.firstConsoleError.slice(0, 120)}”` : ''}`,
         );
     }
   }

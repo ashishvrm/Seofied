@@ -14,6 +14,8 @@ import { WorkerService } from '@/server/jobs/WorkerService';
 import { ServerConfig } from '@/server/config/ServerConfig';
 import { logger } from '@/server/logging';
 import { ReportPdfRenderer } from '@/server/reports/ReportPdfRenderer';
+import { ChromiumPageRenderer } from '@/server/siteAudit/ChromiumPageRenderer';
+import { SafeHttpClient } from '@/server/siteAudit/SafeHttpClient';
 import { SiteAuditService } from '@/server/siteAudit/SiteAuditService';
 import { createJobSupabase } from '@/server/supabase/createJobSupabase';
 
@@ -36,10 +38,11 @@ async function main(): Promise<void> {
   if (!appUrl) log.warn('APP_URL is not set: scheduled report emails will fail until it is');
   const pdf = new ReportPdfRenderer(appUrl ?? 'http://localhost:3000', log.child('pdf'));
   const email = createEmailSender(log.child('email'));
+  const pageRenderer = new ChromiumPageRenderer(new SafeHttpClient(), log.child('render'));
   if (!email.isLive) log.warn('No email provider configured (RESEND_API_KEY, EMAIL_FROM): emails are written to the log folder');
   const runner = new JobRunner(
     queue,
-    [new SiteAuditJobHandler(supabase, jobSecret, workerId), new ReportDeliveryJobHandler(supabase, jobSecret, workerId, { email, pdf, appUrl })],
+    [new SiteAuditJobHandler(supabase, jobSecret, workerId, pageRenderer), new ReportDeliveryJobHandler(supabase, jobSecret, workerId, { email, pdf, appUrl })],
     log,
     { concurrency: ServerConfig.workerConcurrency },
   );
@@ -66,7 +69,7 @@ async function main(): Promise<void> {
       },
     ],
     log,
-    [() => pdf.close()],
+    [() => pdf.close(), () => pageRenderer.close()],
   );
 
   for (const signal of ['SIGTERM', 'SIGINT'] as const) {

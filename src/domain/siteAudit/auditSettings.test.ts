@@ -37,7 +37,7 @@ describe('audit settings', () => {
   it('rejects unsafe or oversized settings', () => {
     const valid = defaultAuditSettings('example.com');
     expect(siteAuditSettingsSchema.safeParse({ ...valid, startUrl: 'ftp://example.com' }).success).toBe(false);
-    expect(siteAuditSettingsSchema.safeParse({ ...valid, maxPages: 50_000 }).success).toBe(false);
+    expect(siteAuditSettingsSchema.safeParse({ ...valid, maxPages: 60_000 }).success).toBe(false);
     expect(siteAuditSettingsSchema.safeParse({ ...valid, excludePatterns: ['has space'] }).success).toBe(false);
     expect(siteAuditSettingsSchema.safeParse({ ...valid, includePatterns: Array(51).fill('/x') }).success).toBe(false);
   });

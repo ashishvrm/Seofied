@@ -7,6 +7,7 @@ import type { ServerSupabase } from '@/server/supabase/createServerSupabase';
 import { AuditCheckRunner, type CheckOutcome } from './AuditCheckRunner';
 import type { PageSpeedMeasurement } from '@/domain/siteAudit/coreWebVitals';
 import { PageSpeedClient, PageSpeedQuotaError } from './PageSpeedClient';
+import type { PageRenderer } from './ChromiumPageRenderer';
 import { SafeHttpClient } from './SafeHttpClient';
 import { CrawlCancelledError, runPool, SiteCrawler, type CrawlResult } from './SiteCrawler';
 
@@ -27,7 +28,11 @@ export type SiteAuditWorkerOptions = {
   /** On the worker service: aborted at shutdown or when the job is taken over. The audit is left for the retry. */
   signal?: AbortSignal;
   onProgress?: (crawled: number, discovered: number, message: string) => void;
+  /** Runs pages' JavaScript for audits that ask for it (the worker service has a browser; the web server doesn't). */
+  renderer?: PageRenderer;
 };
+
+const NO_RENDERER_NOTE = 'JavaScript rendering runs on the worker service; this audit read the raw HTML only.';
 
 /**
  * Runs one audit end to end in the background: crawl, Core Web Vitals, checks, score, save. It
@@ -51,10 +56,17 @@ export class SiteAuditWorker {
     this.log.info('Audit started', { auditId, startUrl: settings.startUrl, maxPages: settings.maxPages });
     try {
       SafeHttpClient.assertFetchable(settings.startUrl);
-      const crawl = await new SiteCrawler(settings, new SafeHttpClient(), this.log, this.options.crawlBudgetMs ?? INLINE_CRAWL_BUDGET_MS).crawl(
-        (crawled, discovered, message) => this.progress(crawled, discovered, message),
+      const crawler = new SiteCrawler(
+        settings,
+        new SafeHttpClient(),
+        this.log,
+        this.options.crawlBudgetMs ?? INLINE_CRAWL_BUDGET_MS,
+        this.options.renderer ?? null,
       );
+      const crawl = await crawler.crawl((crawled, discovered, message) => this.progress(crawled, discovered, message));
       if (!crawl.pages.size) throw new Error(crawl.blockedByRobots.length ? 'robots.txt blocks the start page.' : 'No pages could be crawled.');
+      if (settings.renderJavascript && !this.options.renderer)
+        crawl.stoppedEarlyReason = [crawl.stoppedEarlyReason, NO_RENDERER_NOTE].filter(Boolean).join(' ');
       const reached = [...crawl.pages.values()].some((page) => page.statusCode > 0);
       if (!reached)
         throw new Error(

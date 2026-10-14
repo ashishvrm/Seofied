@@ -9,16 +9,25 @@ export const CRAWLER_USER_AGENT_LABELS: Record<CrawlerUserAgent, string> = {
   googlebot_desktop: 'Googlebot (desktop)',
 };
 
-export const AUDIT_SCHEDULES = ['manual', 'weekly', 'monthly'] as const;
+export const AUDIT_SCHEDULES = ['manual', 'daily', 'weekly', 'monthly'] as const;
 export type AuditSchedule = (typeof AUDIT_SCHEDULES)[number];
 
-export const AUDIT_SCHEDULE_LABELS: Record<AuditSchedule, string> = { manual: 'Only when I run it', weekly: 'Every week', monthly: 'Every month' };
+export const AUDIT_SCHEDULE_LABELS: Record<AuditSchedule, string> = {
+  manual: 'Only when I run it',
+  daily: 'Every day',
+  weekly: 'Every week',
+  monthly: 'Every month',
+};
 
 export const CRAWL_SPEEDS = [
   { delayMs: 1000, label: 'Gentle — 1 page a second' },
   { delayMs: 250, label: 'Normal' },
   { delayMs: 0, label: 'Fast — for sites that can take it' },
 ] as const;
+
+/** Largest crawl; past INLINE_PAGE_LIMIT an audit only finishes on the worker service (no time limit). */
+export const MAX_AUDIT_PAGES = 50_000;
+export const INLINE_PAGE_LIMIT = 5_000;
 
 const urlPatternSchema = z
   .string()
@@ -35,13 +44,15 @@ export const siteAuditSettingsSchema = z.object({
     .max(2048)
     .url('Enter a full address, like https://example.com')
     .refine((url) => /^https?:\/\//i.test(url), 'The address must start with http:// or https://'),
-  maxPages: z.number().int().min(10).max(5000),
+  maxPages: z.number().int().min(10).max(MAX_AUDIT_PAGES),
   maxDepth: z.number().int().min(1).max(50),
   crawlDelayMs: z.number().int().min(0).max(5000),
   userAgent: z.enum(CRAWLER_USER_AGENTS),
   respectRobots: z.boolean(),
   includeSubdomains: z.boolean(),
   checkExternalLinks: z.boolean(),
+  /** Render pages in a real browser, as Google does, before checking them (worker service only). */
+  renderJavascript: z.boolean(),
   includePatterns: z.array(urlPatternSchema).max(50),
   excludePatterns: z.array(urlPatternSchema).max(50),
   schedule: z.enum(AUDIT_SCHEDULES),
@@ -50,7 +61,7 @@ export const siteAuditSettingsSchema = z.object({
 
 export type SiteAuditSettings = z.infer<typeof siteAuditSettingsSchema>;
 
-export const PAGE_LIMIT_OPTIONS = [100, 250, 500, 1000, 2500, 5000] as const;
+export const PAGE_LIMIT_OPTIONS = [100, 250, 500, 1000, 2500, 5000, 10_000, 25_000, 50_000] as const;
 
 /** Sensible first settings for a client: its main domain over HTTPS, robots respected. */
 export function defaultAuditSettings(primaryDomain: string | null): SiteAuditSettings {
@@ -63,6 +74,7 @@ export function defaultAuditSettings(primaryDomain: string | null): SiteAuditSet
     respectRobots: true,
     includeSubdomains: false,
     checkExternalLinks: true,
+    renderJavascript: false,
     includePatterns: [],
     excludePatterns: [],
     schedule: 'manual',
@@ -113,6 +125,8 @@ export const storedAuditSettingsSchema = z
     respect_robots: z.boolean(),
     include_subdomains: z.boolean(),
     check_external_links: z.boolean(),
+    // Audits saved before JavaScript rendering existed don't carry the flag.
+    render_javascript: z.boolean().default(false),
     include_patterns: z.array(z.string()),
     exclude_patterns: z.array(z.string()),
     schedule: z.enum(AUDIT_SCHEDULES),
@@ -127,6 +141,7 @@ export const storedAuditSettingsSchema = z
     respectRobots: stored.respect_robots,
     includeSubdomains: stored.include_subdomains,
     checkExternalLinks: stored.check_external_links,
+    renderJavascript: stored.render_javascript,
     includePatterns: stored.include_patterns,
     excludePatterns: stored.exclude_patterns,
     schedule: stored.schedule,
