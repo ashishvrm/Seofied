@@ -1,7 +1,7 @@
 -- Scheduled report delivery: send dates, queueing rules, share links for the email, recording.
 begin;
 create extension if not exists pgtap with schema extensions;
-select plan(16);
+select plan(17);
 
 delete from private.job_secrets where name = 'cron';
 insert into private.job_secrets (name, secret_hash) values ('cron', encode(extensions.digest('test-secret', 'sha256'), 'hex'));
@@ -47,6 +47,17 @@ select throws_ok($$select public.job_report_delivery_details('test-secret', (sel
 select lives_ok($$select public.job_record_report_delivery('test-secret', (select id from pg_temp.claimed), 'w1', 'sent', '', 'msg-123')$$, 'the worker records the send');
 reset role;
 select is((select status from public.reports where id = 'dd000000-0000-4000-8000-0000000000a1'), 'sent', 'the report is marked sent');
+
+-- An editor saving a schedule from the app (the send-date trigger must work for them too).
+insert into auth.users (id, email, aud, role) values ('dd000000-0000-4000-8000-0000000000f1', 'editor@test.local', 'authenticated', 'authenticated');
+insert into public.workspace_members (workspace_id, user_id, role) values ('dd000000-0000-4000-8000-000000000000', 'dd000000-0000-4000-8000-0000000000f1', 'analyst');
+select set_config('request.jwt.claims', json_build_object('sub', 'dd000000-0000-4000-8000-0000000000f1', 'role', 'authenticated')::text, true);
+set local role authenticated;
+select lives_ok(
+  $$update public.report_schedules set cadence = 'weekly', is_paused = false where id = 'dd000000-0000-4000-8000-0000000000e1'$$,
+  'an editor can save a schedule and its next send date is set'
+);
+reset role;
 
 -- Next period, nothing new approved: skipped rather than sending the same report again.
 update public.report_schedules set next_send_at = now() - interval '1 minute' where id = 'dd000000-0000-4000-8000-0000000000e1';
