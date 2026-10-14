@@ -30,6 +30,9 @@ export type PageFacts = {
 
 const HREFLANG_PATTERN = /^(x-default|[a-z]{2,3}(-[a-z0-9]{2,8})?)$/i;
 const NON_PAGE_SCHEMES = /^(mailto|tel|javascript|data|sms|ftp):/i;
+/** Elements whose text never runs into the next element's ("<h1>Roof</h1><p>Repair" is two words, not "RoofRepair"). */
+const WORD_BREAKING_ELEMENTS =
+  'address, article, aside, blockquote, br, button, dd, div, dl, dt, figcaption, figure, footer, form, h1, h2, h3, h4, h5, h6, header, hr, label, li, main, nav, ol, option, p, pre, section, table, td, th, tr, ul, a';
 
 /** Reads an HTML page into the facts the checks look at. */
 export class PageAnalyzer {
@@ -105,6 +108,7 @@ export class PageAnalyzer {
   private visibleText($: cheerio.CheerioAPI): string {
     const body = $('body').clone();
     body.find('script, style, noscript, template, svg, iframe').remove();
+    body.find(WORD_BREAKING_ELEMENTS).after(' ');
     return body.text().replace(/\s+/g, ' ').trim();
   }
 
