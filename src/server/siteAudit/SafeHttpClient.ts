@@ -82,7 +82,10 @@ export class SafeHttpClient {
     if (url.protocol !== 'http:' && url.protocol !== 'https:') throw new BlockedUrlError('Only http and https addresses can be crawled.');
     if (!ALLOWED_PORTS.has(url.port)) throw new BlockedUrlError('Only standard web ports can be crawled.');
     if (url.username || url.password) throw new BlockedUrlError('Addresses with credentials can’t be crawled.');
-    const host = url.hostname.replace(/^\[|\]$/g, '');
+    const host = url.hostname
+      .replace(/^\[|\]$/g, '')
+      .replace(/\.$/, '')
+      .toLowerCase();
     if (host === 'localhost' || host.endsWith('.localhost') || host.endsWith('.internal') || host.endsWith('.local')) {
       throw new BlockedUrlError('Private addresses can’t be crawled.');
     }
@@ -158,17 +161,54 @@ function ipv4ToNumber(address: string): number {
   return address.split('.').reduce((total, part) => total * 256 + Number(part), 0);
 }
 
+/**
+ * True for any address the crawler must never reach: private, loopback, link-local, shared,
+ * documentation, multicast or reserved IPv4, and the IPv6 equivalents — including IPv6 forms that
+ * embed an IPv4 address (mapped, compatible, NAT64, 6to4) in either dotted or hex spelling, since
+ * URL parsing rewrites [::ffff:127.0.0.1] to [::ffff:7f00:1].
+ */
 export function isPrivateAddress(address: string): boolean {
-  if (net.isIPv4(address)) {
-    const value = ipv4ToNumber(address);
-    return PRIVATE_IPV4_RANGES.some(([base, bits]) => {
-      const size = 2 ** (32 - bits);
-      const start = ipv4ToNumber(base);
-      return value >= start && value < start + size;
-    });
+  if (net.isIPv4(address)) return isPrivateIpv4(ipv4ToNumber(address));
+  const hextets = expandIpv6(address.toLowerCase().replace(/%.*$/, ''));
+  if (!hextets) return true;
+  const [first, second] = hextets;
+  const embeddedIpv4 = (high: number, low: number) => isPrivateIpv4(high * 65_536 + low);
+  const leadingZeros = (count: number) => hextets.slice(0, count).every((hextet) => hextet === 0);
+  if (leadingZeros(8)) return true; // :: (unspecified)
+  if (leadingZeros(7) && hextets[7] === 1) return true; // ::1 (loopback)
+  if (leadingZeros(5) && hextets[5] === 0xffff) return embeddedIpv4(hextets[6], hextets[7]); // ::ffff:a.b.c.d (mapped)
+  if (leadingZeros(6)) return embeddedIpv4(hextets[6], hextets[7]); // ::a.b.c.d (compatible, deprecated)
+  if (first === 0x64 && second === 0xff9b) return hextets.slice(2, 6).some(Boolean) || embeddedIpv4(hextets[6], hextets[7]); // NAT64
+  if (first === 0x2002) return embeddedIpv4(second, hextets[2]); // 6to4
+  if (first === 0x2001 && second === 0) return true; // Teredo
+  if (first === 0x2001 && second === 0xdb8) return true; // documentation
+  if (first === 0x100 && hextets.slice(1, 4).every((hextet) => hextet === 0)) return true; // 100::/64 discard
+  if ((first & 0xfe00) === 0xfc00) return true; // fc00::/7 unique local
+  if ((first & 0xffc0) === 0xfe80 || (first & 0xffc0) === 0xfec0) return true; // link-local, site-local
+  if ((first & 0xff00) === 0xff00) return true; // multicast
+  return false;
+}
+
+function isPrivateIpv4(value: number): boolean {
+  return PRIVATE_IPV4_RANGES.some(([base, bits]) => {
+    const start = ipv4ToNumber(base);
+    return value >= start && value < start + 2 ** (32 - bits);
+  });
+}
+
+/** An IPv6 address as eight 16-bit numbers, or null when it isn't valid IPv6. */
+function expandIpv6(address: string): number[] | null {
+  if (!net.isIPv6(address)) return null;
+  let text = address;
+  const dotted = text.match(/(\d+\.\d+\.\d+\.\d+)$/);
+  if (dotted) {
+    const value = ipv4ToNumber(dotted[1]);
+    text = `${text.slice(0, -dotted[1].length)}${(value >>> 16).toString(16)}:${(value & 0xffff).toString(16)}`;
   }
-  const lower = address.toLowerCase();
-  const mapped = lower.match(/^::ffff:(\d+\.\d+\.\d+\.\d+)$/);
-  if (mapped) return isPrivateAddress(mapped[1]);
-  return lower === '::' || lower === '::1' || /^f[cd]/.test(lower) || /^fe[89ab]/.test(lower) || lower.startsWith('ff') || lower.startsWith('2001:db8');
+  const [head, tail] = text.split('::');
+  const parse = (part: string | undefined) => (part ? part.split(':').map((hextet) => parseInt(hextet, 16)) : []);
+  const front = parse(head);
+  const back = parse(tail);
+  const hextets = tail === undefined ? front : [...front, ...Array<number>(8 - front.length - back.length).fill(0), ...back];
+  return hextets.length === 8 && hextets.every((hextet) => Number.isInteger(hextet) && hextet >= 0 && hextet <= 0xffff) ? hextets : null;
 }
