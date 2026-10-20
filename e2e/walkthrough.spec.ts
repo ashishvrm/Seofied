@@ -1,3 +1,4 @@
+import { createHmac } from 'node:crypto';
 import { mkdirSync } from 'node:fs';
 import AxeBuilder from '@axe-core/playwright';
 import { expect, test, type Page } from '@playwright/test';
@@ -211,4 +212,37 @@ test('mentions: feed, link request to outreach, triage and queries', async ({ pa
   await shot(page, 'mentions-query', theme);
   await dialog.getByRole('button', { name: 'Cancel' }).click();
   await page.keyboard.press('Escape');
+});
+
+test('settings: plan, seats and billing', async ({ page }, testInfo) => {
+  const theme = String(testInfo.project.metadata.theme);
+  await page.goto('/settings?tab=plan');
+  await expect(page.getByText('Your Enterprise plan is invoiced by Seofied.')).toBeVisible();
+  await expect(page.getByText('Seats (client viewers are free)')).toBeVisible();
+  await shot(page, 'settings-plan', theme);
+});
+
+test('billing webhook: only correctly signed Stripe events are accepted', async ({ request }) => {
+  const body = JSON.stringify({ id: 'evt_e2e1', type: 'invoice.paid', created: Math.floor(Date.now() / 1000), data: { object: {} } });
+  const timestamp = Math.floor(Date.now() / 1000);
+  const signature = createHmac('sha256', 'whsec_e2e_only').update(`${timestamp}.${body}`).digest('hex');
+  const forged = await request.post('/api/billing/stripe-webhook', {
+    data: body,
+    headers: { 'content-type': 'application/json', 'stripe-signature': `t=${timestamp},v1=${'0'.repeat(64)}` },
+  });
+  expect(forged.status()).toBe(400);
+  const signed = await request.post('/api/billing/stripe-webhook', {
+    data: body,
+    headers: { 'content-type': 'application/json', 'stripe-signature': `t=${timestamp},v1=${signature}` },
+  });
+  expect(signed.status()).toBe(200);
+  expect(await signed.json()).toMatchObject({ data: { received: true, outcome: 'ignored invoice.paid' } });
+});
+
+test('security.txt is public', async ({ playwright, baseURL }) => {
+  const anonymous = await playwright.request.newContext({ baseURL, storageState: { cookies: [], origins: [] } });
+  const response = await anonymous.get('/.well-known/security.txt', { maxRedirects: 0 });
+  expect(response.status()).toBe(200);
+  expect(await response.text()).toContain('Contact: mailto:security@seofied.com');
+  await anonymous.dispose();
 });

@@ -72,5 +72,6 @@ function withSecurityHeaders(response: NextResponse, csp: string, requestId: str
 }
 
 export const config = {
-  matcher: ['/((?!_next/static|_next/image|favicon.ico|LocalGridMap.html|api/).*)'],
+  // Static files that must load without a session (and API routes, which check their own access).
+  matcher: ['/((?!_next/static|_next/image|favicon.ico|LocalGridMap.html|\\.well-known/|api/).*)'],
 };

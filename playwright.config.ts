@@ -41,6 +41,12 @@ export default defineConfig({
       GOOGLE_OAUTH_CLIENT_SECRET: 'e2e-disabled',
       GOOGLE_API_KEY: 'e2e-disabled',
       CRON_SECRET: 'e2e-disabled',
+      // Billing renders as configured; nothing in the tests reaches Stripe (only an unrelated, signed event).
+      STRIPE_SECRET_KEY: 'sk_test_e2e_disabled',
+      STRIPE_WEBHOOK_SECRET: 'whsec_e2e_only',
+      STRIPE_PRICE_STARTER: 'price_e2e_starter',
+      STRIPE_PRICE_GROWTH: 'price_e2e_growth',
+      STRIPE_PRICE_EXTRA_SEAT: 'price_e2e_seat',
       SECRETS_ENCRYPTION_KEY: 'ZTJlLW9ubHktc2VjcmV0cy1rZXktMzItYnl0ZXMhISE=',
       LOG_DIR: 'e2e/.results/logs',
     },

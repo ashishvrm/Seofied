@@ -139,6 +139,8 @@ export class TeamInvitationService {
       })
       .select('id')
       .single();
+    // The plan's seat limit is enforced by the database; its message says what to do.
+    if (error?.code === '23514') throw new ConflictError(error.message);
     if (error || !data) throw new UpstreamError('We couldn’t add that person to the team.', error);
     return data.id;
   }

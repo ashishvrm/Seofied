@@ -50,9 +50,18 @@ const serverEnvironmentSchema = z.object({
   /** Mention monitoring on Bluesky: an account handle and an app password (Settings → App passwords), never the account password. */
   BLUESKY_IDENTIFIER: z.string().trim().optional(),
   BLUESKY_APP_PASSWORD: z.string().trim().optional(),
+  /** Stripe billing: the secret key (sk_live_… or sk_test_…) and the webhook signing secret (whsec_…). */
+  STRIPE_SECRET_KEY: z.string().trim().optional(),
+  STRIPE_WEBHOOK_SECRET: z.string().trim().optional(),
+  /** Stripe price ids (price_…): the monthly Starter and Growth plans, and one extra seat. */
+  STRIPE_PRICE_STARTER: z.string().trim().optional(),
+  STRIPE_PRICE_GROWTH: z.string().trim().optional(),
+  STRIPE_PRICE_EXTRA_SEAT: z.string().trim().optional(),
 });
 
 type ServerEnvironment = z.infer<typeof serverEnvironmentSchema>;
+
+export type StripeSettings = { secretKey: string; webhookSecret: string; prices: { starter: string; growth: string; extraSeat: string } };
 
 /**
  * Server-only configuration, validated once on first use. Secrets never leave the server:
@@ -123,6 +132,18 @@ export class ServerConfig {
   static get email(): { apiKey: string; from: string } | null {
     const { RESEND_API_KEY: apiKey, EMAIL_FROM: from } = ServerConfig.environment;
     return apiKey && from ? { apiKey, from } : null;
+  }
+
+  /** Stripe settings, or null until all of them are set (billing is then handled by sales). */
+  static get stripe(): StripeSettings | null {
+    const env = ServerConfig.environment;
+    const values = [env.STRIPE_SECRET_KEY, env.STRIPE_WEBHOOK_SECRET, env.STRIPE_PRICE_STARTER, env.STRIPE_PRICE_GROWTH, env.STRIPE_PRICE_EXTRA_SEAT];
+    if (values.some((value) => !value)) return null;
+    return {
+      secretKey: env.STRIPE_SECRET_KEY!,
+      webhookSecret: env.STRIPE_WEBHOOK_SECRET!,
+      prices: { starter: env.STRIPE_PRICE_STARTER!, growth: env.STRIPE_PRICE_GROWTH!, extraSeat: env.STRIPE_PRICE_EXTRA_SEAT! },
+    };
   }
 
   /** The Bluesky account mention monitoring searches with, or null when it isn't set up. */

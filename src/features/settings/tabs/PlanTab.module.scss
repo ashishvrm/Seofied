@@ -29,3 +29,7 @@
   padding-left: space('3xl');
   color: $text-muted;
 }
+
+.subscribe {
+  @include cluster(space('sm'));
+}

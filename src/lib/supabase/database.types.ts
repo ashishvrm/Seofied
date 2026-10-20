@@ -2995,6 +2995,56 @@ export type Database = {
           },
         ];
       };
+      workspace_subscriptions: {
+        Row: {
+          cancel_at_period_end: boolean;
+          created_at: string;
+          current_period_end: string | null;
+          extra_seats: number;
+          last_event_at: string | null;
+          plan: string;
+          status: string;
+          stripe_customer_id: string;
+          stripe_subscription_id: string | null;
+          updated_at: string;
+          workspace_id: string;
+        };
+        Insert: {
+          cancel_at_period_end?: boolean;
+          created_at?: string;
+          current_period_end?: string | null;
+          extra_seats?: number;
+          last_event_at?: string | null;
+          plan?: string;
+          status?: string;
+          stripe_customer_id: string;
+          stripe_subscription_id?: string | null;
+          updated_at?: string;
+          workspace_id: string;
+        };
+        Update: {
+          cancel_at_period_end?: boolean;
+          created_at?: string;
+          current_period_end?: string | null;
+          extra_seats?: number;
+          last_event_at?: string | null;
+          plan?: string;
+          status?: string;
+          stripe_customer_id?: string;
+          stripe_subscription_id?: string | null;
+          updated_at?: string;
+          workspace_id?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: 'workspace_subscriptions_workspace_id_fkey';
+            columns: ['workspace_id'];
+            isOneToOne: true;
+            referencedRelation: 'workspaces';
+            referencedColumns: ['id'];
+          },
+        ];
+      };
       workspaces: {
         Row: {
           created_at: string;
@@ -3105,6 +3155,23 @@ export type Database = {
           property_id: string;
           workspace_id: string;
         }[];
+      };
+      job_apply_subscription_event: {
+        Args: {
+          p_cancel_at_period_end?: boolean;
+          p_current_period_end?: string;
+          p_customer_id: string;
+          p_event_created: string;
+          p_event_id: string;
+          p_event_type: string;
+          p_extra_seats: number;
+          p_job_secret: string;
+          p_plan: string;
+          p_status: string;
+          p_subscription_id: string;
+          p_workspace_id: string;
+        };
+        Returns: boolean;
       };
       job_claim: {
         Args: {
@@ -3330,6 +3397,13 @@ export type Database = {
           audit_id: string;
           settings: Json;
           worker_token: string;
+        }[];
+      };
+      workspace_seat_usage: {
+        Args: { p_workspace_id: string };
+        Returns: {
+          seat_limit: number;
+          seats_used: number;
         }[];
       };
     };

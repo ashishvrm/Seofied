@@ -26,6 +26,7 @@ npm run dev                    # http://localhost:3000
 | `APP_URL`                                                          | Worker service: the app's public address, for links in emails and rendering report PDFs    |
 | `RESEND_API_KEY`, `EMAIL_FROM`                                     | Worker service: sends scheduled report emails via Resend (otherwise written to the logs)   |
 | `BLUESKY_IDENTIFIER`, `BLUESKY_APP_PASSWORD`                       | Worker service: lets mention monitoring search Bluesky (an app password, not the password) |
+| `STRIPE_SECRET_KEY`, `STRIPE_WEBHOOK_SECRET`, `STRIPE_PRICE_*`     | Self-serve billing in Settings → Plan (see below); without them plans change through sales |
 
 ## Sign in
 
@@ -155,6 +156,18 @@ terms) and the worker polls them hourly: news via the GDELT Project, Hacker News
 RSS/Atom feeds (a Google Alert delivered as a feed works well) and, with `BLUESKY_IDENTIFIER` and
 `BLUESKY_APP_PASSWORD`, Bluesky. Each mentioning page is opened to see whether it links to the
 client; unlinked mentions go to the outreach board in one click.
+
+### Billing
+
+Settings → Plan lets an admin subscribe through Stripe Checkout (Starter or Growth, plus extra
+seats) and later change plan, seats or card, or cancel, in Stripe's Customer Portal. In Stripe,
+create three monthly prices (Starter, Growth, one extra seat) and a webhook to
+`<APP_URL>/api/billing/stripe-webhook` for `checkout.session.completed` and
+`customer.subscription.created|updated|deleted`. Each event's signature is verified, the
+subscription is re-read from Stripe, and a job-secret-gated database function applies it once and
+in order. The workspace's plan follows the subscription (Enterprise is never changed by self-serve
+billing). Seats — everyone not suspended, pending invitations included, client viewers free — are
+enforced by the database when someone is invited or promoted.
 
 ### Google integrations
 
