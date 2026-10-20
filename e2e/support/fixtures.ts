@@ -140,6 +140,54 @@ export async function ensureWalkthroughFixtures(request: APIRequestContext): Pro
     'id',
   );
   await upsert('mentions', sampleMentions(), 'query_id,url_hash');
+  await upsert(
+    'client_datasets',
+    {
+      client_id: HALCYON_CLIENT_ID,
+      key: 'rankings.searchConsoleHistory',
+      source: 'Google Search Console',
+      data: sampleSearchConsoleHistory(),
+      refreshed_at: new Date().toISOString(),
+    },
+    'client_id,key',
+  );
+}
+
+/**
+ * 90 days of Search Console positions for the seeded tracked keywords (two never shown), each
+ * with its own level, trend and day-to-day wobble; deterministic so screenshots are stable.
+ */
+function sampleSearchConsoleHistory() {
+  const keywords = [
+    'virtual primary care',
+    'uti treatment online',
+    'online prescription refill',
+    'online therapy for anxiety',
+    'telehealth psychiatrist near me',
+    'birth control online',
+    'best telehealth app',
+    'is online therapy covered by insurance',
+    'halcyon health login',
+    'aetna telehealth coverage',
+  ];
+  const end = Date.UTC(new Date().getUTCFullYear(), new Date().getUTCMonth(), new Date().getUTCDate()) - 2 * 86_400_000;
+  const dates = Array.from({ length: 90 }, (_, day) => new Date(end - (89 - day) * 86_400_000).toISOString().slice(0, 10));
+  return {
+    dates,
+    keywords: keywords.flatMap((keyword, index) =>
+      (['desktop', 'mobile'] as const).map((device) => {
+        const level = keyword === 'halcyon health login' ? 1.2 : 3 + index * 2.4 + (device === 'mobile' ? 1.1 : 0);
+        const trend = ((index % 3) - 1) * 3;
+        const positions = dates.map((_, day) => {
+          if (index % 4 === 3 && day % 3 === 0) return null;
+          const value = level + trend * (1 - day / 89) + Math.sin(day / 3 + index) * 0.8;
+          return Math.max(1, Math.round(value * 10) / 10);
+        });
+        const impressions = positions.map((position) => (position === null ? 0 : Math.round(400 / position)));
+        return { keyword, device, positions, clicks: impressions.map((count) => Math.round(count * 0.06)), impressions };
+      }),
+    ),
+  };
 }
 
 /** A month of mentions across sources, linked and not, all new (fixed ids, dates relative to today). */

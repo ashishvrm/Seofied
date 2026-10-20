@@ -3,6 +3,7 @@ import { z } from 'zod';
 import { ga4Dataset, searchConsoleDataset, searchConsoleQueryPagesDataset } from '@/domain/datasets/analyticsDatasets';
 import type { DatasetDefinition } from '@/domain/datasets/DatasetDefinition';
 import { pageInventoryDataset } from '@/domain/datasets/pageDatasets';
+import { searchConsoleKeywordHistoryDataset } from '@/domain/datasets/rankingDatasets';
 import type { Json } from '@/lib/supabase/database.types';
 import type { SyncedGoogleProduct } from '@/domain/integrations/googleProducts';
 import { logger, type Logger } from '@/server/logging';
@@ -10,6 +11,7 @@ import { ForbiddenError, NotFoundError, UpstreamError } from '@/server/http/ApiE
 import type { ServerSupabase } from '@/server/supabase/createServerSupabase';
 import { buildGa4Dataset, buildSearchConsoleDataset, buildSearchConsoleQueryPages, MonthWindow } from './AnalyticsDatasetBuilder';
 import { buildPageInventory } from './PageInventoryBuilder';
+import { buildSearchConsoleKeywordHistory } from './SearchConsoleKeywordHistoryBuilder';
 import { GoogleAnalyticsClient, SearchConsoleClient } from './GoogleApiClients';
 import { openGoogleToken } from './GoogleConnectionService';
 import { GoogleAccessRevokedError, GoogleOAuthClient } from './GoogleOAuthClient';
@@ -23,6 +25,8 @@ export type SyncTarget = {
   googleEmail: string;
   propertyId: string;
   sealedToken: string;
+  /** Search Console: the client's tracked keywords, for their daily position history. */
+  trackedKeywords?: readonly string[];
 };
 
 /** A validated dataset as stored: plain JSON (schemas only produce JSON-safe values). */
@@ -48,7 +52,7 @@ export class GoogleSyncService {
     const datasets =
       target.product === 'ga4'
         ? await this.analyticsDatasets(new GoogleAnalyticsClient(accessToken), target.propertyId, window, today)
-        : await this.searchDatasets(new SearchConsoleClient(accessToken), target.propertyId, window);
+        : await this.searchDatasets(new SearchConsoleClient(accessToken), target.propertyId, window, target.trackedKeywords ?? [], today);
     this.log.info('Google data fetched', { clientId: target.clientId, product: target.product, datasets: datasets.length, durationMs: Date.now() - startedAt });
     return datasets;
   }
@@ -59,10 +63,24 @@ export class GoogleSyncService {
     return [validated(ga4Dataset, analytics), validated(pageInventoryDataset, pages)];
   }
 
-  /** Search Console: the monthly search report and the query × page pairs. */
-  private async searchDatasets(client: SearchConsoleClient, siteUrl: string, window: MonthWindow): Promise<SyncedDataset[]> {
-    const [search, queryPages] = await Promise.all([buildSearchConsoleDataset(client, siteUrl, window), buildSearchConsoleQueryPages(client, siteUrl, window)]);
-    return [validated(searchConsoleDataset, search), validated(searchConsoleQueryPagesDataset, queryPages)];
+  /** Search Console: the monthly search report, the query × page pairs and the tracked keywords' daily positions. */
+  private async searchDatasets(
+    client: SearchConsoleClient,
+    siteUrl: string,
+    window: MonthWindow,
+    trackedKeywords: readonly string[],
+    today: Date,
+  ): Promise<SyncedDataset[]> {
+    const [search, queryPages, keywordHistory] = await Promise.all([
+      buildSearchConsoleDataset(client, siteUrl, window),
+      buildSearchConsoleQueryPages(client, siteUrl, window),
+      trackedKeywords.length ? buildSearchConsoleKeywordHistory(client, siteUrl, trackedKeywords, today) : null,
+    ]);
+    return [
+      validated(searchConsoleDataset, search),
+      validated(searchConsoleQueryPagesDataset, queryPages),
+      ...(keywordHistory ? [validated(searchConsoleKeywordHistoryDataset, keywordHistory)] : []),
+    ];
   }
 
   /** "Sync now" by an editor: reads the target, fetches, then writes as that person (row level security applies). */
@@ -82,6 +100,7 @@ export class GoogleSyncService {
       googleEmail: row.data.google_email,
       propertyId: row.data.property_id,
       sealedToken: row.data.encrypted_refresh_token,
+      trackedKeywords: product === 'search_console' ? await trackedKeywordsOf(supabase, clientId) : [],
     };
     const syncedAt = new Date().toISOString();
     try {
@@ -112,4 +131,10 @@ export class GoogleSyncService {
 /** A dataset ready to store, checked against its schema first. */
 function validated(definition: DatasetDefinition, data: unknown): SyncedDataset {
   return { key: definition.key, source: definition.source, data: definition.schema.parse(data) as Json };
+}
+
+async function trackedKeywordsOf(supabase: ServerSupabase, clientId: string): Promise<string[]> {
+  const { data, error } = await supabase.from('tracked_keywords').select('keyword').eq('client_id', clientId);
+  if (error) throw new UpstreamError('We couldn’t read the tracked keywords.', error);
+  return (data ?? []).map((row) => row.keyword);
 }

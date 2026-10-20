@@ -3152,6 +3152,7 @@ export type Database = {
           google_email: string;
           product: string;
           property_id: string;
+          tracked_keywords: string[];
           workspace_id: string;
         }[];
       };

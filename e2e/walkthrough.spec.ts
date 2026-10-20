@@ -68,6 +68,10 @@ test('rankings: tracked keywords and cannibalization', async ({ page }, testInfo
   const theme = String(testInfo.project.metadata.theme);
   await page.goto(`${client}/rankings?tab=tracked`);
   await expect(page.getByRole('table').first()).toBeVisible();
+  const tracked = page.getByRole('table', { name: 'Tracked keywords' });
+  await expect(tracked.getByRole('columnheader', { name: 'Search Console average position over the last 7 days' })).toBeVisible();
+  await expect(tracked.getByRole('row', { name: /halcyon health login/ })).toContainText(/1\.\d/);
+  await expect(tracked.getByRole('row', { name: /sick note online/ })).toContainText('Not shown');
   await shot(page, 'rankings-tracked', theme);
   await page.getByRole('button', { name: 'Track keywords +' }).click();
   await expect(page.getByRole('dialog', { name: 'Add keywords to track' })).toBeVisible();

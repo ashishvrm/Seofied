@@ -1,4 +1,7 @@
+'use client';
+
 import type { ReactNode } from 'react';
+import { ScrollRegion } from '@/components/ui/ScrollRegion/ScrollRegion';
 import { cssVariables } from '@/lib/ui/cssVariables';
 import { classNames } from '@/lib/ui/classNames';
 import { paletteColorValue, type PaletteColor } from '@/lib/ui/paletteColor';
@@ -145,7 +148,7 @@ function HorizontalFunnel({
     return next && stage.value !== null && next.value !== null ? stage.value - next.value : null;
   };
   return (
-    <div className={styles.horizontal} style={cssVariables({ '--columns': stages.length })}>
+    <ScrollRegion className={styles.horizontal} style={cssVariables({ '--columns': stages.length })} label={label}>
       <ol className={styles.columns} aria-label={label}>
         {stages.map((stage, index) => (
           <li key={`${stage.name}-${index}`} className={classNames(styles.column, stage.isBiggestDrop && styles.biggestDrop)}>
@@ -194,7 +197,7 @@ function HorizontalFunnel({
           );
         })}
       </ul>
-    </div>
+    </ScrollRegion>
   );
 }
 

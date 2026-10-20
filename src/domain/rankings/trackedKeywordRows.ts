@@ -1,6 +1,7 @@
-import type { RankedKeyword } from '../datasets/rankingDatasets';
+import type { RankedKeyword, SearchConsoleKeywordHistory } from '../datasets/rankingDatasets';
 import type { KeywordOpportunity } from '../datasets/opportunityDatasets';
 import { estimatedVisits } from './searchClicks';
+import { searchConsolePosition, type SearchConsolePosition } from './searchConsolePositions';
 import type { SerpFeatureEntry } from './serpFeatures';
 import type { TrackedKeyword } from './trackedKeyword';
 
@@ -20,13 +21,19 @@ export type TrackedKeywordRow = {
   estimatedTraffic: number | null;
   serpFeatures: SerpFeatureEntry[];
   rankingUrl: string | null;
+  /** Google's own average position from Search Console (null until it's linked and synced, or when not shown). */
+  google: SearchConsolePosition | null;
 };
 
-/** Joins tracked keywords to the latest rank check, filling difficulty and volume from keyword research where the check has none. */
+/**
+ * Joins tracked keywords to the latest rank check, filling difficulty and volume from keyword
+ * research where the check has none, and adding Search Console's average position when synced.
+ */
 export function trackedKeywordRows(
   tracked: readonly TrackedKeyword[],
   ranked: readonly RankedKeyword[],
   research: readonly KeywordOpportunity[],
+  searchConsole: SearchConsoleKeywordHistory | null = null,
 ): TrackedKeywordRow[] {
   const rankedByKeyword = new Map(ranked.map((entry) => [entry.keyword.toLowerCase(), entry]));
   const researchByKeyword = new Map(research.map((entry) => [entry.keyword.toLowerCase(), entry]));
@@ -46,6 +53,7 @@ export function trackedKeywordRows(
       estimatedTraffic: monthlyVolume === null || position === null ? null : estimatedVisits(monthlyVolume, position),
       serpFeatures: rank?.serpFeatures ?? [],
       rankingUrl: rank?.rankingUrl ?? null,
+      google: searchConsole ? searchConsolePosition(searchConsole, keyword.keyword, keyword.device) : null,
     };
   });
 }

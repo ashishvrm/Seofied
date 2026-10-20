@@ -2,9 +2,9 @@
 
 import Link from 'next/link';
 import type { ReactNode } from 'react';
-import { useHorizontalOverflow } from '@/lib/hooks/useHorizontalOverflow';
 import { classNames } from '@/lib/ui/classNames';
 import { cssVariables } from '@/lib/ui/cssVariables';
+import { ScrollRegion } from '../ScrollRegion/ScrollRegion';
 import styles from './DataTable.module.scss';
 
 export type DataTableColumn<TRow> = {
@@ -45,7 +45,6 @@ export function DataTable<TRow>({
   minWidth = 720,
   emptyMessage = 'Nothing to show.',
 }: DataTableProps<TRow>) {
-  const [scrollerRef, isScrollable] = useHorizontalOverflow<HTMLDivElement>();
   const layout = cssVariables({ '--table-columns': columns.map((column) => column.width).join(' '), '--table-min-width': `${minWidth}px` });
   const cells = (row: TRow) =>
     columns.map((column) => (
@@ -55,12 +54,7 @@ export function DataTable<TRow>({
     ));
 
   return (
-    <div
-      ref={scrollerRef}
-      className={styles.scroller}
-      // A table wider than its card scrolls sideways; keyboard users need to reach that scroll.
-      {...(isScrollable ? { tabIndex: 0, role: 'region', 'aria-label': `${label} (scrolls sideways)` } : {})}
-    >
+    <ScrollRegion className={styles.scroller} label={label}>
       <div className={styles.table} role="table" aria-label={label} style={layout}>
         <div className={classNames(styles.row, styles.header)} role="row">
           {columns.map((column) => (
@@ -94,6 +88,6 @@ export function DataTable<TRow>({
           );
         })}
       </div>
-    </div>
+    </ScrollRegion>
   );
 }

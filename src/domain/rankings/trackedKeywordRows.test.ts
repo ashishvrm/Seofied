@@ -73,4 +73,11 @@ describe('trackedKeywordRows', () => {
     const [row] = trackedKeywordRows([tracked('roof repair')], [ranked({ weeklyPositions: [], position: 4, change: 3 })], []);
     expect(row.pastPosition).toBe(7);
   });
+
+  it('adds Search Console’s average position when the history is synced', () => {
+    const dates = ['2026-10-17', '2026-10-18'];
+    const history = { dates, keywords: [{ keyword: 'roof repair', device: 'desktop' as const, positions: [6, 5], clicks: [1, 1], impressions: [10, 10] }] };
+    expect(trackedKeywordRows([tracked('Roof Repair')], [], [], history)[0].google?.position).toBe(5.5);
+    expect(trackedKeywordRows([tracked('roof repair')], [], [])[0].google).toBeNull();
+  });
 });

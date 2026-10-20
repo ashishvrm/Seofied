@@ -102,6 +102,15 @@ const searchAnalyticsSchema = z.object({
 
 export type SearchAnalyticsRow = z.infer<typeof searchAnalyticsSchema>['rows'][number];
 
+export type SearchAnalyticsRequest = {
+  startDate: string;
+  endDate: string;
+  dimensions: string[];
+  rowLimit: number;
+  startRow?: number;
+  dimensionFilterGroups?: { filters: { dimension: string; operator: 'equals' | 'contains' | 'includingRegex'; expression: string }[] }[];
+};
+
 /** Search Console: verified sites and Search Analytics queries. */
 export class SearchConsoleClient {
   constructor(private readonly accessToken: string) {}
@@ -120,7 +129,7 @@ export class SearchConsoleClient {
       }));
   }
 
-  async query(siteUrl: string, request: { startDate: string; endDate: string; dimensions: string[]; rowLimit: number }): Promise<SearchAnalyticsRow[]> {
+  async query(siteUrl: string, request: SearchAnalyticsRequest): Promise<SearchAnalyticsRow[]> {
     const url = `${SEARCH_CONSOLE}/sites/${encodeURIComponent(siteUrl)}/searchAnalytics/query`;
     return searchAnalyticsSchema.parse(await googleJson(this.accessToken, url, { method: 'POST', body: { ...request, dataState: 'final' } })).rows;
   }

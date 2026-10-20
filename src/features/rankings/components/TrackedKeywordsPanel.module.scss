@@ -118,3 +118,14 @@
 .missing {
   color: $text-muted;
 }
+
+.googleTrend {
+  width: 44px;
+  height: 18px;
+}
+
+// The tracked and Google positions are far apart: underline as a cue (details in the tooltip).
+.disagrees {
+  text-decoration: underline dotted $chart-4;
+  text-underline-offset: 3px;
+}

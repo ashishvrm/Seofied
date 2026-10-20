@@ -1,6 +1,7 @@
 'use client';
 
 import { useState } from 'react';
+import { Sparkline } from '@/components/charts';
 import { DataProvenance } from '@/components/data/DataProvenance/DataProvenance';
 import { QueryBoundary } from '@/components/data/QueryBoundary';
 import { SerpFeatureIcons } from '@/components/data/SerpFeatureIcons/SerpFeatureIcons';
@@ -26,14 +27,16 @@ import { useSetting } from '@/data/hooks/useSettingQueries';
 import { useTrackedKeywordMutations, useTrackedKeywordsQuery } from '@/data/hooks/useTrackedKeywordQueries';
 import { opportunityKeywordsDataset } from '@/domain/datasets/opportunityDatasets';
 import { snapshotState, type ProvenanceItem } from '@/domain/datasets/provenance';
-import { rankingKeywordsDataset } from '@/domain/datasets/rankingDatasets';
+import { rankingKeywordsDataset, searchConsoleKeywordHistoryDataset } from '@/domain/datasets/rankingDatasets';
 import { routes } from '@/domain/navigation/routes';
 import { difficultyLabel } from '@/domain/opportunities/keywordOpportunity';
 import { keywordLimitSetting } from '@/domain/rankings/rankingSettings';
+import { positionsDisagree, type SearchConsolePosition } from '@/domain/rankings/searchConsolePositions';
 import { deviceLabel, frequencyLabel } from '@/domain/rankings/trackedKeyword';
 import { trackedKeywordRows, type TrackedKeywordRow } from '@/domain/rankings/trackedKeywordRows';
 import { formatCompact, formatNumber } from '@/lib/format/formatters';
 import { useUrlParam } from '@/lib/hooks/useUrlParam';
+import { classNames } from '@/lib/ui/classNames';
 import { categoryColor, type PaletteColor } from '@/lib/ui/paletteColor';
 import { KeywordTagEditor } from './KeywordTagEditor';
 import { TrackKeywordsForm } from './TrackKeywordsForm';
@@ -53,6 +56,7 @@ const ALL_TAGS = '__all';
 const SORTS = [
   { value: 'traffic', label: 'Sort: estimated traffic' },
   { value: 'position', label: 'Sort: best position' },
+  { value: 'google', label: 'Sort: Google average position' },
   { value: 'volume', label: 'Sort: search volume' },
   { value: 'difficulty', label: 'Sort: easiest first' },
   { value: 'keyword', label: 'Sort: keyword A–Z' },
@@ -72,6 +76,7 @@ const byNumber = (pick: (row: TrackedKeywordRow) => number | null, direction: 1 
 const SORTERS: Record<Sort, (first: TrackedKeywordRow, second: TrackedKeywordRow) => number> = {
   traffic: byNumber((row) => row.estimatedTraffic, -1),
   position: byNumber((row) => row.position, 1),
+  google: byNumber((row) => row.google?.position ?? null, 1),
   volume: byNumber((row) => row.monthlyVolume, -1),
   difficulty: byNumber((row) => row.difficulty, 1),
   keyword: (first, second) => first.tracked.keyword.localeCompare(second.tracked.keyword),
@@ -85,6 +90,7 @@ export function TrackedKeywordsPanel({ clientId, canEdit, syncedKeywordCount, sy
   const keywordsQuery = useTrackedKeywordsQuery(clientId);
   const rankSnapshot = useDatasetQuery(rankingKeywordsDataset, clientId).data;
   const researchSnapshot = useDatasetQuery(opportunityKeywordsDataset, clientId).data;
+  const searchConsoleSnapshot = useDatasetQuery(searchConsoleKeywordHistoryDataset, clientId).data;
   const { add, remove, updateTags } = useTrackedKeywordMutations(clientId);
   const limit = useSetting(keywordLimitSetting, clientId).value;
   const { showToast } = useToast();
@@ -103,6 +109,12 @@ export function TrackedKeywordsPanel({ clientId, canEdit, syncedKeywordCount, sy
       state: rankState,
       refreshedAt: rankSnapshot?.refreshedAt,
     },
+    {
+      label: 'Google average position',
+      source: searchConsoleSnapshot ? 'Google Search Console' : 'Link Search Console',
+      state: snapshotState(searchConsoleSnapshot),
+      refreshedAt: searchConsoleSnapshot?.refreshedAt,
+    },
     { label: 'Difficulty & search volume', source: 'AI keyword research', state: snapshotState(researchSnapshot), refreshedAt: researchSnapshot?.refreshedAt },
   ];
 
@@ -114,7 +126,7 @@ export function TrackedKeywordsPanel({ clientId, canEdit, syncedKeywordCount, sy
         const tags = [...new Set(keywords.flatMap((keyword) => keyword.tags))].sort();
         const tagColors = new Map(tags.map((tag, index) => [tag, categoryColor(index)]));
         const query = search.trim().toLowerCase();
-        const rows = trackedKeywordRows(keywords, rankSnapshot?.value.items ?? [], researchSnapshot?.value.items ?? [])
+        const rows = trackedKeywordRows(keywords, rankSnapshot?.value.items ?? [], researchSnapshot?.value.items ?? [], searchConsoleSnapshot?.value ?? null)
           .filter((row) => tagFilter === ALL_TAGS || row.tracked.tags.includes(tagFilter))
           .filter((row) => !query || row.tracked.keyword.includes(query) || row.tracked.tags.some((tag) => tag.toLowerCase().includes(query)))
           .sort(SORTERS[sort]);
@@ -194,6 +206,14 @@ export function TrackedKeywordsPanel({ clientId, canEdit, syncedKeywordCount, sy
                   {row.pastPosition !== null ? <DeltaBadge value={row.pastPosition - row.position} /> : null}
                 </span>
               ),
+          },
+          {
+            key: 'google',
+            header: 'Google avg',
+            label: 'Search Console average position over the last 7 days',
+            width: '136px',
+            align: 'end',
+            render: (row) => <GooglePositionCell google={row.google} tracked={row.position} isLinked={Boolean(searchConsoleSnapshot)} />,
           },
           {
             key: 'volume',
@@ -282,7 +302,7 @@ export function TrackedKeywordsPanel({ clientId, canEdit, syncedKeywordCount, sy
                 columns={columns}
                 rows={rows}
                 rowKey={(row) => row.tracked.id}
-                minWidth={1040}
+                minWidth={1180}
                 emptyMessage={
                   query || tagFilter !== ALL_TAGS
                     ? 'No tracked keywords match these filters.'
@@ -308,5 +328,38 @@ export function TrackedKeywordsPanel({ clientId, canEdit, syncedKeywordCount, sy
         );
       }}
     </QueryBoundary>
+  );
+}
+
+/** Google's average position from Search Console: last 7 days, the change on the week before, and 12 weeks of trend. */
+function GooglePositionCell({ google, tracked, isLinked }: { google: SearchConsolePosition | null; tracked: number | null; isLinked: boolean }) {
+  if (!google || google.position === null) {
+    const reason = !isLinked
+      ? 'Link Search Console (Dashboard → Data sources) to see Google’s own average position'
+      : 'Google didn’t show the site for this keyword in the last 7 days';
+    return (
+      <span className={styles.missing} title={reason}>
+        {isLinked ? 'Not shown' : '—'}
+      </span>
+    );
+  }
+  const trend = google.weekly.filter((week): week is number => week !== null);
+  const disagrees = positionsDisagree(tracked, google.position);
+  return (
+    <span
+      className={styles.position}
+      title={`${google.impressions28d.toLocaleString('en-US')} impressions and ${google.clicks28d.toLocaleString('en-US')} clicks in 28 days`}
+    >
+      {trend.length > 1 ? (
+        <Sparkline values={trend.map((position) => -position)} variant="solid" label="Weekly average position, last 12 weeks" className={styles.googleTrend} />
+      ) : null}
+      <span
+        className={classNames(styles.positionValue, disagrees && styles.disagrees)}
+        title={disagrees ? 'Differs from the tracked position by 5 or more places (location, personalization or another page)' : undefined}
+      >
+        {google.position.toFixed(1)}
+      </span>
+      {google.change !== null ? <DeltaBadge value={Math.round(google.change)} /> : null}
+    </span>
   );
 }

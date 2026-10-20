@@ -17,6 +17,7 @@ const targetSchema = z.object({
   google_email: z.string(),
   property_id: z.string(),
   encrypted_refresh_token: z.string(),
+  tracked_keywords: z.array(z.string()).default([]),
 });
 
 /** Daily (Vercel Cron, `Authorization: Bearer $CRON_SECRET`): refreshes every linked GA4 property and Search Console site that's due. */
@@ -45,6 +46,7 @@ export const GET = new ApiRoute({ name: 'jobs.googleSync', auth: 'none', rateLim
         googleEmail: row.google_email,
         propertyId: row.property_id,
         sealedToken: row.encrypted_refresh_token,
+        trackedKeywords: row.tracked_keywords,
       });
       await supabase.rpc('job_save_google_sync', {
         p_job_secret: cronSecret,

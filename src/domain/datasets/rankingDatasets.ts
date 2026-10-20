@@ -99,3 +99,31 @@ export const rankingChangesDataset = clientDataset(
   }),
   'rank tracking',
 );
+
+export const SEARCH_CONSOLE_DEVICES = ['desktop', 'mobile', 'tablet'] as const;
+export type SearchConsoleDevice = (typeof SEARCH_CONSOLE_DEVICES)[number];
+
+/**
+ * Google's own daily average position for each tracked keyword, per device, from Search Console
+ * (the last 90 days of final data). Free and exact for what Google showed this site — but an
+ * average over everyone who searched, not one location's ranking.
+ */
+export const searchConsoleKeywordHistoryDataset = clientDataset(
+  'rankings.searchConsoleHistory',
+  z.object({
+    dates: z.array(z.string()),
+    keywords: z.array(
+      z.object({
+        keyword: z.string(),
+        device: z.enum(SEARCH_CONSOLE_DEVICES),
+        /** One per date; null on days the site wasn't shown for the keyword. */
+        positions: z.array(z.number().nonnegative().nullable()),
+        clicks: z.array(z.number().nonnegative()),
+        impressions: z.array(z.number().nonnegative()),
+      }),
+    ),
+  }),
+  'Google Search Console',
+);
+
+export type SearchConsoleKeywordHistory = z.infer<typeof searchConsoleKeywordHistoryDataset.schema>;
