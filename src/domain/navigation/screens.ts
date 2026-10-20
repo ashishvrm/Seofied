@@ -93,6 +93,14 @@ export const SCREENS: readonly ScreenDefinition[] = [
     copilotSuggestions: ['What is our top competitor doing that we aren’t?', 'Who is growing fastest?'],
   },
   {
+    id: 'mentions',
+    title: 'Mentions',
+    navigationLabel: 'Mentions',
+    searchLabel: 'Mentions — brand monitoring',
+    group: 'Understand',
+    copilotSuggestions: ['Which mentions should we ask for a link?', 'What are people saying about us this week?'],
+  },
+  {
     id: 'audit',
     title: 'Site health',
     navigationLabel: 'Site health',

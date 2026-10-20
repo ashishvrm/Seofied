@@ -47,6 +47,9 @@ const serverEnvironmentSchema = z.object({
   RESEND_API_KEY: z.string().trim().optional(),
   /** Sender, e.g. "Northwind Reports <reports@northwind.agency>" — the domain must be verified with Resend. */
   EMAIL_FROM: z.string().trim().optional(),
+  /** Mention monitoring on Bluesky: an account handle and an app password (Settings → App passwords), never the account password. */
+  BLUESKY_IDENTIFIER: z.string().trim().optional(),
+  BLUESKY_APP_PASSWORD: z.string().trim().optional(),
 });
 
 type ServerEnvironment = z.infer<typeof serverEnvironmentSchema>;
@@ -120,6 +123,12 @@ export class ServerConfig {
   static get email(): { apiKey: string; from: string } | null {
     const { RESEND_API_KEY: apiKey, EMAIL_FROM: from } = ServerConfig.environment;
     return apiKey && from ? { apiKey, from } : null;
+  }
+
+  /** The Bluesky account mention monitoring searches with, or null when it isn't set up. */
+  static get bluesky(): { identifier: string; appPassword: string } | null {
+    const { BLUESKY_IDENTIFIER: identifier, BLUESKY_APP_PASSWORD: appPassword } = ServerConfig.environment;
+    return identifier && appPassword ? { identifier, appPassword } : null;
   }
 
   static get logLevel(): LogLevel {

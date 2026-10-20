@@ -1,14 +1,35 @@
-import type { ReactNode } from 'react';
+import { useId, type ReactNode } from 'react';
 import styles from './Form.module.scss';
 
+type FieldProps = {
+  label: string;
+  hint?: ReactNode;
+  /**
+   * For controls made of several parts (a TagInput's tags and remove buttons): the label names the
+   * group instead of wrapping it, because a wrapping label would forward clicks to the first button.
+   */
+  isGroup?: boolean;
+  children: ReactNode;
+};
+
 /** A form control with its label above it (and an optional hint below). */
-export function Field({ label, hint, children }: { label: string; hint?: ReactNode; children: ReactNode }) {
-  return (
-    <label className={styles.field}>
-      <span className={styles.label}>{label}</span>
+export function Field({ label, hint, isGroup = false, children }: FieldProps) {
+  const labelId = useId();
+  const content = (
+    <>
+      <span className={styles.label} id={isGroup ? labelId : undefined}>
+        {label}
+      </span>
       {children}
       {hint ? <span className={styles.hint}>{hint}</span> : null}
-    </label>
+    </>
+  );
+  return isGroup ? (
+    <div className={styles.field} role="group" aria-labelledby={labelId}>
+      {content}
+    </div>
+  ) : (
+    <label className={styles.field}>{content}</label>
   );
 }
 

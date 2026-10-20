@@ -93,7 +93,7 @@ function AuditSettingsForm({ settings, isNew, isSaving, canEdit, onSave, onClose
         <Switch checked={draft.includeSubdomains} onChange={(checked) => change('includeSubdomains', checked)}>
           Include subdomains (blog.example.com, shop.example.com)
         </Switch>
-        <Field label="Only crawl URLs containing" hint="Leave empty for the whole site. * matches anything. Press Enter after each.">
+        <Field isGroup label="Only crawl URLs containing" hint="Leave empty for the whole site. * matches anything. Press Enter after each.">
           <TagInput
             label="Only crawl URLs containing"
             values={draft.includePatterns}
@@ -102,7 +102,7 @@ function AuditSettingsForm({ settings, isNew, isSaving, canEdit, onSave, onClose
             max={50}
           />
         </Field>
-        <Field label="Skip URLs containing" hint="Filters, carts, search results and other pages that shouldn’t be audited.">
+        <Field isGroup label="Skip URLs containing" hint="Filters, carts, search results and other pages that shouldn’t be audited.">
           <TagInput
             label="Skip URLs containing"
             values={draft.excludePatterns}

@@ -25,6 +25,7 @@ npm run dev                    # http://localhost:3000
 | `WORKER_CONCURRENCY`, `WORKER_ID`                                  | Worker service only: jobs per process (default 4) and a name for its job records           |
 | `APP_URL`                                                          | Worker service: the app's public address, for links in emails and rendering report PDFs    |
 | `RESEND_API_KEY`, `EMAIL_FROM`                                     | Worker service: sends scheduled report emails via Resend (otherwise written to the logs)   |
+| `BLUESKY_IDENTIFIER`, `BLUESKY_APP_PASSWORD`                       | Worker service: lets mention monitoring search Bluesky (an app password, not the password) |
 
 ## Sign in
 
@@ -139,6 +140,21 @@ approved, the run is skipped and the schedule's history says why. White-labelled
 only the client's name. The worker service does the sending, so it needs `APP_URL`, plus
 `RESEND_API_KEY` and `EMAIL_FROM` (a sender on a domain verified with Resend). Without an email
 provider, emails and PDFs are written to `<log folder>/emails` instead, which is handy locally.
+
+### Server logs
+
+Site health → Server logs takes an access log (Apache/Nginx, IIS/CloudFront W3C or JSON lines such
+as Cloudflare's; plain or gzip, up to 50 MB). The worker reads it from private storage, verifies
+Googlebot and Bingbot by reverse and forward DNS, and keeps only totals — the raw file, with its
+visitor addresses, is deleted once it has been analysed.
+
+### Mention monitoring
+
+Mentions watches up to ten queries per client (terms, context terms for ambiguous names, excluded
+terms) and the worker polls them hourly: news via the GDELT Project, Hacker News, the client's own
+RSS/Atom feeds (a Google Alert delivered as a feed works well) and, with `BLUESKY_IDENTIFIER` and
+`BLUESKY_APP_PASSWORD`, Bluesky. Each mentioning page is opened to see whether it links to the
+client; unlinked mentions go to the outreach board in one click.
 
 ### Google integrations
 

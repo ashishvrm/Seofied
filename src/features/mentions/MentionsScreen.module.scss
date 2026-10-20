@@ -1,0 +1,6 @@
+@use 'abstracts' as *;
+
+.setup {
+  @include stack(space('md'));
+  max-width: 720px;
+}

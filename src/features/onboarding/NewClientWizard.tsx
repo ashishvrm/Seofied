@@ -137,7 +137,7 @@ function Wizard({ workspaceId }: { workspaceId: string }) {
               <Field label="Industry (optional)">
                 <TextInput value={draft.industry} onChange={(event) => update({ industry: event.target.value })} maxLength={80} placeholder="e.g. Telehealth" />
               </Field>
-              <Field label="Markets (optional)" hint="Countries or regions. Press Enter after each.">
+              <Field isGroup label="Markets (optional)" hint="Countries or regions. Press Enter after each.">
                 <TagInput values={draft.markets} onChange={(markets) => update({ markets })} label="Markets" placeholder="United States" max={20} />
               </Field>
             </>
@@ -149,7 +149,7 @@ function Wizard({ workspaceId }: { workspaceId: string }) {
                   Suggest with AI
                 </Button>
               </div>
-              <Field label="Search competitors" hint="Sites that compete for the same searches.">
+              <Field isGroup label="Search competitors" hint="Sites that compete for the same searches.">
                 <TagInput
                   values={draft.competitors}
                   onChange={(competitors) => update({ competitors })}
@@ -160,12 +160,12 @@ function Wizard({ workspaceId }: { workspaceId: string }) {
                   max={10}
                 />
               </Field>
-              <Field label="Topics" hint="What the client should be known for.">
+              <Field isGroup label="Topics" hint="What the client should be known for.">
                 <TagInput values={draft.topics} onChange={(topics) => update({ topics })} label="Topics" placeholder="Add a topic" max={20} />
               </Field>
             </>
           ) : (
-            <Field label="Other sites (optional)" hint="A blog, shop or country site that belongs to this client.">
+            <Field isGroup label="Other sites (optional)" hint="A blog, shop or country site that belongs to this client.">
               <TagInput
                 values={draft.sites}
                 onChange={(sites) => update({ sites })}

@@ -1,7 +1,7 @@
 import { mkdirSync } from 'node:fs';
 import AxeBuilder from '@axe-core/playwright';
 import { expect, test, type Page } from '@playwright/test';
-import { ensureWalkthroughFixtures } from './support/fixtures';
+import { ensureWalkthroughFixtures, removeOutreachProspectsSince, UNLINKED_MENTION_DOMAIN } from './support/fixtures';
 import { sampleServerLog } from './support/sampleServerLog';
 import { SEEDED_CLIENT_SLUG } from './support/testUsers';
 
@@ -174,4 +174,37 @@ test('site health: server log analysis from upload to report', async ({ page }, 
 
   await deleteOne();
   await expect(deleteButtons).toHaveCount(0);
+});
+
+test('mentions: feed, link request to outreach, triage and queries', async ({ page, request }, testInfo) => {
+  const theme = String(testInfo.project.metadata.theme);
+  const startedAt = new Date().toISOString();
+  await page.goto(`${client}/mentions`);
+  await expect(page.getByRole('heading', { name: /new mentions? to review/i })).toBeVisible();
+  const feed = page.getByRole('list', { name: 'Mentions' });
+  await expect(feed.getByText('Show HN: How Halcyon Health built its booking flow')).toBeVisible();
+  await shot(page, 'mentions', theme);
+
+  // Light and dark run side by side against the same rows: only one of them acts on the feed.
+  if (theme === 'light') {
+    const unlinked = feed.getByRole('listitem').filter({ hasText: 'Five clinics changing mental health care' });
+    await unlinked.getByRole('button', { name: 'Request a link' }).click();
+    await expect(page.getByText(/added to the outreach board|already on the outreach board/)).toBeVisible();
+    await expect(feed.getByText('Five clinics changing mental health care')).toHaveCount(0);
+    await page.getByRole('radio', { name: /^Handled/ }).click();
+    await expect(feed.getByText('Five clinics changing mental health care')).toBeVisible();
+    await removeOutreachProspectsSince(request, UNLINKED_MENTION_DOMAIN, startedAt);
+  }
+
+  await page.getByRole('button', { name: 'Manage queries' }).click();
+  const dialog = page.getByRole('dialog');
+  await expect(dialog.getByRole('list', { name: 'Watched queries' })).toContainText('“Halcyon Health”');
+  await dialog.getByRole('button', { name: 'Edit Halcyon Health' }).click();
+  await expect(dialog.getByRole('checkbox', { name: 'Your feeds' })).toBeChecked();
+  // Clicking a tag field's label must not press the first tag's remove button.
+  await dialog.getByText('Exclude (optional)', { exact: true }).click();
+  await expect(dialog.getByRole('button', { name: 'Remove halcyon days' })).toBeVisible();
+  await shot(page, 'mentions-query', theme);
+  await dialog.getByRole('button', { name: 'Cancel' }).click();
+  await page.keyboard.press('Escape');
 });

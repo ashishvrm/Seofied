@@ -1401,6 +1401,140 @@ export type Database = {
           },
         ];
       };
+      mention_queries: {
+        Row: {
+          client_id: string;
+          context_terms: string[];
+          created_at: string;
+          created_by: string | null;
+          excluded_terms: string[];
+          feed_urls: string[];
+          id: string;
+          is_active: boolean;
+          last_error: string;
+          last_polled_at: string | null;
+          name: string;
+          sources: string[];
+          terms: string[];
+          updated_at: string;
+        };
+        Insert: {
+          client_id: string;
+          context_terms?: string[];
+          created_at?: string;
+          created_by?: string | null;
+          excluded_terms?: string[];
+          feed_urls?: string[];
+          id?: string;
+          is_active?: boolean;
+          last_error?: string;
+          last_polled_at?: string | null;
+          name: string;
+          sources?: string[];
+          terms: string[];
+          updated_at?: string;
+        };
+        Update: {
+          client_id?: string;
+          context_terms?: string[];
+          created_at?: string;
+          created_by?: string | null;
+          excluded_terms?: string[];
+          feed_urls?: string[];
+          id?: string;
+          is_active?: boolean;
+          last_error?: string;
+          last_polled_at?: string | null;
+          name?: string;
+          sources?: string[];
+          terms?: string[];
+          updated_at?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: 'mention_queries_client_id_fkey';
+            columns: ['client_id'];
+            isOneToOne: false;
+            referencedRelation: 'clients';
+            referencedColumns: ['id'];
+          },
+        ];
+      };
+      mentions: {
+        Row: {
+          author: string;
+          client_id: string;
+          discovered_at: string;
+          domain: string;
+          has_link: boolean | null;
+          id: string;
+          language: string;
+          published_at: string | null;
+          query_id: string;
+          reach: number | null;
+          snippet: string;
+          source: string;
+          status: string;
+          title: string;
+          updated_at: string;
+          url: string;
+          url_hash: string;
+        };
+        Insert: {
+          author?: string;
+          client_id: string;
+          discovered_at?: string;
+          domain?: string;
+          has_link?: boolean | null;
+          id?: string;
+          language?: string;
+          published_at?: string | null;
+          query_id: string;
+          reach?: number | null;
+          snippet?: string;
+          source: string;
+          status?: string;
+          title?: string;
+          updated_at?: string;
+          url: string;
+          url_hash: string;
+        };
+        Update: {
+          author?: string;
+          client_id?: string;
+          discovered_at?: string;
+          domain?: string;
+          has_link?: boolean | null;
+          id?: string;
+          language?: string;
+          published_at?: string | null;
+          query_id?: string;
+          reach?: number | null;
+          snippet?: string;
+          source?: string;
+          status?: string;
+          title?: string;
+          updated_at?: string;
+          url?: string;
+          url_hash?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: 'mentions_client_id_fkey';
+            columns: ['client_id'];
+            isOneToOne: false;
+            referencedRelation: 'clients';
+            referencedColumns: ['id'];
+          },
+          {
+            foreignKeyName: 'mentions_query_id_fkey';
+            columns: ['query_id'];
+            isOneToOne: false;
+            referencedRelation: 'mention_queries';
+            referencedColumns: ['id'];
+          },
+        ];
+      };
       notification_reads: {
         Row: {
           notification_id: string;
@@ -3043,6 +3177,14 @@ export type Database = {
         Args: { p_connection_id: string; p_error: string; p_job_secret: string };
         Returns: undefined;
       };
+      job_mention_query: {
+        Args: { p_job_id: string; p_job_secret: string; p_worker: string };
+        Returns: Json;
+      };
+      job_queue_due_mention_polls: {
+        Args: { p_job_secret: string };
+        Returns: number;
+      };
       job_queue_due_report_deliveries: {
         Args: { p_job_secret: string };
         Returns: number;
@@ -3090,6 +3232,16 @@ export type Database = {
           p_worker: string;
         };
         Returns: undefined;
+      };
+      job_save_mentions: {
+        Args: {
+          p_error?: string;
+          p_job_id: string;
+          p_job_secret: string;
+          p_mentions: Json;
+          p_worker: string;
+        };
+        Returns: number;
       };
       job_site_audit_handoff: {
         Args: { p_job_id: string; p_job_secret: string; p_worker: string };
@@ -3195,6 +3347,7 @@ export type Database = {
         | 'rankings'
         | 'ai'
         | 'competitors'
+        | 'mentions'
         | 'audit'
         | 'links'
         | 'ads'
@@ -3369,6 +3522,7 @@ export const Constants = {
         'rankings',
         'ai',
         'competitors',
+        'mentions',
         'audit',
         'links',
         'ads',

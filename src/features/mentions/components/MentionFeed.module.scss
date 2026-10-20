@@ -1,0 +1,111 @@
+@use 'abstracts' as *;
+
+.header {
+  @include stack(space('md'));
+  padding: space('3xl') space('4xl') space('lg');
+
+  @include below('sm') {
+    padding: space('xl') space('xl') space('md');
+  }
+}
+
+.filters {
+  @include cluster(space('sm'));
+}
+
+.list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.row {
+  @include stack(space('xs'));
+  padding: space('lg') space('4xl');
+  border-top: 1px solid $border;
+
+  @include below('sm') {
+    padding: space('lg') space('xl');
+  }
+}
+
+.meta {
+  @include cluster(space('sm'));
+  min-width: 0;
+}
+
+.details {
+  @include truncate;
+  min-width: 0;
+  color: $text-muted;
+  font-size: font-size('sm');
+}
+
+.title {
+  color: $ink;
+  font-size: font-size('lg');
+  font-weight: 500;
+  text-decoration: none;
+  overflow-wrap: anywhere;
+
+  &:hover {
+    text-decoration: underline;
+  }
+}
+
+.snippet {
+  display: -webkit-box;
+  margin: 0;
+  overflow: hidden;
+  color: $text;
+  font-size: font-size('md');
+  -webkit-line-clamp: 3;
+  -webkit-box-orient: vertical;
+  overflow-wrap: anywhere;
+}
+
+.footer {
+  @include split(space('sm'));
+  flex-wrap: wrap;
+  padding-top: space('2xs');
+}
+
+.actions {
+  @include cluster(space('xs'));
+}
+
+.linked,
+.unlinked,
+.unknown {
+  font-size: font-size('sm');
+}
+
+.linked {
+  color: $success;
+}
+
+.unlinked {
+  color: $danger;
+}
+
+.unknown {
+  color: $text-muted;
+}
+
+.empty {
+  display: block;
+  padding: space('lg') space('4xl') space('3xl');
+
+  @include below('sm') {
+    padding: space('lg') space('xl');
+  }
+}
+
+.more {
+  padding: space('lg') space('4xl') space('3xl');
+  border-top: 1px solid $border;
+
+  @include below('sm') {
+    padding: space('lg') space('xl');
+  }
+}

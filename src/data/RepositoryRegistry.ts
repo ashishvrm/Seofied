@@ -16,6 +16,7 @@ import { ContentRepository } from './repositories/ContentRepository';
 import { DatasetRepository } from './repositories/DatasetRepository';
 import { FunnelRepository } from './repositories/FunnelRepository';
 import { GoogleRepository } from './repositories/GoogleRepository';
+import { MentionRepository } from './repositories/MentionRepository';
 import { NotificationRepository } from './repositories/NotificationRepository';
 import { OutreachRepository } from './repositories/OutreachRepository';
 import { ReportRepository } from './repositories/ReportRepository';
@@ -50,6 +51,7 @@ export class RepositoryRegistry {
   readonly serverLogs: ServerLogRepository;
   readonly trackedKeywords: TrackedKeywordRepository;
   readonly competitors: CompetitorRepository;
+  readonly mentions: MentionRepository;
   readonly outreach: OutreachRepository;
   readonly citations: CitationRepository;
   readonly reviews: ReviewRepository;
@@ -81,6 +83,7 @@ export class RepositoryRegistry {
     this.serverLogs = new ServerLogRepository(supabase);
     this.trackedKeywords = new TrackedKeywordRepository(supabase);
     this.competitors = new CompetitorRepository(supabase);
+    this.mentions = new MentionRepository(supabase);
     this.outreach = new OutreachRepository(supabase);
     this.citations = new CitationRepository(supabase);
     this.reviews = new ReviewRepository(supabase);

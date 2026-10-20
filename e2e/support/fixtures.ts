@@ -9,6 +9,8 @@ export const HALCYON_CLIENT_ID = '00000000-0000-4000-8000-000000000103';
 const FUNNEL_ID = 'e2e00000-0000-4000-8000-00000000f001';
 const CURRENT_AUDIT_ID = 'e2e00000-0000-4000-8000-00000000a002';
 const PREVIOUS_AUDIT_ID = 'e2e00000-0000-4000-8000-00000000a001';
+export const MENTION_QUERY_ID = 'e2e00000-0000-4000-8000-00000000b001';
+export const UNLINKED_MENTION_DOMAIN = 'wellness-weekly.example';
 
 const AUDIT_SETTINGS = {
   start_url: 'https://halcyon.example/',
@@ -120,4 +122,94 @@ export async function ensureWalkthroughFixtures(request: APIRequestContext): Pro
     warning_count: index % 6 === 0 ? 1 : 0,
   }));
   await upsert('site_audit_pages', pages, 'audit_id,url');
+
+  await upsert(
+    'mention_queries',
+    {
+      id: MENTION_QUERY_ID,
+      client_id: HALCYON_CLIENT_ID,
+      name: 'Halcyon Health',
+      terms: ['Halcyon Health'],
+      context_terms: [],
+      excluded_terms: ['halcyon days'],
+      sources: ['news', 'hacker_news', 'feeds'],
+      feed_urls: ['https://www.google.com/alerts/feeds/00000000000000000000/1111111111111111111'],
+      is_active: false,
+      last_error: '',
+    },
+    'id',
+  );
+  await upsert('mentions', sampleMentions(), 'query_id,url_hash');
+}
+
+/** A month of mentions across sources, linked and not, all new (fixed ids, dates relative to today). */
+function sampleMentions() {
+  const daysAgo = (days: number) => new Date(Date.now() - days * 86_400_000).toISOString();
+  const samples = [
+    {
+      source: 'news',
+      domain: UNLINKED_MENTION_DOMAIN,
+      title: 'Five clinics changing mental health care in Leeds',
+      has_link: false,
+      days: 1,
+      author: 'Priya Shah',
+    },
+    {
+      source: 'hacker_news',
+      domain: 'news.ycombinator.com',
+      title: 'Show HN: How Halcyon Health built its booking flow',
+      has_link: true,
+      days: 2,
+      author: 'halcyon_eng',
+      reach: 142,
+    },
+    { source: 'feeds', domain: 'healthtech-digest.example', title: 'Halcyon Health opens its third clinic', has_link: true, days: 3, author: '' },
+    {
+      source: 'news',
+      domain: 'city-paper.example',
+      title: 'Therapy waiting lists: what local providers are doing',
+      has_link: false,
+      days: 5,
+      author: 'Tom Reed',
+    },
+    { source: 'news', domain: 'nhs-watch.example', title: 'Private therapy demand rises again', has_link: null, days: 6, author: '' },
+    { source: 'hacker_news', domain: 'news.ycombinator.com', title: 'Comment on “Ask HN: Good therapy apps?”', has_link: false, days: 8, author: 'jdoe' },
+    { source: 'feeds', domain: 'counselling-review.example', title: 'Review: Halcyon Health’s online sessions', has_link: false, days: 11, author: 'A. Moss' },
+    { source: 'news', domain: 'business-north.example', title: 'Halcyon Health named a top employer', has_link: true, days: 15, author: '' },
+    { source: 'news', domain: 'city-paper.example', title: 'Halcyon Health partners with the university', has_link: false, days: 19, author: 'Tom Reed' },
+    { source: 'feeds', domain: 'healthtech-digest.example', title: 'Funding round for mental health providers', has_link: true, days: 24, author: '' },
+  ];
+  return samples.map((sample, index) => {
+    const url = `https://${sample.domain}/${index === 1 || index === 5 ? `item?id=${4100 + index}` : `story-${index + 1}`}`;
+    return {
+      id: `e2e00000-0000-4000-8000-0000000c${String(index).padStart(4, '0')}`,
+      client_id: HALCYON_CLIENT_ID,
+      query_id: MENTION_QUERY_ID,
+      source: sample.source,
+      url,
+      url_hash: `e2e-${index}`,
+      title: sample.title,
+      snippet: `… Halcyon Health ${sample.has_link === false ? 'was mentioned by name' : 'was covered'} in this piece about access to care, with comments from patients and staff …`,
+      author: sample.author,
+      domain: sample.domain,
+      published_at: daysAgo(sample.days),
+      discovered_at: daysAgo(sample.days),
+      reach: sample.reach ?? null,
+      has_link: sample.has_link,
+      status: 'new',
+    };
+  });
+}
+
+/** Deletes, by id, the outreach prospects for a domain that a test created after `since`. */
+export async function removeOutreachProspectsSince(request: APIRequestContext, domain: string, since: string): Promise<void> {
+  const { url, secretKey } = localSupabase();
+  const headers = { apikey: secretKey, authorization: `Bearer ${secretKey}` };
+  const found = await request.get(
+    `${url}/rest/v1/outreach_prospects?select=id&client_id=eq.${HALCYON_CLIENT_ID}&domain=eq.${encodeURIComponent(domain)}&created_at=gte.${encodeURIComponent(since)}`,
+    { headers },
+  );
+  for (const { id } of (await found.json()) as { id: string }[]) {
+    await request.delete(`${url}/rest/v1/outreach_prospects?id=eq.${id}`, { headers });
+  }
 }

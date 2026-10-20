@@ -1,0 +1,102 @@
+@use 'abstracts' as *;
+
+.panel {
+  @include stack(space('lg'));
+}
+
+.panelHeader {
+  @include stack(space('xs'));
+}
+
+.title {
+  margin: 0;
+  color: $ink;
+  font-size: font-size('2xl');
+  font-weight: 400;
+}
+
+.queries {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.query {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: space('md');
+  padding: space('md') 0;
+  border-bottom: 1px solid $border;
+
+  @include below('sm') {
+    flex-direction: column;
+  }
+}
+
+.queryText {
+  @include stack(space('3xs'));
+  min-width: 0;
+}
+
+.queryName {
+  @include cluster(space('xs'));
+  color: $ink;
+  font-weight: 500;
+}
+
+.queryTerms,
+.querySources,
+.queryStatus {
+  color: $text-muted;
+  font-size: font-size('sm');
+  overflow-wrap: anywhere;
+}
+
+.queryError {
+  color: $danger;
+  font-size: font-size('sm');
+}
+
+.queryActions {
+  @include cluster(space('xs'));
+  flex-shrink: 0;
+}
+
+.panelActions {
+  @include cluster(space('sm'));
+  justify-content: flex-end;
+}
+
+.sources {
+  @include stack(space('sm'));
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+.legend {
+  margin-bottom: space('xs');
+  padding: 0;
+  color: $text;
+  font-size: font-size('sm');
+  font-weight: 500;
+}
+
+.source {
+  display: flex;
+  align-items: flex-start;
+  gap: space('sm');
+  cursor: pointer;
+}
+
+.sourceLabel {
+  display: block;
+  color: $ink;
+}
+
+.sourceDescription {
+  display: block;
+  color: $text-muted;
+  font-size: font-size('sm');
+}
