@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import {
   daysFromToday,
+  formatBytes,
   formatChange,
   formatCompact,
   formatMetric,
@@ -23,6 +24,13 @@ describe('numbers', () => {
     expect(formatCompact(1_180_000)).toBe('1.18M');
     expect(formatVolume(999)).toBe('999');
     expect(formatVolume(12_100)).toBe('12.1K');
+  });
+
+  it('formats file sizes', () => {
+    expect(formatBytes(512)).toBe('512 B');
+    expect(formatBytes(1536)).toBe('1.5 KB');
+    expect(formatBytes(2_400_000)).toBe('2.3 MB');
+    expect(formatBytes(52_428_800)).toBe('50 MB');
   });
 
   it('parses the compact labels it writes', () => {

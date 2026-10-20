@@ -39,6 +39,7 @@ import { AuditOverviewTab } from './components/AuditOverviewTab';
 import { AuditPagesTab } from './components/AuditPagesTab';
 import { AuditSettingsDialog } from './components/AuditSettingsDialog';
 import { CoreWebVitalsTab } from './components/CoreWebVitalsTab';
+import { ServerLogsTab } from './components/serverLogs/ServerLogsTab';
 import { healthColor } from './healthColor';
 import styles from './SiteHealthScreen.module.scss';
 
@@ -48,13 +49,14 @@ const TABS = [
   { value: 'insights', label: 'Insights & exports' },
   { value: 'pages', label: 'Crawled pages' },
   { value: 'vitals', label: 'Core Web Vitals' },
+  { value: 'logs', label: 'Server logs' },
   { value: 'history', label: 'History' },
 ] as const;
 
 const TASK_PRIORITY: Record<AuditSeverity, TaskPriority> = { error: 'high', warning: 'medium', notice: 'low' };
 const DEVELOPER_ASSIGNEE = 'Dev team';
 
-/** A real crawl of the client's site: health score, errors/warnings/notices, every page, Core Web Vitals and history. */
+/** A real crawl of the client's site: health score, errors/warnings/notices, every page, Core Web Vitals, server logs and history. */
 export function SiteHealthScreen() {
   const client = useActiveClient();
   const { session, permissions } = useWorkspace();
@@ -390,6 +392,7 @@ function AuditResults({ clientId, audit, previous, audits, ignoredChecks, tab, o
       ) : null}
       {tab === 'pages' ? <AuditPagesTab clientId={clientId} auditId={audit.id} /> : null}
       {tab === 'vitals' ? <CoreWebVitalsTab clientId={clientId} audit={audit} /> : null}
+      {tab === 'logs' ? <ServerLogsTab clientId={clientId} audit={audit} canEdit={actions.canEdit} /> : null}
       {tab === 'history' ? <AuditHistoryTab audits={audits} /> : null}
     </>
   );

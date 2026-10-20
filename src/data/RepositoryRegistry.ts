@@ -19,6 +19,7 @@ import { GoogleRepository } from './repositories/GoogleRepository';
 import { NotificationRepository } from './repositories/NotificationRepository';
 import { OutreachRepository } from './repositories/OutreachRepository';
 import { ReportRepository } from './repositories/ReportRepository';
+import { ServerLogRepository } from './repositories/ServerLogRepository';
 import { SessionRepository } from './repositories/SessionRepository';
 import { SettingsRepository } from './repositories/SettingsRepository';
 import { SiteAuditRepository } from './repositories/SiteAuditRepository';
@@ -46,6 +47,7 @@ export class RepositoryRegistry {
   readonly alerts: AlertRepository;
   readonly content: ContentRepository;
   readonly siteAudits: SiteAuditRepository;
+  readonly serverLogs: ServerLogRepository;
   readonly trackedKeywords: TrackedKeywordRepository;
   readonly competitors: CompetitorRepository;
   readonly outreach: OutreachRepository;
@@ -76,6 +78,7 @@ export class RepositoryRegistry {
     this.alerts = new AlertRepository(supabase);
     this.content = new ContentRepository(supabase);
     this.siteAudits = new SiteAuditRepository(supabase);
+    this.serverLogs = new ServerLogRepository(supabase);
     this.trackedKeywords = new TrackedKeywordRepository(supabase);
     this.competitors = new CompetitorRepository(supabase);
     this.outreach = new OutreachRepository(supabase);

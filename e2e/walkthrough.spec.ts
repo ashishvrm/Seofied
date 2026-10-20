@@ -1,6 +1,8 @@
 import { mkdirSync } from 'node:fs';
+import AxeBuilder from '@axe-core/playwright';
 import { expect, test, type Page } from '@playwright/test';
 import { ensureWalkthroughFixtures } from './support/fixtures';
+import { sampleServerLog } from './support/sampleServerLog';
 import { SEEDED_CLIENT_SLUG } from './support/testUsers';
 
 /**
@@ -129,4 +131,47 @@ test('site health: crawl settings with JavaScript rendering and large limits', a
   await expect(dialog.getByRole('combobox').first().locator('option', { hasText: '50,000 pages' })).toHaveCount(1);
   await shot(page, 'audit-settings', theme);
   await page.keyboard.press('Escape');
+});
+
+test('site health: server log analysis from upload to report', async ({ page }, testInfo) => {
+  test.skip(!process.env.E2E_WITH_WORKER, 'Needs the worker running (npm run worker) against the local stack');
+  test.setTimeout(180_000);
+  const theme = String(testInfo.project.metadata.theme);
+  const fileName = `e2e-${theme}-access.log.gz`;
+  const history = page.getByRole('table', { name: 'Uploaded logs' });
+  const deleteButtons = history.getByRole('button', { name: `Delete ${fileName}` });
+  const deleteOne = async () => {
+    await deleteButtons.first().click();
+    await page.getByRole('dialog').getByRole('button', { name: 'Delete' }).click();
+    await expect(page.getByRole('dialog')).toHaveCount(0);
+  };
+
+  await page.goto(`${client}/audit?tab=logs`);
+  await expect(page.getByRole('button', { name: 'Upload a log file' }).first()).toBeVisible();
+  // Leftovers from an interrupted run.
+  for (let left = await deleteButtons.count(); left > 0; left -= 1) await deleteOne();
+
+  await page.getByLabel('Server log file').setInputFiles({ name: fileName, mimeType: 'application/gzip', buffer: sampleServerLog() });
+  await expect(history.getByRole('row', { name: new RegExp(`^${fileName} Done`) })).toBeVisible({ timeout: 120_000 });
+  // Light and dark run side by side: show this run's upload when both are listed.
+  const picker = page.getByRole('combobox', { name: 'Log analysis to show' });
+  if (await picker.isVisible()) await picker.selectOption({ label: `${fileName} · Oct 1 – Oct 7` });
+  await expect(page.getByRole('paragraph').filter({ hasText: `${fileName} · Oct 1 – Oct 7 (UTC)` })).toBeVisible();
+  await expect(page.getByRole('list', { name: 'Errors Googlebot hit' })).toContainText('/page-7');
+  await expect(page.getByRole('list', { name: 'Pages Googlebot requests that the site doesn’t link to' })).toContainText('/spring-campaign-2024');
+  await shot(page, 'server-logs', theme);
+  await history.scrollIntoViewIfNeeded();
+  await shot(page, 'server-logs-coverage', theme);
+  const axe = await new AxeBuilder({ page }).withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa']).analyze();
+  expect(axe.violations.filter((violation) => violation.impact === 'serious' || violation.impact === 'critical').map((violation) => violation.id)).toEqual([]);
+  await page.setViewportSize({ width: 390, height: 2400 });
+  expect(
+    await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth),
+    'no sideways scroll on a phone',
+  ).toBeLessThanOrEqual(1);
+  await shot(page, 'server-logs-phone', theme);
+  await page.setViewportSize({ width: 1360, height: 2400 });
+
+  await deleteOne();
+  await expect(deleteButtons).toHaveCount(0);
 });

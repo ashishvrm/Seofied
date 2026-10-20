@@ -1,17 +1,20 @@
 /**
- * The Seofied worker service: runs queued background jobs (site audits today) without a web
- * request's time limit. Run with `npm run worker`; deploy the image in workers/Dockerfile to Cloud
- * Run. Needs the same NEXT_PUBLIC_SUPABASE_* values as the app and CRON_SECRET (the job secret).
+ * The Seofied worker service: runs queued background jobs (site audits, report emails, server log
+ * analysis) without a web request's time limit. Run with `npm run worker`; deploy the image in
+ * workers/Dockerfile to Cloud Run. Needs the same NEXT_PUBLIC_SUPABASE_* values as the app and CRON_SECRET (the job secret).
  * It holds no service key: every database call is a function that checks the job secret.
  */
 import { hostname } from 'node:os';
 import { JobQueue } from '@/server/jobs/JobQueue';
 import { JobRunner } from '@/server/jobs/JobRunner';
 import { createEmailSender } from '@/server/email/createEmailSender';
+import { LogAnalysisJobHandler } from '@/server/jobs/handlers/LogAnalysisJobHandler';
 import { ReportDeliveryJobHandler } from '@/server/jobs/handlers/ReportDeliveryJobHandler';
 import { SiteAuditJobHandler } from '@/server/jobs/handlers/SiteAuditJobHandler';
 import { WorkerService } from '@/server/jobs/WorkerService';
 import { ServerConfig } from '@/server/config/ServerConfig';
+import { PublicConfig } from '@/lib/config/PublicConfig';
+import { LogFileReader } from '@/server/serverLogs/LogFileReader';
 import { logger } from '@/server/logging';
 import { ReportPdfRenderer } from '@/server/reports/ReportPdfRenderer';
 import { ChromiumPageRenderer } from '@/server/siteAudit/ChromiumPageRenderer';
@@ -42,7 +45,11 @@ async function main(): Promise<void> {
   if (!email.isLive) log.warn('No email provider configured (RESEND_API_KEY, EMAIL_FROM): emails are written to the log folder');
   const runner = new JobRunner(
     queue,
-    [new SiteAuditJobHandler(supabase, jobSecret, workerId, pageRenderer), new ReportDeliveryJobHandler(supabase, jobSecret, workerId, { email, pdf, appUrl })],
+    [
+      new SiteAuditJobHandler(supabase, jobSecret, workerId, pageRenderer),
+      new ReportDeliveryJobHandler(supabase, jobSecret, workerId, { email, pdf, appUrl }),
+      new LogAnalysisJobHandler(supabase, jobSecret, workerId, new LogFileReader(PublicConfig.supabaseUrl)),
+    ],
     log,
     { concurrency: ServerConfig.workerConcurrency },
   );

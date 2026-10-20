@@ -1999,6 +1999,77 @@ export type Database = {
           },
         ];
       };
+      server_log_analyses: {
+        Row: {
+          client_id: string;
+          created_at: string;
+          created_by: string | null;
+          failure_reason: string;
+          file_bytes: number;
+          file_name: string;
+          file_path: string;
+          file_removed: boolean;
+          finished_at: string | null;
+          id: string;
+          parsed_lines: number;
+          period_end: string | null;
+          period_start: string | null;
+          source_url: string;
+          status: string;
+          summary: Json | null;
+          total_lines: number;
+          updated_at: string;
+        };
+        Insert: {
+          client_id: string;
+          created_at?: string;
+          created_by?: string | null;
+          failure_reason?: string;
+          file_bytes: number;
+          file_name: string;
+          file_path: string;
+          file_removed?: boolean;
+          finished_at?: string | null;
+          id?: string;
+          parsed_lines?: number;
+          period_end?: string | null;
+          period_start?: string | null;
+          source_url: string;
+          status?: string;
+          summary?: Json | null;
+          total_lines?: number;
+          updated_at?: string;
+        };
+        Update: {
+          client_id?: string;
+          created_at?: string;
+          created_by?: string | null;
+          failure_reason?: string;
+          file_bytes?: number;
+          file_name?: string;
+          file_path?: string;
+          file_removed?: boolean;
+          finished_at?: string | null;
+          id?: string;
+          parsed_lines?: number;
+          period_end?: string | null;
+          period_start?: string | null;
+          source_url?: string;
+          status?: string;
+          summary?: Json | null;
+          total_lines?: number;
+          updated_at?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: 'server_log_analyses_client_id_fkey';
+            columns: ['client_id'];
+            isOneToOne: false;
+            referencedRelation: 'clients';
+            referencedColumns: ['id'];
+          },
+        ];
+      };
       site_audit_checks: {
         Row: {
           affected_count: number;
@@ -2960,6 +3031,14 @@ export type Database = {
         };
         Returns: boolean;
       };
+      job_log_analysis_source: {
+        Args: { p_job_id: string; p_job_secret: string; p_worker: string };
+        Returns: {
+          analysis_id: string;
+          file_name: string;
+          source_url: string;
+        }[];
+      };
       job_mark_google_connection_failed: {
         Args: { p_connection_id: string; p_error: string; p_job_secret: string };
         Returns: undefined;
@@ -2997,6 +3076,21 @@ export type Database = {
         };
         Returns: undefined;
       };
+      job_save_log_analysis: {
+        Args: {
+          p_failure: string;
+          p_job_id: string;
+          p_job_secret: string;
+          p_parsed_lines?: number;
+          p_period_end?: string;
+          p_period_start?: string;
+          p_status: string;
+          p_summary?: Json;
+          p_total_lines?: number;
+          p_worker: string;
+        };
+        Returns: undefined;
+      };
       job_site_audit_handoff: {
         Args: { p_job_id: string; p_job_secret: string; p_worker: string };
         Returns: {
@@ -3004,6 +3098,20 @@ export type Database = {
           settings: Json;
           worker_token: string;
         }[];
+      };
+      mark_log_file_removed: {
+        Args: { p_analysis_id: string };
+        Returns: undefined;
+      };
+      queue_log_analysis: {
+        Args: {
+          p_client_id: string;
+          p_file_bytes: number;
+          p_file_name: string;
+          p_file_path: string;
+          p_source_url: string;
+        };
+        Returns: string;
       };
       queue_site_audit_run: {
         Args: { p_audit_id: string };

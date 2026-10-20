@@ -1,0 +1,117 @@
+@use 'abstracts' as *;
+
+.toolbar {
+  @include split(space('md'));
+  flex-wrap: wrap;
+}
+
+.toolbarActions {
+  @include cluster(space('sm'));
+}
+
+.fileInput {
+  @include visually-hidden;
+}
+
+.firstLog {
+  @include stack(space('md'));
+  max-width: 720px;
+}
+
+.listHeader {
+  padding: space('3xl') space('4xl') space('lg');
+
+  @include below('sm') {
+    padding: space('xl') space('xl') space('md');
+  }
+}
+
+.tableFootnote {
+  display: block;
+  padding: space('md') space('4xl') space('xl');
+
+  @include below('sm') {
+    padding: space('md') space('xl') space('lg');
+  }
+}
+
+// Crawler table
+
+.crawlerCell {
+  @include stack(space('3xs'));
+  min-width: 0;
+}
+
+.crawlerName {
+  color: $ink;
+  font-weight: 500;
+}
+
+.crawlerPurpose {
+  @include truncate;
+  color: $text-muted;
+  font-size: font-size('sm');
+}
+
+.fileName {
+  @include truncate;
+  color: $ink;
+}
+
+.muted {
+  color: $text-muted;
+}
+
+.bad {
+  color: $danger;
+}
+
+// Path lists
+
+.pathList {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.pathRow {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: space('sm');
+  padding: space('xs') 0;
+  border-bottom: 1px solid $border;
+}
+
+.path {
+  @include truncate;
+  flex: 1 1 auto;
+  min-width: 30%;
+  color: $ink;
+  font-size: font-size('md');
+}
+
+.pathDetail {
+  flex: 0 1 auto;
+  color: $text-muted;
+  font-size: font-size('sm');
+  font-variant-numeric: tabular-nums;
+  text-align: right;
+}
+
+// Audit comparison
+
+.coverageHeadline {
+  margin: 0;
+  color: $text;
+  font-size: font-size('lg');
+
+  strong {
+    color: $ink;
+    font-weight: 600;
+  }
+}
+
+.coverageGroup {
+  @include stack(space('xs'));
+}

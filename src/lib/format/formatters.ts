@@ -102,6 +102,19 @@ export function pluralize(count: number, singular: string, plural = `${singular}
   return `${formatNumber(count)} ${count === 1 ? singular : plural}`;
 }
 
+/** 512 → "512 B", 2_400_000 → "2.3 MB". */
+export function formatBytes(bytes: number): string {
+  if (bytes < 1024) return `${formatNumber(bytes)} B`;
+  const units = ['KB', 'MB', 'GB'];
+  let value = bytes / 1024;
+  let unit = 0;
+  while (value >= 1024 && unit < units.length - 1) {
+    value /= 1024;
+    unit += 1;
+  }
+  return `${Number(value.toFixed(value < 10 ? 1 : 0))} ${units[unit]}`;
+}
+
 export type MetricFormat = 'percent' | 'compact' | 'count' | 'decimal' | 'currency';
 
 /** Formats a metric by kind: 34.2 → "34.2%", 412000 → "412K", 1284 → "1,284", 4.6 → "4.6", 412000 → "$412K". */
