@@ -1,0 +1,41 @@
+@use 'abstracts' as *;
+
+.connect {
+  @include cluster(space('sm'));
+}
+
+.list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.row {
+  display: flex;
+  align-items: center;
+  gap: space('md');
+  padding: space('md') 0;
+  border-bottom: 1px solid $border;
+}
+
+.text {
+  @include stack(space('3xs'));
+  flex: 1;
+  min-width: 0;
+}
+
+.name {
+  @include truncate;
+  color: $ink;
+  font-weight: 500;
+}
+
+.meta {
+  color: $text-muted;
+  font-size: font-size('sm');
+}
+
+.problem {
+  color: $danger;
+  font-size: font-size('sm');
+}

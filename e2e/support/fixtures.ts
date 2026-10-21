@@ -2,8 +2,9 @@ import type { APIRequestContext } from '@playwright/test';
 import { localSupabase } from './localSupabase';
 
 /**
- * Sample rows the feature walkthrough needs that the seed doesn't have: a funnel and two finished
- * site audits. Fixed ids keep them idempotent; they only ever touch the local stack.
+ * Sample rows the feature walkthrough needs that the seed doesn't have: a funnel, two finished
+ * site audits, mentions, Search Console positions and social posts. Fixed ids keep them
+ * idempotent; they only ever touch the local stack.
  */
 export const HALCYON_CLIENT_ID = '00000000-0000-4000-8000-000000000103';
 const FUNNEL_ID = 'e2e00000-0000-4000-8000-00000000f001';
@@ -11,6 +12,9 @@ const CURRENT_AUDIT_ID = 'e2e00000-0000-4000-8000-00000000a002';
 const PREVIOUS_AUDIT_ID = 'e2e00000-0000-4000-8000-00000000a001';
 export const MENTION_QUERY_ID = 'e2e00000-0000-4000-8000-00000000b001';
 export const UNLINKED_MENTION_DOMAIN = 'wellness-weekly.example';
+const LINKEDIN_ACCOUNT_ID = 'e2e00000-0000-4000-8000-00000000d001';
+const FACEBOOK_ACCOUNT_ID = 'e2e00000-0000-4000-8000-00000000d002';
+const INSTAGRAM_ACCOUNT_ID = 'e2e00000-0000-4000-8000-00000000d003';
 
 const AUDIT_SETTINGS = {
   start_url: 'https://halcyon.example/',
@@ -140,6 +144,7 @@ export async function ensureWalkthroughFixtures(request: APIRequestContext): Pro
     'id',
   );
   await upsert('mentions', sampleMentions(), 'query_id,url_hash');
+  await seedSocial(upsert);
   await upsert(
     'client_datasets',
     {
@@ -260,4 +265,116 @@ export async function removeOutreachProspectsSince(request: APIRequestContext, d
   for (const { id } of (await found.json()) as { id: string }[]) {
     await request.delete(`${url}/rest/v1/outreach_prospects?id=eq.${id}`, { headers });
   }
+}
+
+/**
+ * Deletes, by id, the social post a test created after `since` under its exact title (light and
+ * dark runs work side by side, so each removes only its own), and the alerts raised meanwhile.
+ * Versions and review links cascade.
+ */
+export async function removeSocialPostsSince(request: APIRequestContext, since: string, title: string): Promise<void> {
+  const { url, secretKey } = localSupabase();
+  const headers = { apikey: secretKey, authorization: `Bearer ${secretKey}` };
+  const query = new URLSearchParams({ select: 'id', client_id: `eq.${HALCYON_CLIENT_ID}`, created_at: `gte.${since}`, title: `eq.${title}` });
+  const found = await request.get(`${url}/rest/v1/social_posts?${query}`, { headers });
+  for (const { id } of (await found.json()) as { id: string }[]) {
+    await request.delete(`${url}/rest/v1/social_posts?id=eq.${id}`, { headers });
+  }
+  // The client's approval raised an alert for the team; remove the ones raised during the run.
+  const alerts = await request.get(
+    `${url}/rest/v1/alerts?${new URLSearchParams({ select: 'id', client_id: `eq.${HALCYON_CLIENT_ID}`, target_screen: 'eq.social', created_at: `gte.${since}` })}`,
+    { headers },
+  );
+  for (const { id } of (await alerts.json()) as { id: string }[]) {
+    await request.delete(`${url}/rest/v1/alerts?id=eq.${id}`, { headers });
+  }
+}
+
+type Upsert = (table: string, rows: unknown, conflict: string) => Promise<void>;
+
+/**
+ * Connected accounts (placeholder tokens, never used to publish) and posts around today: one
+ * published, one partly failed, one scheduled, one the client asked to change, one draft.
+ */
+async function seedSocial(upsert: Upsert) {
+  const account = (id: string, network: string, externalId: string, name: string) => ({
+    id,
+    client_id: HALCYON_CLIENT_ID,
+    network,
+    external_id: externalId,
+    name,
+    sealed_token: 'e2e-placeholder-not-a-token',
+    status: 'active',
+  });
+  await upsert(
+    'social_accounts',
+    [
+      account(LINKEDIN_ACCOUNT_ID, 'linkedin', 'urn:li:organization:100', 'Halcyon Health'),
+      account(FACEBOOK_ACCOUNT_ID, 'facebook', '200', 'Halcyon Health'),
+      account(INSTAGRAM_ACCOUNT_ID, 'instagram', '300', '@halcyonhealth'),
+    ],
+    'id',
+  );
+  const at = (days: number, hour: number) => {
+    const date = new Date();
+    date.setDate(date.getDate() + days);
+    date.setHours(hour, 0, 0, 0);
+    return date.toISOString();
+  };
+  const post = (suffix: string, values: Record<string, unknown>) => ({
+    id: `e2e00000-0000-4000-8000-0000000e${suffix}`,
+    client_id: HALCYON_CLIENT_ID,
+    review_note: '',
+    reviewed_by_name: '',
+    reviewed_at: null,
+    published_at: null,
+    scheduled_at: null,
+    ...values,
+  });
+  await upsert(
+    'social_posts',
+    [
+      post('0001', { title: 'Leeds clinic opening', status: 'published', scheduled_at: at(-6, 9), published_at: at(-6, 9) }),
+      post('0002', { title: 'Therapy waiting times explainer', status: 'partially_published', scheduled_at: at(-2, 12), published_at: at(-2, 12) }),
+      post('0003', { title: 'Free consultation week', status: 'scheduled', scheduled_at: at(3, 10) }),
+      post('0004', {
+        title: 'Staff spotlight: Dr Patel',
+        status: 'changes_requested',
+        scheduled_at: at(5, 9),
+        reviewed_by_name: 'Dana (Halcyon)',
+        review_note: 'Please use her full title.',
+        reviewed_at: at(-1, 15),
+      }),
+      post('0005', { title: 'Winter wellbeing tips', status: 'draft' }),
+    ],
+    'id',
+  );
+  const body = 'Our new Leeds clinic opens on Monday — book online in two minutes.';
+  const target = (postSuffix: string, accountId: string, index: number, values: Record<string, unknown> = {}) => ({
+    id: `e2e00000-0000-4000-8000-0000000f${postSuffix.slice(1)}${index}`,
+    post_id: `e2e00000-0000-4000-8000-0000000e${postSuffix}`,
+    client_id: HALCYON_CLIENT_ID,
+    account_id: accountId,
+    body,
+    link_url: 'https://halcyon.example/leeds',
+    image_url: '',
+    status: 'pending',
+    external_url: '',
+    error: '',
+    ...values,
+  });
+  const waitingTimes = 'How long are therapy waiting lists — and what you can do now.';
+  await upsert(
+    'social_post_targets',
+    [
+      target('0001', LINKEDIN_ACCOUNT_ID, 1, { status: 'published', external_url: 'https://www.linkedin.com/feed/update/urn:li:share:1/' }),
+      target('0001', FACEBOOK_ACCOUNT_ID, 2, { status: 'published', external_url: 'https://www.facebook.com/200_1' }),
+      target('0002', LINKEDIN_ACCOUNT_ID, 1, { status: 'published', body: waitingTimes }),
+      target('0002', FACEBOOK_ACCOUNT_ID, 2, { status: 'failed', body: waitingTimes, error: 'Meta: (#200) The page has restricted posting.' }),
+      target('0003', LINKEDIN_ACCOUNT_ID, 1, { body: 'Free 20-minute consultations all week. Book now.' }),
+      target('0004', LINKEDIN_ACCOUNT_ID, 1, { body: 'Meet Dr Patel, who leads our anxiety programme.' }),
+      target('0005', FACEBOOK_ACCOUNT_ID, 1, { body: 'Five small habits for a better winter.' }),
+    ],
+    'id',
+  );
 }

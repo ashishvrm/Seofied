@@ -1,8 +1,6 @@
 import { LOG_ANALYSIS_STATUSES, logSummarySchema, type LogAnalysis } from '@/domain/serverLogs/logSummary';
 import type { Tables } from '@/lib/supabase/database.types';
-import { clientLogger } from '@/lib/logging/ClientLogger';
 import { z } from 'zod';
-import { DataAccessError } from '../DataAccessError';
 import { SupabaseRepository } from './SupabaseRepository';
 
 const BUCKET = 'server-logs';
@@ -88,12 +86,6 @@ export class ServerLogRepository extends SupabaseRepository {
   private async removeFile(path: string): Promise<void> {
     const { error } = await this.supabase.storage.from(BUCKET).remove([path]);
     if (error) throw this.storageFailure('Delete server log file', error);
-  }
-
-  private storageFailure(operation: string, error: { message: string; statusCode?: string }): DataAccessError {
-    const failure = new DataAccessError(operation, error.message, error.statusCode);
-    clientLogger.error(failure.message, failure, { operation });
-    return failure;
   }
 
   private static toAnalysis(row: AnalysisRow): LogAnalysis {

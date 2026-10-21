@@ -57,6 +57,23 @@ const serverEnvironmentSchema = z.object({
   STRIPE_PRICE_STARTER: z.string().trim().optional(),
   STRIPE_PRICE_GROWTH: z.string().trim().optional(),
   STRIPE_PRICE_EXTRA_SEAT: z.string().trim().optional(),
+  /** Social publishing: a LinkedIn app with the Community Management API (organization pages). */
+  LINKEDIN_CLIENT_ID: z.string().trim().optional(),
+  LINKEDIN_CLIENT_SECRET: z.string().trim().optional(),
+  /** LinkedIn's versioned API (YYYYMM); each version is supported for about a year. */
+  LINKEDIN_API_VERSION: z
+    .string()
+    .trim()
+    .regex(/^\d{6}$/)
+    .default('202608'),
+  /** Social publishing: a Meta app (Facebook Login for Business) for Facebook Pages and Instagram. */
+  META_APP_ID: z.string().trim().optional(),
+  META_APP_SECRET: z.string().trim().optional(),
+  META_GRAPH_VERSION: z
+    .string()
+    .trim()
+    .regex(/^v\d+\.\d+$/)
+    .default('v26.0'),
 });
 
 type ServerEnvironment = z.infer<typeof serverEnvironmentSchema>;
@@ -136,14 +153,29 @@ export class ServerConfig {
 
   /** Stripe settings, or null until all of them are set (billing is then handled by sales). */
   static get stripe(): StripeSettings | null {
+    const {
+      STRIPE_SECRET_KEY: secretKey,
+      STRIPE_WEBHOOK_SECRET: webhookSecret,
+      STRIPE_PRICE_STARTER: starter,
+      STRIPE_PRICE_GROWTH: growth,
+      STRIPE_PRICE_EXTRA_SEAT: extraSeat,
+    } = ServerConfig.environment;
+    if (!secretKey || !webhookSecret || !starter || !growth || !extraSeat) return null;
+    return { secretKey, webhookSecret, prices: { starter, growth, extraSeat } };
+  }
+
+  /** The LinkedIn app, or null when it isn't set up. */
+  static get linkedIn(): { clientId: string; clientSecret: string; apiVersion: string } | null {
     const env = ServerConfig.environment;
-    const values = [env.STRIPE_SECRET_KEY, env.STRIPE_WEBHOOK_SECRET, env.STRIPE_PRICE_STARTER, env.STRIPE_PRICE_GROWTH, env.STRIPE_PRICE_EXTRA_SEAT];
-    if (values.some((value) => !value)) return null;
-    return {
-      secretKey: env.STRIPE_SECRET_KEY!,
-      webhookSecret: env.STRIPE_WEBHOOK_SECRET!,
-      prices: { starter: env.STRIPE_PRICE_STARTER!, growth: env.STRIPE_PRICE_GROWTH!, extraSeat: env.STRIPE_PRICE_EXTRA_SEAT! },
-    };
+    return env.LINKEDIN_CLIENT_ID && env.LINKEDIN_CLIENT_SECRET
+      ? { clientId: env.LINKEDIN_CLIENT_ID, clientSecret: env.LINKEDIN_CLIENT_SECRET, apiVersion: env.LINKEDIN_API_VERSION }
+      : null;
+  }
+
+  /** The Meta app, or null when it isn't set up. */
+  static get meta(): { appId: string; appSecret: string; graphVersion: string } | null {
+    const env = ServerConfig.environment;
+    return env.META_APP_ID && env.META_APP_SECRET ? { appId: env.META_APP_ID, appSecret: env.META_APP_SECRET, graphVersion: env.META_GRAPH_VERSION } : null;
   }
 
   /** The Bluesky account mention monitoring searches with, or null when it isn't set up. */

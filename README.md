@@ -11,22 +11,23 @@ cp .env.example .env.local     # fill in the values below
 npm run dev                    # http://localhost:3000
 ```
 
-| Variable                                                           | Where it's used                                                                            |
-| ------------------------------------------------------------------ | ------------------------------------------------------------------------------------------ |
-| `NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY` | Auth and data (browser + server)                                                           |
-| `GEMINI_API_KEY`                                                   | Seofied's built-in AI: Copilot, writing, research, replies, report summaries (server only) |
-| `GEMINI_MODEL`, `GEMINI_FALLBACK_MODEL`                            | Optional, default to `gemini-flash-latest` and `gemini-flash-lite-latest`                  |
-| `SECRETS_ENCRYPTION_KEY`                                           | Encrypts AI provider keys saved in Settings (32 random bytes, base64; keep it stable)      |
-| `CRON_SECRET`                                                      | Lets the scheduler run background jobs such as scheduled site audits (see below)           |
-| `GOOGLE_API_KEY`                                                   | PageSpeed Insights for Core Web Vitals in Site health (without it Google rate-limits)      |
-| `GOOGLE_OAUTH_CLIENT_ID`, `GOOGLE_OAUTH_CLIENT_SECRET`             | Real Google sign-in for GA4, Search Console, Business Profile and Ads (see below)          |
-| `LOG_LEVEL`, `LOG_DIR`                                             | Optional server logging settings                                                           |
-| `JOB_EXECUTION`                                                    | `inline` (default) or `worker`: where long jobs like site audits run (see below)           |
-| `WORKER_CONCURRENCY`, `WORKER_ID`                                  | Worker service only: jobs per process (default 4) and a name for its job records           |
-| `APP_URL`                                                          | Worker service: the app's public address, for links in emails and rendering report PDFs    |
-| `RESEND_API_KEY`, `EMAIL_FROM`                                     | Worker service: sends scheduled report emails via Resend (otherwise written to the logs)   |
-| `BLUESKY_IDENTIFIER`, `BLUESKY_APP_PASSWORD`                       | Worker service: lets mention monitoring search Bluesky (an app password, not the password) |
-| `STRIPE_SECRET_KEY`, `STRIPE_WEBHOOK_SECRET`, `STRIPE_PRICE_*`     | Self-serve billing in Settings → Plan (see below); without them plans change through sales |
+| Variable                                                                         | Where it's used                                                                            |
+| -------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------ |
+| `NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY`               | Auth and data (browser + server)                                                           |
+| `GEMINI_API_KEY`                                                                 | Seofied's built-in AI: Copilot, writing, research, replies, report summaries (server only) |
+| `GEMINI_MODEL`, `GEMINI_FALLBACK_MODEL`                                          | Optional, default to `gemini-flash-latest` and `gemini-flash-lite-latest`                  |
+| `SECRETS_ENCRYPTION_KEY`                                                         | Encrypts AI provider keys saved in Settings (32 random bytes, base64; keep it stable)      |
+| `CRON_SECRET`                                                                    | Lets the scheduler run background jobs such as scheduled site audits (see below)           |
+| `GOOGLE_API_KEY`                                                                 | PageSpeed Insights for Core Web Vitals in Site health (without it Google rate-limits)      |
+| `GOOGLE_OAUTH_CLIENT_ID`, `GOOGLE_OAUTH_CLIENT_SECRET`                           | Real Google sign-in for GA4, Search Console, Business Profile and Ads (see below)          |
+| `LOG_LEVEL`, `LOG_DIR`                                                           | Optional server logging settings                                                           |
+| `JOB_EXECUTION`                                                                  | `inline` (default) or `worker`: where long jobs like site audits run (see below)           |
+| `WORKER_CONCURRENCY`, `WORKER_ID`                                                | Worker service only: jobs per process (default 4) and a name for its job records           |
+| `APP_URL`                                                                        | Worker service: the app's public address, for links in emails and rendering report PDFs    |
+| `RESEND_API_KEY`, `EMAIL_FROM`                                                   | Worker service: sends scheduled report emails via Resend (otherwise written to the logs)   |
+| `BLUESKY_IDENTIFIER`, `BLUESKY_APP_PASSWORD`                                     | Worker service: lets mention monitoring search Bluesky (an app password, not the password) |
+| `STRIPE_SECRET_KEY`, `STRIPE_WEBHOOK_SECRET`, `STRIPE_PRICE_*`                   | Self-serve billing in Settings → Plan (see below); without them plans change through sales |
+| `LINKEDIN_CLIENT_ID`, `LINKEDIN_CLIENT_SECRET`, `META_APP_ID`, `META_APP_SECRET` | Social publishing: connecting LinkedIn pages, Facebook Pages and Instagram (see below)     |
 
 ## Sign in
 
@@ -168,6 +169,23 @@ subscription is re-read from Stripe, and a job-secret-gated database function ap
 in order. The workspace's plan follows the subscription (Enterprise is never changed by self-serve
 billing). Seats — everyone not suspended, pending invitations included, client viewers free — are
 enforced by the database when someone is invited or promoted.
+
+### Social publishing
+
+Social lets editors connect a client's LinkedIn company pages, Facebook Pages and Instagram
+business accounts, write a post once (with per-network wording, a link and an image), send the
+client a two-week link to approve it without signing in, and schedule it. The worker checks every
+30 seconds and publishes due posts, recording each account's result; temporary failures are retried
+and accounts that already published are never sent again. Tokens are encrypted with
+`SECRETS_ENCRYPTION_KEY` (the worker needs it too) and never readable through the API.
+
+Set up a LinkedIn app with the Community Management API (`rw_organization_admin`,
+`w_organization_social`, `r_organization_social`) and a Meta app with Facebook Login for Business
+(`pages_show_list`, `pages_read_engagement`, `pages_manage_posts`, `business_management`,
+`instagram_basic`, `instagram_content_publish`). Both need the networks' app review before other
+people can connect. Redirect URLs: `<APP_URL>/api/integrations/social/callback/linkedin` and
+`.../meta`. `LINKEDIN_API_VERSION` (YYYYMM, default 202608) and `META_GRAPH_VERSION` (default
+v26.0) pin the API versions; each is supported for about a year.
 
 ### Google integrations
 

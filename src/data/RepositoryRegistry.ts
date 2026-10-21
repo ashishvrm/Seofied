@@ -24,6 +24,7 @@ import { ServerLogRepository } from './repositories/ServerLogRepository';
 import { SessionRepository } from './repositories/SessionRepository';
 import { SettingsRepository } from './repositories/SettingsRepository';
 import { SiteAuditRepository } from './repositories/SiteAuditRepository';
+import { SocialRepository } from './repositories/SocialRepository';
 import { TaskRepository } from './repositories/TaskRepository';
 import { TeamRepository } from './repositories/TeamRepository';
 import { TopicMapRepository } from './repositories/TopicMapRepository';
@@ -52,6 +53,7 @@ export class RepositoryRegistry {
   readonly trackedKeywords: TrackedKeywordRepository;
   readonly competitors: CompetitorRepository;
   readonly mentions: MentionRepository;
+  readonly social: SocialRepository;
   readonly outreach: OutreachRepository;
   readonly citations: CitationRepository;
   readonly reviews: ReviewRepository;
@@ -84,6 +86,7 @@ export class RepositoryRegistry {
     this.trackedKeywords = new TrackedKeywordRepository(supabase);
     this.competitors = new CompetitorRepository(supabase);
     this.mentions = new MentionRepository(supabase);
+    this.social = new SocialRepository(supabase);
     this.outreach = new OutreachRepository(supabase);
     this.citations = new CitationRepository(supabase);
     this.reviews = new ReviewRepository(supabase);

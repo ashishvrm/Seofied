@@ -2654,6 +2654,239 @@ export type Database = {
           },
         ];
       };
+      social_accounts: {
+        Row: {
+          client_id: string;
+          connected_by: string | null;
+          created_at: string;
+          external_id: string;
+          id: string;
+          last_error: string;
+          name: string;
+          network: string;
+          picture_url: string;
+          sealed_token: string;
+          status: string;
+          token_expires_at: string | null;
+          updated_at: string;
+        };
+        Insert: {
+          client_id: string;
+          connected_by?: string | null;
+          created_at?: string;
+          external_id: string;
+          id?: string;
+          last_error?: string;
+          name: string;
+          network: string;
+          picture_url?: string;
+          sealed_token: string;
+          status?: string;
+          token_expires_at?: string | null;
+          updated_at?: string;
+        };
+        Update: {
+          client_id?: string;
+          connected_by?: string | null;
+          created_at?: string;
+          external_id?: string;
+          id?: string;
+          last_error?: string;
+          name?: string;
+          network?: string;
+          picture_url?: string;
+          sealed_token?: string;
+          status?: string;
+          token_expires_at?: string | null;
+          updated_at?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: 'social_accounts_client_id_fkey';
+            columns: ['client_id'];
+            isOneToOne: false;
+            referencedRelation: 'clients';
+            referencedColumns: ['id'];
+          },
+        ];
+      };
+      social_post_targets: {
+        Row: {
+          account_id: string;
+          attempts: number;
+          body: string;
+          client_id: string;
+          created_at: string;
+          error: string;
+          external_post_id: string;
+          external_url: string;
+          id: string;
+          image_url: string;
+          link_url: string;
+          post_id: string;
+          published_at: string | null;
+          status: string;
+          updated_at: string;
+        };
+        Insert: {
+          account_id: string;
+          attempts?: number;
+          body?: string;
+          client_id: string;
+          created_at?: string;
+          error?: string;
+          external_post_id?: string;
+          external_url?: string;
+          id?: string;
+          image_url?: string;
+          link_url?: string;
+          post_id: string;
+          published_at?: string | null;
+          status?: string;
+          updated_at?: string;
+        };
+        Update: {
+          account_id?: string;
+          attempts?: number;
+          body?: string;
+          client_id?: string;
+          created_at?: string;
+          error?: string;
+          external_post_id?: string;
+          external_url?: string;
+          id?: string;
+          image_url?: string;
+          link_url?: string;
+          post_id?: string;
+          published_at?: string | null;
+          status?: string;
+          updated_at?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: 'social_post_targets_account_id_fkey';
+            columns: ['account_id'];
+            isOneToOne: false;
+            referencedRelation: 'social_accounts';
+            referencedColumns: ['id'];
+          },
+          {
+            foreignKeyName: 'social_post_targets_client_id_fkey';
+            columns: ['client_id'];
+            isOneToOne: false;
+            referencedRelation: 'clients';
+            referencedColumns: ['id'];
+          },
+          {
+            foreignKeyName: 'social_post_targets_post_id_fkey';
+            columns: ['post_id'];
+            isOneToOne: false;
+            referencedRelation: 'social_posts';
+            referencedColumns: ['id'];
+          },
+        ];
+      };
+      social_posts: {
+        Row: {
+          client_id: string;
+          created_at: string;
+          created_by: string | null;
+          id: string;
+          published_at: string | null;
+          review_note: string;
+          reviewed_at: string | null;
+          reviewed_by_name: string;
+          scheduled_at: string | null;
+          status: string;
+          title: string;
+          updated_at: string;
+        };
+        Insert: {
+          client_id: string;
+          created_at?: string;
+          created_by?: string | null;
+          id?: string;
+          published_at?: string | null;
+          review_note?: string;
+          reviewed_at?: string | null;
+          reviewed_by_name?: string;
+          scheduled_at?: string | null;
+          status?: string;
+          title?: string;
+          updated_at?: string;
+        };
+        Update: {
+          client_id?: string;
+          created_at?: string;
+          created_by?: string | null;
+          id?: string;
+          published_at?: string | null;
+          review_note?: string;
+          reviewed_at?: string | null;
+          reviewed_by_name?: string;
+          scheduled_at?: string | null;
+          status?: string;
+          title?: string;
+          updated_at?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: 'social_posts_client_id_fkey';
+            columns: ['client_id'];
+            isOneToOne: false;
+            referencedRelation: 'clients';
+            referencedColumns: ['id'];
+          },
+        ];
+      };
+      social_review_links: {
+        Row: {
+          client_id: string;
+          created_at: string;
+          created_by: string | null;
+          expires_at: string;
+          id: string;
+          post_id: string;
+          token_hash: string;
+          token_hint: string;
+        };
+        Insert: {
+          client_id: string;
+          created_at?: string;
+          created_by?: string | null;
+          expires_at: string;
+          id?: string;
+          post_id: string;
+          token_hash: string;
+          token_hint: string;
+        };
+        Update: {
+          client_id?: string;
+          created_at?: string;
+          created_by?: string | null;
+          expires_at?: string;
+          id?: string;
+          post_id?: string;
+          token_hash?: string;
+          token_hint?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: 'social_review_links_client_id_fkey';
+            columns: ['client_id'];
+            isOneToOne: false;
+            referencedRelation: 'clients';
+            referencedColumns: ['id'];
+          },
+          {
+            foreignKeyName: 'social_review_links_post_id_fkey';
+            columns: ['post_id'];
+            isOneToOne: false;
+            referencedRelation: 'social_posts';
+            referencedColumns: ['id'];
+          },
+        ];
+      };
       tasks: {
         Row: {
           area: Database['public']['Enums']['app_screen'];
@@ -3134,6 +3367,10 @@ export type Database = {
         };
         Returns: string;
       };
+      create_social_review_link: {
+        Args: { p_post_id: string };
+        Returns: string;
+      };
       decide_agent_approval: {
         Args: { p_approval_id: string; p_approve: boolean };
         Returns: undefined;
@@ -3210,6 +3447,10 @@ export type Database = {
         };
         Returns: string;
       };
+      job_finish_social_post: {
+        Args: { p_job_id: string; p_job_secret: string; p_worker: string };
+        Returns: string;
+      };
       job_google_sync_targets: {
         Args: { p_job_secret: string; p_limit?: number };
         Returns: {
@@ -3257,6 +3498,10 @@ export type Database = {
         Args: { p_job_secret: string };
         Returns: number;
       };
+      job_queue_due_social_posts: {
+        Args: { p_job_secret: string };
+        Returns: number;
+      };
       job_queue_scheduled_site_audit: {
         Args: { p_job_secret: string };
         Returns: string;
@@ -3268,6 +3513,20 @@ export type Database = {
           p_job_secret: string;
           p_provider_message_id?: string;
           p_status: string;
+          p_worker: string;
+        };
+        Returns: undefined;
+      };
+      job_record_social_target: {
+        Args: {
+          p_account_needs_reconnect?: boolean;
+          p_error?: string;
+          p_external_post_id?: string;
+          p_external_url?: string;
+          p_job_id: string;
+          p_job_secret: string;
+          p_status: string;
+          p_target_id: string;
           p_worker: string;
         };
         Returns: undefined;
@@ -3319,6 +3578,10 @@ export type Database = {
           worker_token: string;
         }[];
       };
+      job_social_publish_targets: {
+        Args: { p_job_id: string; p_job_secret: string; p_worker: string };
+        Returns: Json;
+      };
       mark_log_file_removed: {
         Args: { p_analysis_id: string };
         Returns: undefined;
@@ -3345,6 +3608,10 @@ export type Database = {
           p_workspace_id: string;
         };
         Returns: string;
+      };
+      save_social_accounts: {
+        Args: { p_accounts: Json; p_client_id: string };
+        Returns: number;
       };
       shared_report: {
         Args: { p_password?: string; p_token: string };
@@ -3391,6 +3658,19 @@ export type Database = {
         Args: { p_audit_id: string; p_pages: Json; p_token: string };
         Returns: undefined;
       };
+      social_review: {
+        Args: { p_token: string };
+        Returns: Json;
+      };
+      social_review_decide: {
+        Args: {
+          p_comment?: string;
+          p_decision: string;
+          p_name: string;
+          p_token: string;
+        };
+        Returns: string;
+      };
       start_site_audit: {
         Args: { p_client_id: string };
         Returns: {
@@ -3432,6 +3712,7 @@ export type Database = {
         | 'tasks'
         | 'writer'
         | 'content'
+        | 'social'
         | 'reports'
         | 'alerts'
         | 'agents'
@@ -3607,6 +3888,7 @@ export const Constants = {
         'tasks',
         'writer',
         'content',
+        'social',
         'reports',
         'alerts',
         'agents',

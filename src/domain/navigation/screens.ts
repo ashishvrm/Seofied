@@ -181,6 +181,14 @@ export const SCREENS: readonly ScreenDefinition[] = [
     copilotSuggestions: ['Which brief should we write first?', 'What makes our best page score so well?'],
   },
   {
+    id: 'social',
+    title: 'Social',
+    navigationLabel: 'Social',
+    searchLabel: 'Social — schedule posts',
+    group: 'Plan & create',
+    copilotSuggestions: ['Draft a LinkedIn post about our latest article', 'What should we post next week?'],
+  },
+  {
     id: 'reports',
     title: 'Reports',
     navigationLabel: 'Reports',

@@ -1,0 +1,52 @@
+@use 'abstracts' as *;
+
+.preview {
+  @include stack(space('sm'));
+  padding: space('lg');
+  border: 1px solid $border;
+  border-radius: radius('lg');
+  background: $surface;
+  min-width: 0;
+}
+
+.header {
+  @include cluster(space('sm'));
+}
+
+.account {
+  @include truncate;
+  flex: 1;
+  min-width: 0;
+  color: $ink;
+  font-weight: 500;
+}
+
+.text {
+  margin: 0;
+  color: $text;
+  font-size: font-size('md');
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+.placeholder {
+  margin: 0;
+  color: $text-muted;
+  font-size: font-size('md');
+}
+
+.image {
+  display: block;
+  width: 100%;
+  max-height: 280px;
+  border-radius: radius('md');
+  object-fit: cover;
+}
+
+.link {
+  padding: space('sm') space('md');
+  border-radius: radius('md');
+  background: $surface-muted;
+  color: $text-muted;
+  font-size: font-size('sm');
+}

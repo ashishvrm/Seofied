@@ -1,5 +1,5 @@
-/** Pages a signed-out visitor may open (sign-in, email links, shared reports). Everything else requires a session. */
-const PUBLIC_PATH_PREFIXES = ['/login', '/auth/', '/r/'];
+/** Pages a signed-out visitor may open (sign-in, email links, shared reports, social post reviews). Everything else requires a session. */
+const PUBLIC_PATH_PREFIXES = ['/login', '/auth/', '/r/', '/review/'];
 
 export const SIGN_IN_PATH = '/login';
 export const HOME_PATH = '/portfolio';

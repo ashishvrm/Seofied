@@ -1,0 +1,180 @@
+@use 'abstracts' as *;
+
+.composer {
+  @include stack(space('lg'));
+  padding: space('4xl');
+
+  @include below('sm') {
+    padding: space('xl');
+  }
+}
+
+.header {
+  @include cluster(space('sm'));
+}
+
+.title {
+  margin: 0;
+  color: $ink;
+  font-size: font-size('2xl');
+  font-weight: 400;
+}
+
+.columns {
+  display: grid;
+  grid-template-columns: minmax(0, 3fr) minmax(0, 2fr);
+  gap: space('2xl');
+
+  @include below('md') {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+.form {
+  @include stack(space('md'));
+  min-width: 0;
+}
+
+.accounts {
+  @include stack(space('xs'));
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+.legend {
+  margin-bottom: space('xs');
+  padding: 0;
+  color: $text;
+  font-size: font-size('sm');
+  font-weight: 500;
+}
+
+.account {
+  @include cluster(space('sm'));
+  padding: space('xs') 0;
+  cursor: pointer;
+}
+
+.accountProblem {
+  opacity: 0.75;
+}
+
+.accountName {
+  @include truncate;
+  color: $ink;
+}
+
+.accountHint {
+  color: $danger;
+  font-size: font-size('sm');
+}
+
+.counts {
+  @include cluster(space('md'));
+  margin-top: calc(-1 * space('xs'));
+}
+
+.count {
+  color: $text-muted;
+  font-size: font-size('sm');
+  font-variant-numeric: tabular-nums;
+}
+
+.countOver {
+  color: $danger;
+  font-weight: 500;
+}
+
+.customize {
+  @include cluster(space('lg'));
+}
+
+.customizeToggle {
+  @include cluster(space('xs'));
+  color: $text;
+  font-size: font-size('sm');
+  cursor: pointer;
+}
+
+.override {
+  @include stack(space('xs'));
+  padding-left: space('md');
+  border-left: 2px solid $border;
+}
+
+.image {
+  @include stack(space('xs'));
+}
+
+.imageRow {
+  @include cluster(space('md'));
+}
+
+.thumbnail {
+  width: 96px;
+  height: 96px;
+  border-radius: radius('md');
+  object-fit: cover;
+}
+
+.fileInput {
+  @include visually-hidden;
+}
+
+.problems {
+  @include stack(space('3xs'));
+}
+
+.when {
+  @include stack(space('md'));
+  padding-top: space('md');
+  border-top: 1px solid $border;
+}
+
+.actions {
+  @include cluster(space('sm'));
+  justify-content: flex-end;
+}
+
+.previews {
+  @include stack(space('md'));
+  min-width: 0;
+}
+
+.reviewLink {
+  overflow-wrap: anywhere;
+}
+
+.results {
+  @include stack(space('xs'));
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.result {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: space('sm');
+  padding: space('xs') 0;
+  border-bottom: 1px solid $border;
+}
+
+.resultAccount {
+  color: $ink;
+}
+
+.resultOk {
+  color: $success;
+}
+
+.resultFailed {
+  color: $danger;
+  overflow-wrap: anywhere;
+}
+
+.resultPending {
+  color: $text-muted;
+}

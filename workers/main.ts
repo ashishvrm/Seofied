@@ -1,6 +1,6 @@
 /**
  * The Seofied worker service: runs queued background jobs (site audits, report emails, server log
- * analysis, mention monitoring) without a web request's time limit. Run with `npm run worker`; deploy the image in
+ * analysis, mention monitoring, social publishing) without a web request's time limit. Run with `npm run worker`; deploy the image in
  * workers/Dockerfile to Cloud Run. Needs the same NEXT_PUBLIC_SUPABASE_* values as the app and CRON_SECRET (the job secret).
  * It holds no service key: every database call is a function that checks the job secret.
  */
@@ -10,6 +10,10 @@ import { JobRunner } from '@/server/jobs/JobRunner';
 import { createEmailSender } from '@/server/email/createEmailSender';
 import { LogAnalysisJobHandler } from '@/server/jobs/handlers/LogAnalysisJobHandler';
 import { MentionPollJobHandler } from '@/server/jobs/handlers/MentionPollJobHandler';
+import { SocialPublishJobHandler } from '@/server/jobs/handlers/SocialPublishJobHandler';
+import { LinkedInClient } from '@/server/social/LinkedInClient';
+import { MetaClient } from '@/server/social/MetaClient';
+import { SocialPublisher } from '@/server/social/SocialPublisher';
 import { BlueskySource } from '@/server/mentions/BlueskySource';
 import { FeedSource } from '@/server/mentions/FeedSource';
 import { GdeltNewsSource } from '@/server/mentions/GdeltNewsSource';
@@ -31,6 +35,8 @@ import { createJobSupabase } from '@/server/supabase/createJobSupabase';
 const SCHEDULE_CHECK_MS = 60_000;
 const DELIVERY_CHECK_MS = 5 * 60_000;
 const MENTION_CHECK_MS = 5 * 60_000;
+/** Scheduled posts go out within a minute of their time. */
+const SOCIAL_CHECK_MS = 30_000;
 const MAX_SCHEDULED_PER_CHECK = 20;
 
 async function main(): Promise<void> {
@@ -64,6 +70,18 @@ async function main(): Promise<void> {
         [new GdeltNewsSource(), new HackerNewsSource(), new BlueskySource(ServerConfig.bluesky), new FeedSource(http)],
         new MentionLinkChecker(http),
       ),
+      new SocialPublishJobHandler(
+        supabase,
+        jobSecret,
+        workerId,
+        new SocialPublisher(
+          {
+            linkedIn: ServerConfig.linkedIn ? new LinkedInClient(ServerConfig.linkedIn) : null,
+            meta: ServerConfig.meta ? new MetaClient(ServerConfig.meta) : null,
+          },
+          PublicConfig.supabaseUrl,
+        ),
+      ),
     ],
     log,
     { concurrency: ServerConfig.workerConcurrency },
@@ -96,6 +114,15 @@ async function main(): Promise<void> {
           const { data, error } = await supabase.rpc('job_queue_due_mention_polls', { p_job_secret: jobSecret });
           if (error) throw new Error(`Queueing mention polls failed: ${error.message}`);
           if (data) log.info('Mention polls queued', { count: data });
+        },
+      },
+      {
+        name: 'queue due social posts',
+        everyMs: SOCIAL_CHECK_MS,
+        run: async () => {
+          const { data, error } = await supabase.rpc('job_queue_due_social_posts', { p_job_secret: jobSecret });
+          if (error) throw new Error(`Queueing social posts failed: ${error.message}`);
+          if (data) log.info('Social posts queued', { count: data });
         },
       },
     ],

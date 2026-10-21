@@ -1,0 +1,29 @@
+@use 'abstracts' as *;
+
+.header {
+  padding: space('xl') space('4xl') space('md');
+
+  @include below('sm') {
+    padding: space('lg') space('xl') space('md');
+  }
+}
+
+.postCell {
+  @include stack(space('3xs'));
+  min-width: 0;
+}
+
+.postTitle {
+  @include truncate;
+  color: $ink;
+}
+
+.postBody {
+  @include truncate;
+  color: $text-muted;
+  font-size: font-size('sm');
+}
+
+.networks {
+  @include cluster(space('2xs'));
+}

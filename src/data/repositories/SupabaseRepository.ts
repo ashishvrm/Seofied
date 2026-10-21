@@ -50,6 +50,13 @@ export abstract class SupabaseRepository {
     if (error) throw this.failure(operation, error);
   }
 
+  /** Storage calls report errors in their own shape; log and wrap them like database errors. */
+  protected storageFailure(operation: string, error: { message: string; statusCode?: string }): DataAccessError {
+    const failure = new DataAccessError(operation, error.message, error.statusCode);
+    clientLogger.error(failure.message, failure, { operation });
+    return failure;
+  }
+
   private failure(operation: string, error: PostgrestError): DataAccessError {
     const failure = new DataAccessError(operation, error.message, error.code);
     clientLogger.error(failure.message, failure, { operation, code: error.code, details: error.details, hint: error.hint });

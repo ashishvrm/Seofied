@@ -2,7 +2,7 @@ import { createHmac } from 'node:crypto';
 import { mkdirSync } from 'node:fs';
 import AxeBuilder from '@axe-core/playwright';
 import { expect, test, type Page } from '@playwright/test';
-import { ensureWalkthroughFixtures, removeOutreachProspectsSince, UNLINKED_MENTION_DOMAIN } from './support/fixtures';
+import { ensureWalkthroughFixtures, removeOutreachProspectsSince, removeSocialPostsSince, UNLINKED_MENTION_DOMAIN } from './support/fixtures';
 import { sampleServerLog } from './support/sampleServerLog';
 import { SEEDED_CLIENT_SLUG } from './support/testUsers';
 
@@ -245,4 +245,66 @@ test('security.txt is public', async ({ playwright, baseURL }) => {
   expect(response.status()).toBe(200);
   expect(await response.text()).toContain('Contact: mailto:security@seofied.com');
   await anonymous.dispose();
+});
+
+test('social: calendar, composer, client approval by link, results', async ({ page, browser, baseURL, request }, testInfo) => {
+  const theme = String(testInfo.project.metadata.theme);
+  const startedAt = new Date().toISOString();
+  await page.goto(`${client}/social?tab=calendar`);
+  await expect(page.getByRole('grid', { name: 'Posts by day' })).toBeVisible();
+  await expect(page.getByRole('button', { name: /Free consultation week/ })).toBeVisible();
+  await shot(page, 'social-calendar', theme);
+
+  // A partly failed post shows each account's result.
+  await page.getByRole('radio', { name: 'Posts' }).click();
+  await page.getByRole('radio', { name: /^Needs attention/ }).click();
+  await page.getByRole('row', { name: /Therapy waiting times explainer/ }).click();
+  await expect(page.getByRole('list', { name: 'Publishing results' })).toContainText('The page has restricted posting.');
+  await shot(page, 'social-results', theme);
+  await page.keyboard.press('Escape');
+
+  // Unique per run: themes and repeats work side by side.
+  const title = `E2E ${theme} launch ${testInfo.repeatEachIndex}-${Date.now()}`;
+  try {
+    // Write a post for LinkedIn and Instagram (which needs an image, so it's flagged), then for LinkedIn only.
+    await page.getByRole('button', { name: 'New post' }).click();
+    const composer = page.getByRole('dialog');
+    await composer.getByLabel('Internal name (optional)').fill(title);
+    await composer.getByRole('checkbox', { name: 'Halcyon Health (LinkedIn)' }).check();
+    await composer.getByRole('checkbox', { name: '@halcyonhealth (Instagram)' }).check();
+    await composer.getByLabel('Text', { exact: true }).fill('Our Leeds clinic is open. Book a free consultation this week.');
+    await composer.getByRole('button', { name: 'Send to client for approval' }).click();
+    await expect(composer.getByText('Instagram posts need an image.')).toBeVisible();
+    await expect(composer.getByRole('article', { name: /LinkedIn preview/ })).toContainText('Our Leeds clinic is open');
+    await shot(page, 'social-composer', theme);
+    await composer.getByRole('checkbox', { name: '@halcyonhealth (Instagram)' }).uncheck();
+    await composer.getByRole('button', { name: 'Send to client for approval' }).click();
+    const reviewLink = (await composer.getByText(/\/review\/[0-9a-f]{48}$/).textContent())?.trim() ?? '';
+    expect(reviewLink).toMatch(/\/review\/[0-9a-f]{48}$/);
+    await page.keyboard.press('Escape');
+
+    // The client opens the link without signing in and approves.
+    const signedOut = await browser.newContext({ baseURL, storageState: { cookies: [], origins: [] }, colorScheme: theme === 'dark' ? 'dark' : 'light' });
+    try {
+      const clientPage = await signedOut.newPage();
+      await clientPage.goto(new URL(reviewLink).pathname);
+      await expect(clientPage.getByRole('heading', { name: /A post for Halcyon Health/ })).toBeVisible();
+      await clientPage.screenshot({ path: `${SHOTS}/${theme}-social-review.png`, fullPage: true, animations: 'disabled' });
+      await clientPage.getByRole('button', { name: 'Approve' }).click();
+      await expect(clientPage.getByText('Add your name so the team knows who reviewed it.')).toBeVisible();
+      await clientPage.getByLabel('Your name').fill('Dana (client)');
+      await clientPage.getByRole('button', { name: 'Approve' }).click();
+      await expect(clientPage.getByRole('heading', { name: 'Thanks — approved' })).toBeVisible();
+    } finally {
+      await signedOut.close();
+    }
+
+    // The team sees the approval.
+    await page.reload();
+    await page.getByRole('radio', { name: 'Posts' }).click();
+    await page.getByRole('radio', { name: /^Upcoming/ }).click();
+    await expect(page.getByRole('row', { name: new RegExp(title) })).toContainText('Approved');
+  } finally {
+    await removeSocialPostsSince(request, startedAt, title);
+  }
 });

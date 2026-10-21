@@ -54,12 +54,12 @@ select is(
      from pg_proc p join pg_namespace n on n.oid = p.pronamespace
     where n.nspname = 'public' and has_function_privilege('anon', p.oid, 'execute')),
   array[
-    'api_client_keywords', 'api_clients', 'claim_scheduled_site_audit', 'job_apply_subscription_event', 'job_claim', 'job_complete', 'job_fail',
-    'job_google_sync_targets', 'job_heartbeat', 'job_log_analysis_source', 'job_mark_google_connection_failed', 'job_mention_query', 'job_queue_due_mention_polls', 'job_queue_due_report_deliveries', 'job_queue_scheduled_site_audit',
-    'job_record_report_delivery', 'job_report_delivery_details', 'job_save_google_sync', 'job_save_log_analysis', 'job_save_mentions',
-    'job_site_audit_handoff', 'shared_report', 'site_audit_worker_fail',
+    'api_client_keywords', 'api_clients', 'claim_scheduled_site_audit', 'job_apply_subscription_event', 'job_claim', 'job_complete', 'job_fail', 'job_finish_social_post',
+    'job_google_sync_targets', 'job_heartbeat', 'job_log_analysis_source', 'job_mark_google_connection_failed', 'job_mention_query', 'job_queue_due_mention_polls', 'job_queue_due_report_deliveries', 'job_queue_due_social_posts', 'job_queue_scheduled_site_audit',
+    'job_record_report_delivery', 'job_record_social_target', 'job_report_delivery_details', 'job_save_google_sync', 'job_save_log_analysis', 'job_save_mentions',
+    'job_site_audit_handoff', 'job_social_publish_targets', 'shared_report', 'site_audit_worker_fail',
     'site_audit_worker_finish', 'site_audit_worker_progress', 'site_audit_worker_save_checks',
-    'site_audit_worker_save_page_speed', 'site_audit_worker_save_pages'
+    'site_audit_worker_save_page_speed', 'site_audit_worker_save_pages', 'social_review', 'social_review_decide'
   ]::text[],
   'only the token-, key- or secret-gated functions are callable without signing in (review any addition)'
 );

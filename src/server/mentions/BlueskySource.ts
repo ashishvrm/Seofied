@@ -53,7 +53,7 @@ export class BlueskySource implements MentionSourceAdapter {
 
   async search(search: MentionSearch): Promise<FoundMention[]> {
     if (!this.credentials) throw new SourceUnavailableError('Bluesky isn’t set up on the worker (it needs a Bluesky app password).');
-    const token = await this.token(search.signal);
+    const token = await this.token(this.credentials, search.signal);
     const found = new Map<string, FoundMention>();
     for (const term of search.terms) {
       const params = new URLSearchParams({ q: term, sort: 'latest', limit: String(PER_TERM), since: search.since.toISOString() });
@@ -70,9 +70,8 @@ export class BlueskySource implements MentionSourceAdapter {
     return [...found.values()];
   }
 
-  private async token(signal: AbortSignal): Promise<string> {
+  private async token(credentials: BlueskyCredentials, signal: AbortSignal): Promise<string> {
     if (this.session && Date.now() - this.session.createdAt < SESSION_MAX_AGE_MS) return this.session.token;
-    const credentials = this.credentials!;
     const response = sessionSchema.safeParse(
       await this.fetcher(`${SERVICE}/com.atproto.server.createSession`, signal, {
         method: 'POST',

@@ -1,0 +1,127 @@
+@use 'abstracts' as *;
+
+.toolbar {
+  @include split(space('md'));
+  padding: space('xs') space('xs') space('md');
+}
+
+.navigation {
+  @include cluster(space('2xs'));
+}
+
+.grid {
+  @include stack(0);
+  overflow-x: auto;
+}
+
+.weekdays,
+.week {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(96px, 1fr));
+}
+
+.weekday {
+  padding: space('xs');
+  color: $text-muted;
+  font-size: font-size('sm');
+  text-align: left;
+}
+
+.day {
+  @include stack(space('3xs'));
+  min-height: 112px;
+  padding: space('xs');
+  border-top: 1px solid $border;
+  border-left: 1px solid $border;
+  min-width: 0;
+
+  &:nth-child(7n + 1) {
+    border-left: 0;
+  }
+}
+
+.otherMonth {
+  background: $surface-muted;
+
+  .dayNumber {
+    color: $text-muted;
+  }
+}
+
+.today .dayNumber {
+  @include text-label;
+  color: $ink;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.dayHeader {
+  @include split(space('2xs'));
+}
+
+.dayNumber {
+  color: $text;
+  font-size: font-size('sm');
+  font-variant-numeric: tabular-nums;
+}
+
+.add {
+  @include reset-button;
+  @include focus-ring;
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  color: $text-muted;
+  line-height: 1;
+  opacity: 0;
+  cursor: pointer;
+
+  .day:hover &,
+  &:focus-visible {
+    opacity: 1;
+  }
+
+  &:hover {
+    background: $tint;
+    color: $ink;
+  }
+
+  @media (hover: none) {
+    opacity: 1;
+  }
+}
+
+.post {
+  @include reset-button;
+  @include focus-ring;
+  display: grid;
+  gap: 1px;
+  width: 100%;
+  padding: space('3xs') space('xs');
+  border-left: 3px solid var(--status-color);
+  border-radius: radius('sm');
+  background: $tint;
+  text-align: left;
+  cursor: pointer;
+
+  &:hover {
+    background: $tint-strong;
+  }
+}
+
+.postTime {
+  color: $text-muted;
+  font-size: font-size('xs');
+  font-variant-numeric: tabular-nums;
+}
+
+.postTitle {
+  @include truncate;
+  color: $ink;
+  font-size: font-size('sm');
+}
+
+.more {
+  color: $text-muted;
+  font-size: font-size('xs');
+}
